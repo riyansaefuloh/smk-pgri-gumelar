@@ -27,6 +27,13 @@ const TONE_CLASSES = {
     },
 };
 
+const LOFI_CLASSES = {
+    primary: 'bg-neutral-900 text-white hover:bg-neutral-800 focus-visible:ring-neutral-400 font-semibold',
+    secondary: 'border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50 focus-visible:ring-neutral-400 font-medium',
+    tertiary: 'bg-transparent text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-neutral-400 font-medium',
+    link: 'bg-transparent text-neutral-800 hover:underline focus-visible:ring-neutral-400 font-semibold',
+};
+
 const SIZE_CLASSES = {
     sm: 'h-8 px-3 text-xs gap-1.5',
     md: 'h-10 px-4 text-sm gap-2',
@@ -34,12 +41,13 @@ const SIZE_CLASSES = {
 };
 
 /**
- * Tombol standar modul TEFA mengikuti skala (32px/40px), hierarki, dan token warna IDDS.
+ * Tombol standar CMS mengikuti skala (32px/40px), hierarki, dan token warna IDDS/Lo-Fi.
  */
 export default function CmsButton({
     type = 'button',
     hierarchy = 'primary',
     tone = 'default',
+    theme = 'hifi',
     size = 'md',
     prefixIcon,
     suffixIcon,
@@ -49,8 +57,9 @@ export default function CmsButton({
     children,
     ...rest
 }) {
-    const palette = TONE_CLASSES[tone] || TONE_CLASSES.default;
-    const hierarchyCls = palette[hierarchy] || palette.primary;
+    const hierarchyCls = theme === 'lofi'
+        ? (LOFI_CLASSES[hierarchy] || LOFI_CLASSES.primary)
+        : ((TONE_CLASSES[tone] || TONE_CLASSES.default)[hierarchy] || TONE_CLASSES.default.primary);
     const sizeCls = hierarchy === 'link' ? 'text-xs gap-1' : (SIZE_CLASSES[size] || SIZE_CLASSES.md);
 
     return (

@@ -46,7 +46,11 @@ trait ManagesPublicMedia
         }
 
         $relativePath = substr($photoPath, strlen('/storage/'));
-        if ($relativePath !== '' && Storage::disk('public')->exists($relativePath)) {
+        if ($relativePath === '' || str_contains($relativePath, '..') || str_contains($relativePath, "\0")) {
+            return;
+        }
+
+        if (Storage::disk('public')->exists($relativePath)) {
             Storage::disk('public')->delete($relativePath);
         }
     }

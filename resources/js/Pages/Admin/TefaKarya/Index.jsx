@@ -1449,26 +1449,32 @@ export default function TefaKaryaIndex({
 
                                 {/* Inline Quick-Add Kategori (tanpa pop-up bertumpuk) */}
                                 {quickAddKategoriOpen && (
-                                    <div className="p-3 rounded-lg border border-brand-200 bg-brand-50/60 space-y-2">
+                                    <div className="p-3 rounded-lg border border-brand-200 bg-brand-50/60 space-y-2.5">
                                         <p className="text-xs font-semibold text-content-primary">
                                             Tambah Kategori Baru
                                         </p>
-                                        <div className="flex items-center gap-2">
-                                            <input
-                                                type="text"
-                                                maxLength={100}
-                                                value={quickKategoriForm.data.nama_kategori}
-                                                onChange={(e) => quickKategoriForm.setData('nama_kategori', e.target.value)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'Enter') {
-                                                        e.preventDefault();
-                                                        handleQuickAddKategori(e);
-                                                    }
-                                                }}
-                                                placeholder="Masukkan nama kategori..."
-                                                className="flex-1 h-8 px-3 text-xs rounded-md border border-stroke-input bg-surface-primary text-content-primary placeholder:text-content-disabled focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-                                            />
+                                        <input
+                                            type="text"
+                                            maxLength={100}
+                                            value={quickKategoriForm.data.nama_kategori}
+                                            onChange={(e) => quickKategoriForm.setData('nama_kategori', e.target.value)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    e.preventDefault();
+                                                    handleQuickAddKategori(e);
+                                                }
+                                            }}
+                                            placeholder="Masukkan nama kategori..."
+                                            className="w-full h-8 px-3 text-xs rounded-md border border-stroke-input bg-surface-primary text-content-primary placeholder:text-content-disabled focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
+                                        />
+                                        {quickKategoriForm.errors.nama_kategori && (
+                                            <p className="text-xs font-medium text-content-negative">
+                                                {quickKategoriForm.errors.nama_kategori}
+                                            </p>
+                                        )}
+                                        <div className="flex items-center justify-end gap-2 pt-0.5">
                                             <CmsButton
+                                                type="button"
                                                 hierarchy="tertiary"
                                                 size="sm"
                                                 disabled={quickKategoriForm.processing}
@@ -1477,25 +1483,19 @@ export default function TefaKaryaIndex({
                                                     quickKategoriForm.reset();
                                                     quickKategoriForm.clearErrors();
                                                 }}
-                                                className="shrink-0"
                                             >
                                                 Batal
                                             </CmsButton>
                                             <CmsButton
+                                                type="button"
                                                 hierarchy="primary"
                                                 size="sm"
                                                 loading={quickKategoriForm.processing}
                                                 onClick={handleQuickAddKategori}
-                                                className="shrink-0"
                                             >
-                                                {quickKategoriForm.processing ? 'Menyimpan...' : 'Simpan'}
+                                                {quickKategoriForm.processing ? 'Menyimpan...' : 'Simpan Kategori'}
                                             </CmsButton>
                                         </div>
-                                        {quickKategoriForm.errors.nama_kategori && (
-                                            <p className="text-xs font-medium text-content-negative">
-                                                {quickKategoriForm.errors.nama_kategori}
-                                            </p>
-                                        )}
                                     </div>
                                 )}
 

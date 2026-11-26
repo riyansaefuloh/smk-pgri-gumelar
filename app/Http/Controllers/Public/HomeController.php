@@ -38,8 +38,13 @@ class HomeController extends Controller
     {
         $beranda = Beranda::first();
         $jurusan = ProgramKeahlian::orderBy('urutan_tampil')->get();
-        $beritaTerbaru = Berita::with('kategori')->orderBy('id', 'desc')->take(3)->get();
-        $kalenderMendatang = KalenderAkademik::with('kategori')->orderBy('tanggal_kegiatan', 'asc')->take(3)->get();
+        $beritaTerbaru = Berita::with('kategoriBerita')
+            ->where('status_publikasi', true)
+            ->orderByDesc('tanggal_publikasi')
+            ->orderBy('id', 'desc')
+            ->take(3)
+            ->get();
+        $kalenderMendatang = KalenderAkademik::with('kategoriKegiatan')->orderBy('tanggal_kegiatan', 'asc')->take(3)->get();
         $karyaTerbaru = TefaKarya::with('kategoriKarya')
             ->where('status_publikasi', true)
             ->orderBy('urutan_tampil')
@@ -128,10 +133,13 @@ class HomeController extends Controller
     public function berita(Request $request)
     {
         $kategoriSlug = $request->query('kategori');
-        $query = Berita::with('kategori')->orderBy('id', 'desc');
+        $query = Berita::with('kategoriBerita')
+            ->where('status_publikasi', true)
+            ->orderByDesc('tanggal_publikasi')
+            ->orderBy('id', 'desc');
 
-        if ($kategoriSlug) {
-            $query->whereHas('kategori', fn($q) => $q->where('slug_kategori', $kategoriSlug));
+        if (is_string($kategoriSlug) && $kategoriSlug !== '') {
+            $query->whereHas('kategoriBerita', fn($q) => $q->where('slug_kategori', $kategoriSlug));
         }
 
         return Inertia::render('Public/Berita/Index', [
@@ -147,7 +155,7 @@ class HomeController extends Controller
     public function kalender()
     {
         return Inertia::render('Public/Kalender/Index', [
-            'kegiatans' => KalenderAkademik::with('kategori')->orderBy('tanggal_kegiatan', 'asc')->get(),
+            'kegiatans' => KalenderAkademik::with('kategoriKegiatan')->orderBy('tanggal_kegiatan', 'asc')->get(),
             'kategoris' => KategoriKegiatan::all(),
             'header'    => HalamanHeader::where('kode_halaman', 'kalender')->first(),
         ]);

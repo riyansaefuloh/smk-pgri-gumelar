@@ -1,13 +1,17 @@
 <?php
 
 use App\Http\Controllers\Admin\BerandaController;
+use App\Http\Controllers\Admin\BeritaController;
 use App\Http\Controllers\Admin\GuruController;
+use App\Http\Controllers\Admin\KalenderAkademikController;
+use App\Http\Controllers\Admin\ProgramKeahlianController;
 use App\Http\Controllers\Admin\SarprasController;
 use App\Http\Controllers\Admin\SejarahSekolahController;
 use App\Http\Controllers\Admin\StrukturOrganisasiController;
 use App\Http\Controllers\Admin\TefaBengkelController;
 use App\Http\Controllers\Admin\TefaKaryaController;
 use App\Http\Controllers\Admin\TentangSekolahController;
+use App\Http\Controllers\Admin\UnduhanPublikController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -74,29 +78,38 @@ Route::get('/spmb-pendaftar', fn() => Inertia::render('Admin/ModuleScaffold', [
 ]))->name('spmb-pendaftar');
 
 // 3. Academic Hub (Program Keahlian, Berita, Kalender, Unduhan, Mapel Pilihan, Ekstrakurikuler, Kokurikuler & OSIS)
-Route::get('/program-keahlian', fn() => Inertia::render('Admin/ModuleScaffold', [
-    'title'       => 'Program Keahlian',
-    'category'    => 'Academic Hub',
-    'description' => 'Kelola showcase kurikulum, kompetensi lulusan, dan keunggulan Teknik Sepeda Motor (TSM).',
-]))->name('program-keahlian');
+Route::get('/program-keahlian', [ProgramKeahlianController::class, 'index'])->name('program-keahlian');
+Route::put('/program-keahlian/header', [ProgramKeahlianController::class, 'updateHeader'])->name('program-keahlian.header.update');
+Route::post('/program-keahlian', [ProgramKeahlianController::class, 'store'])->name('program-keahlian.store');
+Route::put('/program-keahlian/{programKeahlian}', [ProgramKeahlianController::class, 'update'])->name('program-keahlian.update');
+Route::delete('/program-keahlian/{programKeahlian}', [ProgramKeahlianController::class, 'destroy'])->name('program-keahlian.destroy');
 
-Route::get('/berita', fn() => Inertia::render('Admin/ModuleScaffold', [
-    'title'       => 'Berita & Pengumuman',
-    'category'    => 'Academic Hub',
-    'description' => 'Tulis, sunting, terbitkan warta sekolah, dan kelola liputan berita atau pengumuman.',
-]))->name('berita');
+Route::get('/berita', [BeritaController::class, 'index'])->name('berita');
+Route::put('/berita/header', [BeritaController::class, 'updateHeader'])->name('berita.header.update');
+Route::get('/berita/create', [BeritaController::class, 'create'])->name('berita.create');
+Route::post('/berita', [BeritaController::class, 'store'])->name('berita.store');
+Route::post('/berita/kategori', [BeritaController::class, 'storeKategori'])->name('berita.kategori.store');
+Route::put('/berita/kategori/{kategori}', [BeritaController::class, 'updateKategori'])->name('berita.kategori.update');
+Route::delete('/berita/kategori/{kategori}', [BeritaController::class, 'destroyKategori'])->name('berita.kategori.destroy');
+Route::get('/berita/{berita}/edit', [BeritaController::class, 'edit'])->name('berita.edit');
+Route::put('/berita/{berita}', [BeritaController::class, 'update'])->name('berita.update');
+Route::delete('/berita/{berita}', [BeritaController::class, 'destroy'])->name('berita.destroy');
+Route::patch('/berita/{berita}/toggle', [BeritaController::class, 'toggleStatus'])->name('berita.toggle');
 
-Route::get('/kalender-akademik', fn() => Inertia::render('Admin/ModuleScaffold', [
-    'title'       => 'Kalender Akademik',
-    'category'    => 'Academic Hub',
-    'description' => 'Kelola jadwal kegiatan kalender akademik sekolah per semester dan agenda ujian.',
-]))->name('kalender-akademik');
+Route::get('/kalender-akademik', [KalenderAkademikController::class, 'index'])->name('kalender-akademik');
+Route::put('/kalender-akademik/header', [KalenderAkademikController::class, 'updateHeader'])->name('kalender-akademik.header.update');
+Route::post('/kalender-akademik', [KalenderAkademikController::class, 'store'])->name('kalender-akademik.store');
+Route::post('/kalender-akademik/kategori', [KalenderAkademikController::class, 'storeKategori'])->name('kalender-akademik.kategori.store');
+Route::put('/kalender-akademik/kategori/{kategori}', [KalenderAkademikController::class, 'updateKategori'])->name('kalender-akademik.kategori.update');
+Route::delete('/kalender-akademik/kategori/{kategori}', [KalenderAkademikController::class, 'destroyKategori'])->name('kalender-akademik.kategori.destroy');
+Route::put('/kalender-akademik/{kalender}', [KalenderAkademikController::class, 'update'])->name('kalender-akademik.update');
+Route::delete('/kalender-akademik/{kalender}', [KalenderAkademikController::class, 'destroy'])->name('kalender-akademik.destroy');
 
-Route::get('/unduhan', fn() => Inertia::render('Admin/ModuleScaffold', [
-    'title'       => 'Pusat Unduhan',
-    'category'    => 'Academic Hub',
-    'description' => 'Unggah dan bagikan dokumen resmi sekolah (SK, modul pembelajaran, panduan, form perizinan).',
-]))->name('unduhan');
+Route::get('/unduhan', [UnduhanPublikController::class, 'index'])->name('unduhan');
+Route::put('/unduhan/header', [UnduhanPublikController::class, 'updateHeader'])->name('unduhan.header.update');
+Route::post('/unduhan', [UnduhanPublikController::class, 'store'])->name('unduhan.store');
+Route::put('/unduhan/{unduhan}', [UnduhanPublikController::class, 'update'])->name('unduhan.update');
+Route::delete('/unduhan/{unduhan}', [UnduhanPublikController::class, 'destroy'])->name('unduhan.destroy');
 
 Route::get('/mapel-pilihan', fn() => Inertia::render('Admin/ModuleScaffold', [
     'title'           => 'Mata Pelajaran Pilihan',
@@ -120,8 +133,8 @@ Route::get('/osis-kesiswaan', fn() => Inertia::render('Admin/ModuleScaffold', [
 ]))->name('osis-kesiswaan');
 
 // Alias rute lama agar kompatibel
-Route::get('/kategori-berita', fn() => redirect()->route('berita'));
-Route::get('/kategori-kegiatan', fn() => redirect()->route('kalender-akademik'));
+Route::get('/kategori-berita', fn() => redirect()->route('admin.berita'));
+Route::get('/kategori-kegiatan', fn() => redirect()->route('admin.kalender-akademik'));
 
 // 6. TEFA & Karya Siswa
 Route::get('/tefa-bengkel', [TefaBengkelController::class, 'index'])->name('tefa-bengkel');
