@@ -7,7 +7,7 @@ import {
 } from '@tabler/icons-react';
 
 /**
- * Pagination Tailwind murni (tanpa badge kotak pada halaman aktif & select rata tengah).
+ * Komponen pagination Tailwind murni mengikuti standar CMS IDDS & modul Admin.
  */
 export default function TailwindPagination({
     currentPage = 1,
@@ -47,6 +47,7 @@ export default function TailwindPagination({
             : currentPage === totalPages
               ? Math.max(1, totalPages - 2)
               : currentPage - 1;
+
     const endPage =
         currentPage === 1
             ? Math.min(3, totalPages)
@@ -62,7 +63,7 @@ export default function TailwindPagination({
     const navBtnClass = (isDisabled) =>
         `w-8 h-8 rounded-md inline-flex items-center justify-center transition ${
             isDisabled
-                ? 'opacity-40 cursor-not-allowed text-neutral-400'
+                ? 'text-content-disabled opacity-40 cursor-not-allowed'
                 : isLofi
                   ? 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-300'
                   : 'text-content-secondary hover:bg-surface-secondary hover:text-content-primary focus:outline-none focus:ring-2 focus:ring-brand-500/20'
@@ -99,12 +100,13 @@ export default function TailwindPagination({
                 </select>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-4">
+            <div className="flex flex-wrap items-center gap-4 sm:justify-end">
                 <div className="flex items-center gap-2">
                     <span>Halaman</span>
                     <input
                         type="text"
                         inputMode="numeric"
+                        pattern="[0-9]*"
                         aria-label="Halaman saat ini"
                         disabled={disabled}
                         value={pageInput}
@@ -150,7 +152,7 @@ export default function TailwindPagination({
                                 disabled={disabled}
                                 onClick={() => page !== currentPage && onPageChange?.(page)}
                                 aria-current={isActive ? 'page' : undefined}
-                                className={`min-w-[32px] h-8 px-2 rounded-md text-sm transition inline-flex items-center justify-center focus:outline-none ${
+                                className={`min-w-[32px] h-8 px-2 rounded-md text-sm transition inline-flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-brand-500/20 ${
                                     isActive
                                         ? isLofi
                                             ? 'text-neutral-900 font-bold underline underline-offset-4'
@@ -158,7 +160,7 @@ export default function TailwindPagination({
                                         : isLofi
                                           ? 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 font-medium'
                                           : 'text-content-secondary hover:bg-surface-secondary hover:text-content-primary font-medium'
-                                }`}
+``                                }`}
                             >
                                 {page}
                             </button>
