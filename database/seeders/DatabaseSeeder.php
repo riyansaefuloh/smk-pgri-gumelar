@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
             SpmbPendaftarSeeder::class,
             KontakSekolahSeeder::class,
             KategoriSeeder::class,
+            MapelPilihanKesiswaanSeeder::class,
         ]);
     }
 }

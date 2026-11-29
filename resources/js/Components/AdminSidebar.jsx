@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import Swal from 'sweetalert2';
 import {
@@ -23,22 +23,35 @@ export default function AdminSidebar({
     onToggleCollapse,
 }) {
     const { url } = usePage();
+    const currentPath = url.split(/[?#]/)[0];
 
     // Accordion otomatis membuka menu terkait route aktif
     const [openGroups, setOpenGroups] = useState({
-        profil: url.includes('/admin/beranda') || url.includes('/admin/tentang-sekolah') || url.includes('/admin/sejarah-sekolah') || url.includes('/admin/struktur-organisasi') || url.includes('/admin/guru') || url.includes('/admin/sarpras'),
-        spmb: url.includes('/admin/spmb'),
-        academic: url.includes('/admin/program-keahlian') || url.includes('/admin/berita') || url.includes('/admin/kalender-akademik') || url.includes('/admin/unduhan') || url.includes('/admin/mapel-pilihan') || url.includes('/admin/ekstrakurikuler') || url.includes('/admin/osis-kesiswaan'),
-        tefa: url.includes('/admin/tefa') || url.includes('/admin/kategori-karya'),
-        dudi: url.includes('/admin/lowongan') || url.includes('/admin/mitra'),
-        tracer: url.includes('/admin/alumni') || url.includes('/admin/kode-alumni'),
+        profil: currentPath.includes('/admin/beranda') || currentPath.includes('/admin/tentang-sekolah') || currentPath.includes('/admin/sejarah-sekolah') || currentPath.includes('/admin/struktur-organisasi') || currentPath.includes('/admin/guru') || currentPath.includes('/admin/sarpras'),
+        spmb: currentPath.includes('/admin/spmb'),
+        academic: currentPath.includes('/admin/program-keahlian') || currentPath.includes('/admin/berita') || currentPath.includes('/admin/kalender-akademik') || currentPath.includes('/admin/unduhan') || currentPath.includes('/admin/mapel-pilihan') || currentPath.includes('/admin/kesiswaan') || currentPath.includes('/admin/ekstrakurikuler') || currentPath.includes('/admin/osis-kesiswaan'),
+        tefa: currentPath.includes('/admin/tefa') || currentPath.includes('/admin/kategori-karya'),
+        dudi: currentPath.includes('/admin/lowongan') || currentPath.includes('/admin/mitra'),
+        tracer: currentPath.includes('/admin/alumni') || currentPath.includes('/admin/kode-alumni'),
     });
+
+    useEffect(() => {
+        setOpenGroups((prev) => ({
+            ...prev,
+            profil: prev.profil || currentPath.includes('/admin/beranda') || currentPath.includes('/admin/tentang-sekolah') || currentPath.includes('/admin/sejarah-sekolah') || currentPath.includes('/admin/struktur-organisasi') || currentPath.includes('/admin/guru') || currentPath.includes('/admin/sarpras'),
+            spmb: prev.spmb || currentPath.includes('/admin/spmb'),
+            academic: prev.academic || currentPath.includes('/admin/program-keahlian') || currentPath.includes('/admin/berita') || currentPath.includes('/admin/kalender-akademik') || currentPath.includes('/admin/unduhan') || currentPath.includes('/admin/mapel-pilihan') || currentPath.includes('/admin/kesiswaan') || currentPath.includes('/admin/ekstrakurikuler') || currentPath.includes('/admin/osis-kesiswaan'),
+            tefa: prev.tefa || currentPath.includes('/admin/tefa') || currentPath.includes('/admin/kategori-karya'),
+            dudi: prev.dudi || currentPath.includes('/admin/lowongan') || currentPath.includes('/admin/mitra'),
+            tracer: prev.tracer || currentPath.includes('/admin/alumni') || currentPath.includes('/admin/kode-alumni'),
+        }));
+    }, [currentPath]);
 
     const toggleGroup = (key) => {
         setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
     };
 
-    const isCurrent = (path) => url === path || url.startsWith(path + '/');
+    const isCurrent = (path) => currentPath === path || currentPath.startsWith(path + '/');
 
     // 6 Modul Utama Layanan Sekolah
     const menuGroups = [
@@ -75,8 +88,7 @@ export default function AdminSidebar({
                 { label: 'Kalender Akademik', href: '/admin/kalender-akademik' },
                 { label: 'Pusat Unduhan', href: '/admin/unduhan' },
                 { label: 'Mata Pelajaran Pilihan', href: '/admin/mapel-pilihan' },
-                { label: 'Ekstrakurikuler', href: '/admin/ekstrakurikuler' },
-                { label: 'Kokurikuler & OSIS', href: '/admin/osis-kesiswaan' },
+                { label: 'Ekstrakurikuler & OSIS', href: '/admin/kesiswaan' },
             ],
         },
         {
@@ -108,7 +120,7 @@ export default function AdminSidebar({
         },
     ];
 
-    const isDashboardActive = url === '/admin/dashboard' || url === '/dashboard' || url === '/admin';
+    const isDashboardActive = currentPath === '/admin/dashboard' || currentPath === '/dashboard' || currentPath === '/admin';
 
     return (
         <>
