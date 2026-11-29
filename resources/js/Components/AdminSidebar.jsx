@@ -29,7 +29,7 @@ export default function AdminSidebar({
     const [openGroups, setOpenGroups] = useState({
         profil: currentPath.includes('/admin/beranda') || currentPath.includes('/admin/tentang-sekolah') || currentPath.includes('/admin/sejarah-sekolah') || currentPath.includes('/admin/struktur-organisasi') || currentPath.includes('/admin/guru') || currentPath.includes('/admin/sarpras'),
         spmb: currentPath.includes('/admin/spmb'),
-        academic: currentPath.includes('/admin/program-keahlian') || currentPath.includes('/admin/berita') || currentPath.includes('/admin/kalender-akademik') || currentPath.includes('/admin/unduhan') || currentPath.includes('/admin/mapel-pilihan') || currentPath.includes('/admin/ekstrakurikuler') || currentPath.includes('/admin/osis-kesiswaan'),
+        academic: currentPath.includes('/admin/program-keahlian') || currentPath.includes('/admin/berita') || currentPath.includes('/admin/kalender-akademik') || currentPath.includes('/admin/unduhan') || currentPath.includes('/admin/mapel-pilihan') || currentPath.includes('/admin/kesiswaan') || currentPath.includes('/admin/ekstrakurikuler') || currentPath.includes('/admin/osis-kesiswaan'),
         tefa: currentPath.includes('/admin/tefa') || currentPath.includes('/admin/kategori-karya'),
         dudi: currentPath.includes('/admin/lowongan') || currentPath.includes('/admin/mitra'),
         tracer: currentPath.includes('/admin/alumni') || currentPath.includes('/admin/kode-alumni'),
@@ -40,7 +40,7 @@ export default function AdminSidebar({
             ...prev,
             profil: prev.profil || currentPath.includes('/admin/beranda') || currentPath.includes('/admin/tentang-sekolah') || currentPath.includes('/admin/sejarah-sekolah') || currentPath.includes('/admin/struktur-organisasi') || currentPath.includes('/admin/guru') || currentPath.includes('/admin/sarpras'),
             spmb: prev.spmb || currentPath.includes('/admin/spmb'),
-            academic: prev.academic || currentPath.includes('/admin/program-keahlian') || currentPath.includes('/admin/berita') || currentPath.includes('/admin/kalender-akademik') || currentPath.includes('/admin/unduhan') || currentPath.includes('/admin/mapel-pilihan') || currentPath.includes('/admin/ekstrakurikuler') || currentPath.includes('/admin/osis-kesiswaan'),
+            academic: prev.academic || currentPath.includes('/admin/program-keahlian') || currentPath.includes('/admin/berita') || currentPath.includes('/admin/kalender-akademik') || currentPath.includes('/admin/unduhan') || currentPath.includes('/admin/mapel-pilihan') || currentPath.includes('/admin/kesiswaan') || currentPath.includes('/admin/ekstrakurikuler') || currentPath.includes('/admin/osis-kesiswaan'),
             tefa: prev.tefa || currentPath.includes('/admin/tefa') || currentPath.includes('/admin/kategori-karya'),
             dudi: prev.dudi || currentPath.includes('/admin/lowongan') || currentPath.includes('/admin/mitra'),
             tracer: prev.tracer || currentPath.includes('/admin/alumni') || currentPath.includes('/admin/kode-alumni'),
@@ -88,8 +88,7 @@ export default function AdminSidebar({
                 { label: 'Kalender Akademik', href: '/admin/kalender-akademik' },
                 { label: 'Pusat Unduhan', href: '/admin/unduhan' },
                 { label: 'Mata Pelajaran Pilihan', href: '/admin/mapel-pilihan' },
-                { label: 'Ekstrakurikuler', href: '/admin/ekstrakurikuler' },
-                { label: 'Kokurikuler & OSIS', href: '/admin/osis-kesiswaan' },
+                { label: 'Ekstrakurikuler & OSIS', href: '/admin/kesiswaan' },
             ],
         },
         {

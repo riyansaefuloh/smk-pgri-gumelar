@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\BerandaController;
 use App\Http\Controllers\Admin\BeritaController;
 use App\Http\Controllers\Admin\GuruController;
 use App\Http\Controllers\Admin\KalenderAkademikController;
+use App\Http\Controllers\Admin\KesiswaanController;
+use App\Http\Controllers\Admin\MapelPilihanController;
 use App\Http\Controllers\Admin\ProgramKeahlianController;
 use App\Http\Controllers\Admin\SarprasController;
 use App\Http\Controllers\Admin\SejarahSekolahController;
@@ -114,26 +116,28 @@ Route::post('/unduhan', [UnduhanPublikController::class, 'store'])->name('unduha
 Route::put('/unduhan/{unduhan}', [UnduhanPublikController::class, 'update'])->name('unduhan.update');
 Route::delete('/unduhan/{unduhan}', [UnduhanPublikController::class, 'destroy'])->name('unduhan.destroy');
 
-Route::get('/mapel-pilihan', fn() => Inertia::render('Admin/ModuleScaffold', [
-    'title'           => 'Mata Pelajaran Pilihan',
-    'category'        => 'Academic Hub',
-    'description'     => 'Kelola kurikulum mata pelajaran pilihan kesiswaan (AKL, Coding/Komputer) untuk siswa TSM.',
-    'migrationStatus' => 'Belum ada tabel migrasi, nunggu konfirmasi bareng',
-]))->name('mapel-pilihan');
+Route::get('/mapel-pilihan', [MapelPilihanController::class, 'index'])->name('mapel-pilihan');
+Route::put('/mapel-pilihan/header', [MapelPilihanController::class, 'updateHeader'])->name('mapel-pilihan.header.update');
+Route::post('/mapel-pilihan', [MapelPilihanController::class, 'store'])->name('mapel-pilihan.store');
+Route::put('/mapel-pilihan/{mapelPilihan}', [MapelPilihanController::class, 'update'])->name('mapel-pilihan.update');
+Route::delete('/mapel-pilihan/{mapelPilihan}', [MapelPilihanController::class, 'destroy'])->name('mapel-pilihan.destroy');
+Route::patch('/mapel-pilihan/{mapelPilihan}/toggle', [MapelPilihanController::class, 'toggleStatus'])->name('mapel-pilihan.toggle');
 
-Route::get('/ekstrakurikuler', fn() => Inertia::render('Admin/ModuleScaffold', [
-    'title'           => 'Ekstrakurikuler',
-    'category'        => 'Academic Hub',
-    'description'     => 'Pengelolaan direktori kegiatan ekstrakurikuler sekolah seperti Pramuka, olahraga, seni, dan keterampilan.',
-    'migrationStatus' => 'Belum ada tabel migrasi, nunggu konfirmasi bareng',
-]))->name('ekstrakurikuler');
+Route::get('/kesiswaan', [KesiswaanController::class, 'index'])->name('kesiswaan');
+Route::put('/kesiswaan/header', [KesiswaanController::class, 'updateHeader'])->name('kesiswaan.header.update');
+Route::post('/kesiswaan', [KesiswaanController::class, 'store'])->name('kesiswaan.store');
+Route::put('/kesiswaan/{kegiatanKesiswaan}', [KesiswaanController::class, 'update'])->name('kesiswaan.update');
+Route::delete('/kesiswaan/{kegiatanKesiswaan}', [KesiswaanController::class, 'destroy'])->name('kesiswaan.destroy');
+Route::patch('/kesiswaan/{kegiatanKesiswaan}/toggle', [KesiswaanController::class, 'toggleStatus'])->name('kesiswaan.toggle');
 
-Route::get('/osis-kesiswaan', fn() => Inertia::render('Admin/ModuleScaffold', [
-    'title'           => 'Kokurikuler & OSIS',
-    'category'        => 'Academic Hub',
-    'description'     => 'Wadah kegiatan organisasi kesiswaan (OSIS, MPK) dan agenda pembinaan karakter kokurikuler.',
-    'migrationStatus' => 'Belum ada tabel migrasi, nunggu konfirmasi bareng',
-]))->name('osis-kesiswaan');
+// Kategori Kesiswaan CRUD
+Route::post('/kesiswaan/kategori', [KesiswaanController::class, 'storeKategori'])->name('kesiswaan.kategori.store');
+Route::put('/kesiswaan/kategori/{kategori}', [KesiswaanController::class, 'updateKategori'])->name('kesiswaan.kategori.update');
+Route::delete('/kesiswaan/kategori/{kategori}', [KesiswaanController::class, 'destroyKategori'])->name('kesiswaan.kategori.destroy');
+
+// Alias kompatibilitas rute lama kesiswaan
+Route::get('/ekstrakurikuler', fn() => redirect()->route('admin.kesiswaan'))->name('ekstrakurikuler');
+Route::get('/osis-kesiswaan', fn() => redirect()->route('admin.kesiswaan'))->name('osis-kesiswaan');
 
 // Alias rute lama agar kompatibel
 Route::get('/kategori-berita', fn() => redirect()->route('admin.berita'));
