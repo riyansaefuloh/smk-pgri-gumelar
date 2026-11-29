@@ -101,7 +101,7 @@ export default function Navbar({ transparent = false }) {
                     : 'bg-white/95 backdrop-blur-md border-b border-stroke-card text-content-primary shadow-xs'
             }`}
         >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
                 <div className="flex justify-between items-center h-20">
                     {/* Brand Logo & Nama Sekolah */}
                     <Link href="/" className="flex items-center gap-3 group shrink-0">

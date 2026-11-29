@@ -136,7 +136,7 @@ export default function Tentang({ tentang, header }) {
         <PublicLayout title="Tentang Sekolah">
             {/* SEKSI UTAMA: MENGENAL SMK PGRI GUMELAR */}
             <section className="py-12 lg:py-16 bg-white">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
                     {/* Eyebrow & Judul Rata Tengah */}
                     <div className="text-center space-y-3">
                         <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
@@ -208,7 +208,7 @@ export default function Tentang({ tentang, header }) {
             {/* SEKSI VISI & MISI SEKOLAH */}
             {(data.teks_visi || poinMisi.length > 0) && (
                 <section className="py-14 lg:py-20 bg-[#F8FAFC] border-t border-stroke-card">
-                    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
                         <div className="text-center space-y-3 mb-10">
                             <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
                                 Arah & Tujuan Pendidikan
@@ -267,7 +267,7 @@ export default function Tentang({ tentang, header }) {
             {/* SEKSI IDENTITAS & LEGALITAS SEKOLAH */}
             {legalitasItems.length > 0 && (
                 <section className="py-14 lg:py-20 bg-white border-t border-stroke-card">
-                    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
                         <div className="text-center space-y-3 mb-10">
                             <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
                                 Legalitas & Akreditasi

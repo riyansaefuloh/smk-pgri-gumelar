@@ -97,11 +97,11 @@ export default function Beranda({ beranda }) {
 
             {/* SAMBUTAN KEPALA SEKOLAH */}
             <section className="py-16 lg:py-24 bg-white">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
                         {/* Foto Kepala Sekolah dengan Bingkai Garis Putus Panjang & Sudut Kanan Atas Melengkung */}
-                        <div className="lg:col-span-5 flex justify-center">
-                            <div className="relative w-72 sm:w-80 aspect-[3/4] p-4 sm:p-5">
+                        <div className="lg:col-span-4 flex justify-center lg:justify-start">
+                            <div className="relative w-72 sm:w-80 lg:w-[360px] aspect-[3/4] p-4 sm:p-5">
                                 <svg
                                     viewBox="0 0 320 426"
                                     fill="none"
@@ -143,7 +143,7 @@ export default function Beranda({ beranda }) {
                         </div>
 
                         {/* Teks Sambutan */}
-                        <div className="lg:col-span-7 space-y-5">
+                        <div className="lg:col-span-8 space-y-5">
                             <div className="space-y-2">
                                 <span className="font-badge inline-block text-xs text-[#4F6DF5]">
                                     Sambutan Kepala Sekolah
@@ -210,7 +210,7 @@ export default function Beranda({ beranda }) {
 
             {/* BANNER PENUTUP / CTA */}
             <section className="py-12 lg:py-20 bg-white">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
                     <div className="relative rounded-3xl overflow-hidden shadow-2xl min-h-[320px] sm:min-h-[380px] flex items-center justify-center bg-pub-dark text-white">
                         {/* Background Image */}
                         {dataBeranda.gambar_banner_bawah && !bannerImgFailed ? (
