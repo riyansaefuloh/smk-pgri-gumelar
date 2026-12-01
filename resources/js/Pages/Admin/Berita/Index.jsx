@@ -20,6 +20,7 @@ import CmsButton from '@/Components/Admin/CmsButton';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
 import TailwindPagination from '@/Components/Admin/TailwindPagination';
 import CategoryManagerDrawer from '@/Components/Admin/CategoryManagerDrawer';
+import EmptyState from '@/Components/EmptyState';
 
 function formatTanggal(raw) {
     if (!raw) {
@@ -329,32 +330,21 @@ export default function BeritaIndex({
                         )}
 
                         {rows.length === 0 ? (
-                            <div className="py-12 text-center">
-                                <div className="flex flex-col items-center space-y-2.5 max-w-md mx-auto px-4">
-                                    <IconArticle size={32} className="mx-auto text-content-disabled mb-1" />
-                                    <p className="text-base font-semibold text-content-primary">
-                                        {hasActiveFilters ? 'Berita tidak ditemukan' : 'Belum ada berita'}
-                                    </p>
-                                    <p className="text-sm text-content-secondary leading-relaxed">
-                                        {hasActiveFilters
-                                            ? 'Tidak ada berita yang sesuai dengan kata kunci, tab status, atau kategori yang dipilih.'
-                                            : 'Mulai tulis berita atau pengumuman sekolah agar tampil di portal publik.'}
-                                    </p>
-                                    <div className="pt-1">
-                                        {hasActiveFilters ? (
-                                            <CmsButton hierarchy="secondary" size="sm" prefixIcon={<IconRefresh size={14} />} onClick={resetFilters}>
-                                                Reset Filter
-                                            </CmsButton>
-                                        ) : (
-                                            <Link href="/admin/berita/create">
-                                                <CmsButton hierarchy="secondary" size="sm" prefixIcon={<IconPlus size={14} />}>
-                                                    Tulis Berita Pertama
-                                                </CmsButton>
-                                            </Link>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
+                            <EmptyState
+                                compact
+                                title={hasActiveFilters ? 'Berita Tidak Ditemukan' : 'Belum Ada Berita'}
+                                description={
+                                    hasActiveFilters
+                                        ? 'Tidak ada berita yang sesuai dengan kata kunci, tab status, atau kategori yang dipilih.'
+                                        : 'Mulai tulis berita atau pengumuman sekolah agar tampil di portal publik.'
+                                }
+                                actionText={hasActiveFilters ? 'Reset Filter' : 'Tulis Berita Pertama'}
+                                actionHref={hasActiveFilters ? null : '/admin/berita/create'}
+                                onAction={hasActiveFilters ? resetFilters : null}
+                                actionIcon={hasActiveFilters ? <IconRefresh size={15} /> : <IconPlus size={15} />}
+                                actionVariant="outline"
+                                className="py-10 sm:py-12 px-4"
+                            />
                         ) : viewMode === 'table' ? (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-xs border-collapse">

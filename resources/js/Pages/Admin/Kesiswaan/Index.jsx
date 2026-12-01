@@ -7,6 +7,7 @@ import {
     IconEdit,
     IconEye,
     IconMapPin,
+    IconPhoto,
     IconPlus,
     IconRefresh,
     IconSearch,
@@ -18,8 +19,33 @@ import {
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
+import ImageDropzoneField from '@/Components/Admin/ImageDropzoneField';
 import TailwindPagination from '@/Components/Admin/TailwindPagination';
 import CategoryManagerDrawer from '@/Components/Admin/CategoryManagerDrawer';
+import EmptyState from '@/Components/EmptyState';
+
+function KesiswaanThumbnail({ src, alt, className = 'w-14 h-10 rounded-md' }) {
+    const [failed, setFailed] = useState(false);
+
+    useEffect(() => {
+        setFailed(false);
+    }, [src]);
+
+    return (
+        <div className={`${className} border border-stroke-card bg-surface-secondary overflow-hidden flex items-center justify-center shrink-0`}>
+            {src && !failed ? (
+                <img
+                    src={src}
+                    alt={alt}
+                    className="w-full h-full object-cover"
+                    onError={() => setFailed(true)}
+                />
+            ) : (
+                <IconPhoto size={18} className="text-content-disabled" />
+            )}
+        </div>
+    );
+}
 
 /**
  * Halaman CMS Ekstrakurikuler & OSIS (Kesiswaan)
@@ -59,13 +85,26 @@ export default function KesiswaanIndex({
     });
 
     const form = useForm({
+        _method: 'post',
         kategori_kesiswaan_id: '',
         nama_kegiatan: '',
         deskripsi: '',
         jadwal_lokasi: '',
+        foto_sampul: null,
         urutan: 1,
         is_aktif: true,
     });
+
+    const [fotoPreviewUrl, setFotoPreviewUrl] = useState('');
+    useEffect(() => {
+        if (!form.data.foto_sampul) {
+            setFotoPreviewUrl(editingItem?.foto_sampul || '');
+            return undefined;
+        }
+        const objectUrl = URL.createObjectURL(form.data.foto_sampul);
+        setFotoPreviewUrl(objectUrl);
+        return () => URL.revokeObjectURL(objectUrl);
+    }, [form.data.foto_sampul, editingItem?.foto_sampul]);
 
     // Otomatis pilih kategori yang baru dibuat lewat inline quick-add
     useEffect(() => {
@@ -171,10 +210,12 @@ export default function KesiswaanIndex({
             : (kategoris[0]?.id ? String(kategoris[0].id) : '');
 
         form.setData({
+            _method: 'post',
             kategori_kesiswaan_id: defaultKatId,
             nama_kegiatan: '',
             deskripsi: '',
             jadwal_lokasi: '',
+            foto_sampul: null,
             urutan: (kegiatans?.total || 0) + 1,
             is_aktif: true,
         });
@@ -188,10 +229,12 @@ export default function KesiswaanIndex({
         quickKategoriForm.clearErrors();
         form.clearErrors();
         form.setData({
+            _method: 'put',
             kategori_kesiswaan_id: item.kategori_kesiswaan_id ? String(item.kategori_kesiswaan_id) : '',
             nama_kegiatan: item.nama_kegiatan || '',
             deskripsi: item.deskripsi || '',
             jadwal_lokasi: item.jadwal_lokasi || '',
+            foto_sampul: null,
             urutan: item.urutan ?? 1,
             is_aktif: Boolean(item.is_aktif),
         });
@@ -210,17 +253,15 @@ export default function KesiswaanIndex({
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        if (editingItem) {
-            form.put(`/admin/kesiswaan/${editingItem.id}`, {
-                preserveScroll: true,
-                onSuccess: () => closeDrawer(),
-            });
-        } else {
-            form.post('/admin/kesiswaan', {
-                preserveScroll: true,
-                onSuccess: () => closeDrawer(),
-            });
-        }
+        const url = editingItem
+            ? `/admin/kesiswaan/${editingItem.id}`
+            : '/admin/kesiswaan';
+
+        form.post(url, {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => closeDrawer(),
+        });
     };
 
     const handleQuickAddKategori = (e) => {
@@ -404,40 +445,20 @@ export default function KesiswaanIndex({
                     {/* Tabel Data */}
                     <div className={`overflow-x-auto ${tableLoading ? 'opacity-60' : ''}`}>
                         {rows.length === 0 ? (
-                            <div className="px-6 py-12 text-center">
-                                <div className="flex flex-col items-center space-y-2.5 max-w-md mx-auto">
-                                    <IconUsers size={32} className="mx-auto text-content-disabled mb-1" />
-                                    <p className="text-base font-semibold text-content-primary">
-                                        {hasActiveFilters ? 'Kegiatan tidak ditemukan' : 'Belum ada kegiatan kesiswaan'}
-                                    </p>
-                                    <p className="text-sm text-content-secondary leading-relaxed">
-                                        {hasActiveFilters
-                                            ? 'Tidak ada kegiatan yang sesuai dengan kata kunci pencarian atau kategori yang dipilih.'
-                                            : 'Mulai tambahkan kegiatan ekstrakurikuler, kepengurusan OSIS, atau agenda kokurikuler P5.'}
-                                    </p>
-                                    <div className="pt-1">
-                                        {hasActiveFilters ? (
-                                            <CmsButton
-                                                hierarchy="secondary"
-                                                size="sm"
-                                                prefixIcon={<IconRefresh size={14} />}
-                                                onClick={resetFilters}
-                                            >
-                                                Reset Pencarian
-                                            </CmsButton>
-                                        ) : (
-                                            <CmsButton
-                                                hierarchy="secondary"
-                                                size="sm"
-                                                prefixIcon={<IconPlus size={14} />}
-                                                onClick={openCreateDrawer}
-                                            >
-                                                Tambah Kegiatan Pertama
-                                            </CmsButton>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
+                            <EmptyState
+                                compact
+                                title={hasActiveFilters ? 'Kegiatan Tidak Ditemukan' : 'Belum Ada Kegiatan Kesiswaan'}
+                                description={
+                                    hasActiveFilters
+                                        ? 'Tidak ada kegiatan yang sesuai dengan kata kunci pencarian atau kategori yang dipilih.'
+                                        : 'Mulai tambahkan kegiatan ekstrakurikuler, kepengurusan OSIS, atau agenda kokurikuler P5.'
+                                }
+                                actionText={hasActiveFilters ? 'Reset Pencarian' : 'Tambah Kegiatan Pertama'}
+                                actionIcon={hasActiveFilters ? <IconRefresh size={15} /> : <IconPlus size={15} />}
+                                actionVariant="outline"
+                                onAction={hasActiveFilters ? resetFilters : openCreateDrawer}
+                                className="py-10 sm:py-12 px-4"
+                            />
                         ) : (
                             <table className="w-full text-left text-sm text-content-secondary">
                                 <thead className="bg-surface-secondary text-content-secondary text-xs font-semibold uppercase tracking-wider border-b border-stroke-card">
@@ -456,17 +477,26 @@ export default function KesiswaanIndex({
                                         return (
                                             <tr key={item.id} className="hover:bg-surface-secondary/60 transition">
                                                 {/* Nama & Deskripsi */}
-                                                <td className="py-3.5 px-5 align-top min-w-[220px]">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setPreviewTarget(item)}
-                                                        className="text-left text-sm font-semibold text-content-primary hover:text-brand-600 hover:underline focus:outline-none"
-                                                    >
-                                                        {item.nama_kegiatan}
-                                                    </button>
-                                                    <p className="text-xs text-content-secondary mt-1 line-clamp-2 leading-relaxed">
-                                                        {item.deskripsi}
-                                                    </p>
+                                                <td className="py-3.5 px-5 align-top min-w-[260px]">
+                                                    <div className="flex items-start gap-3">
+                                                        <KesiswaanThumbnail
+                                                            src={item.foto_sampul}
+                                                            alt={item.nama_kegiatan}
+                                                            className="w-14 h-10 rounded-md mt-0.5"
+                                                        />
+                                                        <div className="min-w-0">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setPreviewTarget(item)}
+                                                                className="text-left text-sm font-semibold text-content-primary hover:text-brand-600 hover:underline focus:outline-none block truncate"
+                                                            >
+                                                                {item.nama_kegiatan}
+                                                            </button>
+                                                            <p className="text-xs text-content-secondary mt-1 line-clamp-2 leading-relaxed">
+                                                                {item.deskripsi}
+                                                            </p>
+                                                        </div>
+                                                    </div>
                                                 </td>
 
                                                 {/* Kategori Badge */}
@@ -825,6 +855,22 @@ export default function KesiswaanIndex({
                                             </label>
                                         </div>
                                     </div>
+
+                                    {/* Foto Sampul / Dokumentasi Kegiatan (Standar ImageDropzoneField) */}
+                                    <div>
+                                        <ImageDropzoneField
+                                            id="foto_sampul_kesiswaan"
+                                            label="Foto Sampul Kegiatan (16:9)"
+                                            helperText="Rasio lanskap 16:9 (disarankan 1280 × 720 px) · JPG, PNG, WebP · Maks. 3 MB"
+                                            aspectClass="aspect-video"
+                                            previewMaxWidthClass="max-w-[320px]"
+                                            previewUrl={fotoPreviewUrl}
+                                            selectedFile={form.data.foto_sampul}
+                                            serverError={form.errors.foto_sampul}
+                                            onFileSelect={(file) => form.setData('foto_sampul', file)}
+                                            onClearFile={() => form.setData('foto_sampul', null)}
+                                        />
+                                    </div>
                                 </div>
 
                                 {/* Drawer Footer */}
@@ -884,6 +930,14 @@ export default function KesiswaanIndex({
                             </div>
 
                             <div className="p-6 overflow-y-auto space-y-4 text-sm text-content-primary">
+                                {previewTarget.foto_sampul && (
+                                    <KesiswaanThumbnail
+                                        src={previewTarget.foto_sampul}
+                                        alt={previewTarget.nama_kegiatan}
+                                        className="aspect-video w-full rounded-lg"
+                                    />
+                                )}
+
                                 <div>
                                     <span className="text-xs font-semibold text-content-tertiary uppercase tracking-wider">
                                         Nama Kegiatan

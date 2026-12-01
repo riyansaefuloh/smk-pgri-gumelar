@@ -7,6 +7,7 @@ import {
     IconEdit,
     IconEye,
     IconListCheck,
+    IconPhoto,
     IconPlus,
     IconRefresh,
     IconSearch,
@@ -16,7 +17,32 @@ import {
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
+import ImageDropzoneField from '@/Components/Admin/ImageDropzoneField';
 import TailwindPagination from '@/Components/Admin/TailwindPagination';
+import EmptyState from '@/Components/EmptyState';
+
+function MapelThumbnail({ src, alt, className = 'w-14 h-10 rounded-md' }) {
+    const [failed, setFailed] = useState(false);
+
+    useEffect(() => {
+        setFailed(false);
+    }, [src]);
+
+    return (
+        <div className={`${className} border border-stroke-card bg-surface-secondary overflow-hidden flex items-center justify-center shrink-0`}>
+            {src && !failed ? (
+                <img
+                    src={src}
+                    alt={alt}
+                    className="w-full h-full object-cover"
+                    onError={() => setFailed(true)}
+                />
+            ) : (
+                <IconPhoto size={18} className="text-content-disabled" />
+            )}
+        </div>
+    );
+}
 
 /**
  * Halaman CMS Mata Pelajaran Pilihan
@@ -40,13 +66,26 @@ export default function MapelPilihanIndex({ title, mapels, header, filters = {} 
     const [previewTarget, setPreviewTarget] = useState(null);
 
     const form = useForm({
+        _method: 'post',
         nama_mapel: '',
         deskripsi: '',
         materi: '',
         prospek_karir: '',
+        foto_sampul: null,
         urutan: 1,
         is_aktif: true,
     });
+
+    const [fotoPreviewUrl, setFotoPreviewUrl] = useState('');
+    useEffect(() => {
+        if (!form.data.foto_sampul) {
+            setFotoPreviewUrl(editingItem?.foto_sampul || '');
+            return undefined;
+        }
+        const objectUrl = URL.createObjectURL(form.data.foto_sampul);
+        setFotoPreviewUrl(objectUrl);
+        return () => URL.revokeObjectURL(objectUrl);
+    }, [form.data.foto_sampul, editingItem?.foto_sampul]);
 
     const rows = mapels?.data || [];
     const hasActiveFilters = Boolean(search || statusFilter !== 'semua');
@@ -123,10 +162,12 @@ export default function MapelPilihanIndex({ title, mapels, header, filters = {} 
         form.reset();
         form.clearErrors();
         form.setData({
+            _method: 'post',
             nama_mapel: '',
             deskripsi: '',
             materi: '',
             prospek_karir: '',
+            foto_sampul: null,
             urutan: (mapels?.total || 0) + 1,
             is_aktif: true,
         });
@@ -137,10 +178,12 @@ export default function MapelPilihanIndex({ title, mapels, header, filters = {} 
         setEditingItem(item);
         form.clearErrors();
         form.setData({
+            _method: 'put',
             nama_mapel: item.nama_mapel || '',
             deskripsi: item.deskripsi || '',
             materi: item.materi || '',
             prospek_karir: item.prospek_karir || '',
+            foto_sampul: null,
             urutan: item.urutan ?? 1,
             is_aktif: Boolean(item.is_aktif),
         });
@@ -156,17 +199,15 @@ export default function MapelPilihanIndex({ title, mapels, header, filters = {} 
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        if (editingItem) {
-            form.put(`/admin/mapel-pilihan/${editingItem.id}`, {
-                preserveScroll: true,
-                onSuccess: () => closeDrawer(),
-            });
-        } else {
-            form.post('/admin/mapel-pilihan', {
-                preserveScroll: true,
-                onSuccess: () => closeDrawer(),
-            });
-        }
+        const url = editingItem
+            ? `/admin/mapel-pilihan/${editingItem.id}`
+            : '/admin/mapel-pilihan';
+
+        form.post(url, {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => closeDrawer(),
+        });
     };
 
     const handleToggle = (item) => {
@@ -269,40 +310,20 @@ export default function MapelPilihanIndex({ title, mapels, header, filters = {} 
                     {/* Tabel Data */}
                     <div className={`overflow-x-auto ${tableLoading ? 'opacity-60' : ''}`}>
                         {rows.length === 0 ? (
-                            <div className="px-6 py-12 text-center">
-                                <div className="flex flex-col items-center space-y-2.5 max-w-md mx-auto">
-                                    <IconBook2 size={32} className="mx-auto text-content-disabled mb-1" />
-                                    <p className="text-base font-semibold text-content-primary">
-                                        {hasActiveFilters ? 'Mata pelajaran tidak ditemukan' : 'Belum ada mata pelajaran pilihan'}
-                                    </p>
-                                    <p className="text-sm text-content-secondary leading-relaxed">
-                                        {hasActiveFilters
-                                            ? 'Tidak ada paket mata pelajaran yang sesuai dengan kata kunci pencarian atau status yang dipilih.'
-                                            : 'Mulai tambahkan paket mata pelajaran pilihan Fase F (seperti AKL atau Komputer/Coding dasar).'}
-                                    </p>
-                                    <div className="pt-1">
-                                        {hasActiveFilters ? (
-                                            <CmsButton
-                                                hierarchy="secondary"
-                                                size="sm"
-                                                prefixIcon={<IconRefresh size={14} />}
-                                                onClick={resetFilters}
-                                            >
-                                                Reset Pencarian
-                                            </CmsButton>
-                                        ) : (
-                                            <CmsButton
-                                                hierarchy="secondary"
-                                                size="sm"
-                                                prefixIcon={<IconPlus size={14} />}
-                                                onClick={openCreateDrawer}
-                                            >
-                                                Tambah Mapel Pertama
-                                            </CmsButton>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
+                            <EmptyState
+                                compact
+                                title={hasActiveFilters ? 'Mata Pelajaran Tidak Ditemukan' : 'Belum Ada Mata Pelajaran Pilihan'}
+                                description={
+                                    hasActiveFilters
+                                        ? 'Tidak ada paket mata pelajaran yang sesuai dengan kata kunci pencarian atau status yang dipilih.'
+                                        : 'Mulai tambahkan paket mata pelajaran pilihan Fase F (seperti AKL atau Komputer/Coding dasar).'
+                                }
+                                actionText={hasActiveFilters ? 'Reset Pencarian' : 'Tambah Mapel Pertama'}
+                                actionIcon={hasActiveFilters ? <IconRefresh size={15} /> : <IconPlus size={15} />}
+                                actionVariant="outline"
+                                onAction={hasActiveFilters ? resetFilters : openCreateDrawer}
+                                className="py-10 sm:py-12 px-4"
+                            />
                         ) : (
                             <table className="w-full text-left text-sm text-content-secondary">
                                 <thead className="bg-surface-secondary text-content-secondary text-xs font-semibold uppercase tracking-wider border-b border-stroke-card">
@@ -319,17 +340,26 @@ export default function MapelPilihanIndex({ title, mapels, header, filters = {} 
                                     {rows.map((item) => (
                                         <tr key={item.id} className="hover:bg-surface-secondary/60 transition">
                                             {/* Nama & Ringkasan */}
-                                            <td className="py-3.5 px-5 align-top min-w-[220px]">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setPreviewTarget(item)}
-                                                    className="text-left text-sm font-semibold text-content-primary hover:text-brand-600 hover:underline focus:outline-none"
-                                                >
-                                                    {item.nama_mapel}
-                                                </button>
-                                                <p className="text-xs text-content-secondary mt-1 line-clamp-2 leading-relaxed">
-                                                    {item.deskripsi}
-                                                </p>
+                                            <td className="py-3.5 px-5 align-top min-w-[260px]">
+                                                <div className="flex items-start gap-3">
+                                                    <MapelThumbnail
+                                                        src={item.foto_sampul}
+                                                        alt={item.nama_mapel}
+                                                        className="w-14 h-10 rounded-md mt-0.5"
+                                                    />
+                                                    <div className="min-w-0">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setPreviewTarget(item)}
+                                                            className="text-left text-sm font-semibold text-content-primary hover:text-brand-600 hover:underline focus:outline-none block truncate"
+                                                        >
+                                                            {item.nama_mapel}
+                                                        </button>
+                                                        <p className="text-xs text-content-secondary mt-1 line-clamp-2 leading-relaxed">
+                                                            {item.deskripsi}
+                                                        </p>
+                                                    </div>
+                                                </div>
                                             </td>
 
                                             {/* Materi Pembelajaran */}
@@ -620,6 +650,22 @@ export default function MapelPilihanIndex({ title, mapels, header, filters = {} 
                                             </label>
                                         </div>
                                     </div>
+
+                                    {/* Foto Sampul Mapel Pilihan (Standar ImageDropzoneField) */}
+                                    <div>
+                                        <ImageDropzoneField
+                                            id="foto_sampul_mapel"
+                                            label="Foto Sampul Mapel Pilihan (16:9)"
+                                            helperText="Rasio lanskap 16:9 (disarankan 1280 × 720 px) · JPG, PNG, WebP · Maks. 3 MB"
+                                            aspectClass="aspect-video"
+                                            previewMaxWidthClass="max-w-[320px]"
+                                            previewUrl={fotoPreviewUrl}
+                                            selectedFile={form.data.foto_sampul}
+                                            serverError={form.errors.foto_sampul}
+                                            onFileSelect={(file) => form.setData('foto_sampul', file)}
+                                            onClearFile={() => form.setData('foto_sampul', null)}
+                                        />
+                                    </div>
                                 </div>
 
                                 {/* Drawer Footer */}
@@ -678,6 +724,14 @@ export default function MapelPilihanIndex({ title, mapels, header, filters = {} 
                             </div>
 
                             <div className="p-6 overflow-y-auto space-y-4 text-sm text-content-primary">
+                                {previewTarget.foto_sampul && (
+                                    <MapelThumbnail
+                                        src={previewTarget.foto_sampul}
+                                        alt={previewTarget.nama_mapel}
+                                        className="aspect-video w-full rounded-lg"
+                                    />
+                                )}
+
                                 <div>
                                     <span className="text-xs font-semibold text-content-tertiary uppercase tracking-wider">
                                         Nama Mata Pelajaran

@@ -4,21 +4,14 @@ import { router, useForm } from '@inertiajs/react';
 import {
     IconArrowDown,
     IconArrowUp,
-    IconAward,
-    IconBolt,
     IconBook,
-    IconBriefcase,
-    IconCpu,
     IconDeviceDesktop,
     IconDeviceMobile,
     IconEdit,
     IconEye,
-    IconHammer,
     IconPencil,
     IconPhoto,
     IconPlus,
-    IconSettings,
-    IconTool,
     IconTrash,
     IconUpload,
     IconX,
@@ -26,27 +19,11 @@ import {
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
+import EmptyState from '@/Components/EmptyState';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const MAX_KOMPETENSI = 12;
-
-const ICON_OPTIONS = [
-    { value: 'build', label: 'Praktik & Perawatan', Icon: IconHammer },
-    { value: 'settings', label: 'Pengaturan (Gear)', Icon: IconSettings },
-    { value: 'bolt', label: 'Kelistrikan (Bolt)', Icon: IconBolt },
-    { value: 'cpu', label: 'Sistem Digital (CPU)', Icon: IconCpu },
-    { value: 'tool', label: 'Peralatan (Tool)', Icon: IconTool },
-    { value: 'award', label: 'Sertifikasi (Award)', Icon: IconAward },
-    { value: 'book', label: 'Kurikulum (Book)', Icon: IconBook },
-    { value: 'briefcase', label: 'Industri (Briefcase)', Icon: IconBriefcase },
-];
-
-function renderKompetensiIcon(iconKey, size = 16) {
-    const found = ICON_OPTIONS.find((opt) => opt.value === iconKey) || ICON_OPTIONS[0];
-    const IconComp = found.Icon;
-    return <IconComp size={size} />;
-}
 
 function ProgramThumbnail({ src, alt, className = 'w-20 h-14 rounded-md' }) {
     const [failed, setFailed] = useState(false);
@@ -416,25 +393,16 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                         </div>
 
                         {programs.length === 0 ? (
-                            <div className="p-10 text-center flex flex-col items-center space-y-2.5">
-                                <IconBook size={32} className="mx-auto text-content-disabled mb-1" />
-                                <p className="text-base font-semibold text-content-primary">
-                                    Belum ada program keahlian
-                                </p>
-                                <p className="text-sm text-content-secondary max-w-md leading-relaxed">
-                                    Tambahkan program keahlian sekolah beserta poin kompetensi dan prospek kariernya.
-                                </p>
-                                <div className="pt-1">
-                                    <CmsButton
-                                        hierarchy="secondary"
-                                        size="sm"
-                                        prefixIcon={<IconPlus size={14} />}
-                                        onClick={openCreateDrawer}
-                                    >
-                                        Tambah Program Pertama
-                                    </CmsButton>
-                                </div>
-                            </div>
+                            <EmptyState
+                                compact
+                                title="Belum Ada Program Keahlian"
+                                description="Tambahkan program keahlian sekolah beserta poin kompetensi dan prospek kariernya."
+                                actionText="Tambah Program Pertama"
+                                actionIcon={<IconPlus size={15} />}
+                                actionVariant="outline"
+                                onAction={openCreateDrawer}
+                                className="py-10 sm:py-12"
+                            />
                         ) : (
                             <div className="divide-y divide-stroke-card">
                                 {programs.map((prog) => {
@@ -559,7 +527,14 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                 </div>
 
                                 {programs.length === 0 ? (
-                                    <p className="text-center text-sm text-content-tertiary py-8">Belum ada program keahlian.</p>
+                                    <EmptyState
+                                        compact
+                                        title="Belum Ada Program Keahlian"
+                                        description="Daftar program keahlian akan tampil di halaman publik setelah data ditambahkan di Mode Edit."
+                                        actionText="Kembali ke Mode Edit"
+                                        actionVariant="outline"
+                                        onAction={() => setPageMode('edit')}
+                                    />
                                 ) : (
                                     <div className="space-y-8">
                                         {programs.map((prog) => {
@@ -571,7 +546,7 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                                             <ProgramThumbnail
                                                                 src={prog.foto_jurusan}
                                                                 alt={prog.nama_program_keahlian}
-                                                                className="w-full aspect-video rounded-lg"
+                                                                className="w-full aspect-[4/5] rounded-lg"
                                                             />
                                                         </div>
                                                         <div className={`${previewDevice === 'mobile' ? '' : 'md:col-span-7'} space-y-3`}>
@@ -594,8 +569,8 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                                         <div className={`grid gap-3 pt-4 border-t border-stroke-card ${previewDevice === 'mobile' ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-3'}`}>
                                                             {poinList.map((poin, idx) => (
                                                                 <div key={idx} className="p-3.5 rounded-lg border border-stroke-card bg-surface-secondary space-y-1.5">
-                                                                    <div className="w-8 h-8 rounded-md border border-brand-200 bg-brand-50 flex items-center justify-center text-brand-600">
-                                                                        {renderKompetensiIcon(poin.pilihan_icon, 16)}
+                                                                    <div className="w-8 h-8 rounded-full bg-[#EEF2FF] text-[#4F6BED] font-bold text-xs flex items-center justify-center">
+                                                                        {String(idx + 1).padStart(2, '0')}
                                                                     </div>
                                                                     <div className="text-sm font-bold text-content-primary">{poin.judul}</div>
                                                                     {poin.deskripsi && (
@@ -717,7 +692,7 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                     >
                                         {previewUrl ? (
                                             <div className="w-full space-y-3">
-                                                <div className="w-full max-w-sm mx-auto aspect-video rounded-md border border-stroke-card bg-surface-primary overflow-hidden shadow-xs">
+                                                <div className="w-full max-w-[240px] mx-auto aspect-[4/5] rounded-lg border border-stroke-card bg-surface-primary overflow-hidden shadow-xs">
                                                     <img
                                                         src={previewUrl}
                                                         alt="Pratinjau foto jurusan"
@@ -757,9 +732,9 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                                     <IconUpload size={18} stroke={1.8} />
                                                 </div>
                                                 <div className="space-y-1">
-                                                    <p className="text-sm font-bold text-content-primary">Unggah File</p>
+                                                    <p className="text-sm font-bold text-content-primary">Unggah Foto Jurusan</p>
                                                     <p className="text-xs text-content-secondary">
-                                                        Unggah atau seret dan lepas ke dalam kotak ini.
+                                                        Unggah atau seret dan lepas ke dalam kotak ini. Disarankan menggunakan foto dengan <strong>rasio portrait 4:5 (contoh: 800 × 1000 px)</strong>.
                                                     </p>
                                                 </div>
                                                 <CmsButton
@@ -780,7 +755,9 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                             onChange={(e) => validateAndSetPhoto(e.target.files?.[0], e.target)}
                                             className="hidden"
                                         />
-                                        <p className="mt-3 text-xs text-content-tertiary">JPG, PNG, WebP · Maks. 3 MB</p>
+                                        <p className="mt-3 text-xs text-content-tertiary">
+                                            JPG, PNG, WebP · Maks. 3 MB · Rekomendasi rasio portrait <strong>4:5</strong> (contoh: <strong>800 × 1000 px</strong>) agar seluruh subjek foto pas presisi batas atas teks &amp; batas bawah CTA.
+                                        </p>
                                     </div>
                                     {(photoClientError || programForm.errors.foto_jurusan) && (
                                         <p className="mt-1 text-xs font-medium text-content-negative">
@@ -855,7 +832,7 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                                 Poin Kompetensi ({programForm.data.poin_kompetensi.length}/{MAX_KOMPETENSI})
                                             </h4>
                                             <p className="text-xs text-content-secondary">
-                                                Atur kompetensi utama siswa beserta ikonnya.
+                                                Atur kompetensi utama siswa secara berurutan.
                                             </p>
                                         </div>
                                         <CmsButton
@@ -874,33 +851,6 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                             <p className="text-xs font-bold text-content-primary">
                                                 {kompetensiEditIdx !== null ? 'Edit Poin Kompetensi' : 'Tambah Poin Kompetensi Baru'}
                                             </p>
-                                            <div>
-                                                <span className="block text-xs font-medium text-content-secondary mb-1.5">
-                                                    Pilih Ikon
-                                                </span>
-                                                <div className="flex flex-wrap gap-1.5">
-                                                    {ICON_OPTIONS.map((opt) => {
-                                                        const IconComp = opt.Icon;
-                                                        const selected = kompetensiDraft.pilihan_icon === opt.value;
-                                                        return (
-                                                            <button
-                                                                key={opt.value}
-                                                                type="button"
-                                                                onClick={() => setKompetensiDraft((p) => ({ ...p, pilihan_icon: opt.value }))}
-                                                                title={opt.label}
-                                                                className={`h-8 px-2.5 rounded-md border text-xs inline-flex items-center gap-1.5 transition ${
-                                                                    selected
-                                                                        ? 'border-brand-500 bg-brand-500 text-white font-semibold shadow-xs'
-                                                                        : 'border-stroke-input bg-surface-primary text-content-secondary hover:bg-surface-secondary hover:text-content-primary'
-                                                                }`}
-                                                            >
-                                                                <IconComp size={14} />
-                                                                <span>{opt.value}</span>
-                                                            </button>
-                                                        );
-                                                    })}
-                                                </div>
-                                            </div>
                                             <input
                                                 type="text"
                                                 maxLength={120}
@@ -936,17 +886,23 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                         </div>
                                     )}
 
-                                    {programForm.data.poin_kompetensi.length === 0 ? (
-                                        <p className="p-5 text-center text-xs text-content-tertiary">
-                                            Belum ada poin kompetensi ditambahkan.
-                                        </p>
-                                    ) : (
+                                    {programForm.data.poin_kompetensi.length === 0 && !kompetensiDraftOpen ? (
+                                        <EmptyState
+                                            compact
+                                            title="Belum Ada Poin Kompetensi"
+                                            description="Tambahkan keunggulan kompetensi kejuruan agar tampil sebagai poin bernomor."
+                                            actionText="Tambah Poin"
+                                            actionIcon={<IconPlus size={14} />}
+                                            actionVariant="outline"
+                                            onAction={openAddKompetensi}
+                                        />
+                                    ) : programForm.data.poin_kompetensi.length > 0 ? (
                                         <div className="divide-y divide-stroke-card">
                                             {programForm.data.poin_kompetensi.map((poin, idx) => (
                                                 <div key={idx} className="px-4 py-3 flex items-start justify-between gap-3 bg-surface-primary">
                                                     <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                                                        <div className="w-8 h-8 rounded-md border border-brand-200 bg-brand-50 flex items-center justify-center text-brand-600 shrink-0">
-                                                            {renderKompetensiIcon(poin.pilihan_icon, 15)}
+                                                        <div className="w-8 h-8 rounded-full bg-[#EEF2FF] text-[#4F6BED] font-bold text-xs flex items-center justify-center shrink-0">
+                                                            {String(idx + 1).padStart(2, '0')}
                                                         </div>
                                                         <div className="min-w-0">
                                                             <p className="text-sm font-semibold text-content-primary truncate">{poin.judul}</p>
@@ -992,7 +948,7 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                                 </div>
                                             ))}
                                         </div>
-                                    )}
+                                    ) : null}
                                 </div>
                             </div>
 
@@ -1047,7 +1003,7 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                             />
                         </div>
                         <div className="p-5 space-y-4 overflow-y-auto text-content-primary">
-                            <ProgramThumbnail src={previewTarget.foto_jurusan} alt={previewTarget.nama_program_keahlian} className="w-full aspect-video rounded-lg" />
+                            <ProgramThumbnail src={previewTarget.foto_jurusan} alt={previewTarget.nama_program_keahlian} className="w-full max-w-xs mx-auto aspect-[4/5] rounded-lg" />
                             <div>
                                 <span className="text-xs font-semibold text-brand-600">Urutan #{previewTarget.urutan_tampil}</span>
                                 <h4 className="text-base sm:text-lg font-bold text-content-primary mt-0.5">{previewTarget.nama_program_keahlian}</h4>

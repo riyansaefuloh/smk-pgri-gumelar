@@ -18,6 +18,7 @@ class MapelPilihan extends Model
         'deskripsi',
         'materi',
         'prospek_karir',
+        'foto_sampul',
         'is_aktif',
         'urutan',
     ];

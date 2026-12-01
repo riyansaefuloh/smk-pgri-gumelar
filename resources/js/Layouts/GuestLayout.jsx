@@ -78,7 +78,7 @@ export default function GuestLayout({ children }) {
                         className="inline-flex items-center gap-1.5 text-xs text-[#737373] hover:text-[#0968f6] transition font-medium ml-auto"
                     >
                         <IconArrowLeft size={14} />
-                        <span>Kembali ke portal publik</span>
+                        <span>Kembali</span>
                     </Link>
                 </div>
 

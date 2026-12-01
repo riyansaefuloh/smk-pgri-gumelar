@@ -77,7 +77,7 @@ export default function Sejarah({ sejarah, header }) {
 
                         {/* Kolom Kanan: Foto Gedung / Sejarah Sekolah */}
                         <div className="lg:col-span-7">
-                            <div className="rounded-2xl sm:rounded-3xl overflow-hidden bg-[#F8FAFC] h-[280px] sm:h-[340px] lg:h-[390px]">
+                            <div className="rounded-2xl sm:rounded-3xl overflow-hidden bg-[#F8FAFC] h-[240px] sm:h-[340px] lg:h-[390px]">
                                 {data.foto_sekolah && !imgFailed ? (
                                     <img
                                         src={data.foto_sekolah}

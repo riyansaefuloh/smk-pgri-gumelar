@@ -221,3 +221,58 @@ test('public beranda renders cleanly and only includes published tefa karya', fu
             ->where('karya_terbaru.0.judul_karya', 'Karya Tayang Publik')
         );
 });
+
+test('public tefa and karya pages render and filter safely', function () {
+    TefaBengkel::create([
+        'foto_bengkel' => '/storage/tefa/bengkel/foto.jpg',
+        'nama_unit_bengkel' => 'TEFA Automotive Service',
+        'deskripsi_bengkel' => 'Unit layanan servis resmi siswa TSM.',
+        'jadwal_operasional' => 'Senin - Sabtu, 08.00 - 15.00 WIB',
+        'daftar_layanan' => [
+            ['nama_layanan' => 'Servis Ringan', 'deskripsi_layanan' => 'Tune-up ringan.'],
+        ],
+    ]);
+
+    $kat = KategoriKarya::create([
+        'nama_kategori' => 'Otomotif',
+        'slug_kategori' => 'otomotif',
+    ]);
+
+    TefaKarya::create([
+        'kategori_karya_id' => $kat->id,
+        'judul_karya' => 'Modifikasi Motor Listrik',
+        'slug_karya' => 'modifikasi-motor-listrik',
+        'foto_karya' => '/storage/tefa/karya/motor.jpg',
+        'deskripsi_karya' => 'Karya konversi motor listrik siswa.',
+        'status_publikasi' => true,
+        'urutan_tampil' => 1,
+    ]);
+
+    TefaKarya::create([
+        'kategori_karya_id' => $kat->id,
+        'judul_karya' => 'Karya Draft Hidden',
+        'slug_karya' => 'karya-draft-hidden',
+        'foto_karya' => '/storage/tefa/karya/hidden.jpg',
+        'deskripsi_karya' => 'Tidak boleh tampil.',
+        'status_publikasi' => false,
+        'urutan_tampil' => 2,
+    ]);
+
+    $this->get('/tefa')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Public/Tefa/Index')
+            ->where('bengkel.nama_unit_bengkel', 'TEFA Automotive Service')
+        );
+
+    $this->get('/karya?q=Listrik&kategori=otomotif')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Public/Karya/Index')
+            ->has('karyas.data', 1)
+            ->where('karyas.data.0.judul_karya', 'Modifikasi Motor Listrik')
+        );
+
+    // Crafted array query params must not crash with 500
+    $this->get('/karya?q[]=listrik&kategori[]=otomotif')->assertOk();
+});

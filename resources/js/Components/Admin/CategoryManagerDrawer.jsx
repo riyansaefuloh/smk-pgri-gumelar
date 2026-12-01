@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { router, useForm } from '@inertiajs/react';
 import { IconCheck, IconEdit, IconPlus, IconTrash, IconX } from '@tabler/icons-react';
 import CmsButton from '@/Components/Admin/CmsButton';
+import EmptyState from '@/Components/EmptyState';
 
 /**
  * Slide-Over Drawer Kelola Kategori reusable (mendukung mode Lo-Fi & Hi-Fi).
@@ -203,9 +204,11 @@ export default function CategoryManagerDrawer({
 
                             <div className={`divide-y ${isLofi ? 'divide-neutral-200 border-neutral-300' : 'divide-stroke-card border-stroke-card'} border rounded-lg overflow-hidden`}>
                                 {kategoris.length === 0 ? (
-                                    <p className={`p-6 text-center text-xs ${textSecondary}`}>
-                                        Belum ada kategori tersedia.
-                                    </p>
+                                    <EmptyState
+                                        compact
+                                        title="Belum Ada Kategori"
+                                        description="Gunakan kolom input di atas untuk menambahkan kategori baru."
+                                    />
                                 ) : (
                                     kategoris.map((kat) => {
                                         const count = Number(kat[countKey] || 0);

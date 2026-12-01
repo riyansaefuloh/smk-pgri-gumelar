@@ -18,6 +18,7 @@ class KegiatanKesiswaan extends Model
         'nama_kegiatan',
         'deskripsi',
         'jadwal_lokasi',
+        'foto_sampul',
         'is_aktif',
         'urutan',
     ];

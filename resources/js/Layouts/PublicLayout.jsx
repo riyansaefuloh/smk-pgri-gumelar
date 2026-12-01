@@ -9,7 +9,7 @@ export default function PublicLayout({
     transparentNavbar = false,
 }) {
     return (
-        <div className="min-h-screen flex flex-col bg-pub-surface text-content-primary antialiased font-body selection:bg-pub-primary selection:text-white">
+        <div className="min-h-screen flex flex-col overflow-x-clip bg-pub-surface text-content-primary antialiased font-body selection:bg-pub-primary selection:text-white">
             <Head>
                 <title>{title ? `${title} - SMK PGRI Gumelar` : 'SMK PGRI Gumelar'}</title>
                 <meta

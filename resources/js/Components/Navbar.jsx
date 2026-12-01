@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import {
+    IconActivity,
     IconArrowRight,
     IconBook,
     IconBriefcase,
@@ -12,6 +13,7 @@ import {
     IconFileText,
     IconInfoCircle,
     IconMenu2,
+    IconNotebook,
     IconPalette,
     IconSchool,
     IconTools,
@@ -69,6 +71,8 @@ export default function Navbar({ transparent = false }) {
             label: 'Akademik',
             dropdown: [
                 { label: 'Program Keahlian', href: '/jurusan', desc: 'Kompetensi keahlian & kurikulum', icon: IconSchool },
+                { label: 'Mata Pelajaran Pilihan', href: '/mapel-pilihan', desc: 'Pilihan peminatan keahlian siswa', icon: IconNotebook },
+                { label: 'Ekstrakurikuler & Kokurikuler', href: '/ekstrakurikuler', desc: 'Pengembangan minat, bakat, & OSIS', icon: IconActivity },
                 { label: 'Berita & Pengumuman', href: '/berita', desc: 'Informasi dan warta terkini', icon: IconFileText },
                 { label: 'Kalender Akademik', href: '/kalender', desc: 'Jadwal dan agenda sekolah', icon: IconCalendar },
                 { label: 'Pusat Unduhan', href: '/unduhan', desc: 'Berkas dan formulir publik', icon: IconDownload },
@@ -102,9 +106,9 @@ export default function Navbar({ transparent = false }) {
             }`}
         >
             <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
-                <div className="flex justify-between items-center h-20">
+                <div className="flex justify-between items-center gap-2 h-20">
                     {/* Brand Logo & Nama Sekolah */}
-                    <Link href="/" className="flex items-center gap-3 group shrink-0">
+                    <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0 lg:shrink-0">
                         <div className="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden shrink-0">
                             {!logoFailed ? (
                                 <img
@@ -119,16 +123,16 @@ export default function Navbar({ transparent = false }) {
                                 </div>
                             )}
                         </div>
-                        <div className="flex flex-col">
+                        <div className="flex flex-col min-w-0">
                             <span
-                                className={`font-heading font-bold text-base sm:text-lg leading-tight tracking-tight transition-colors ${
+                                className={`font-heading font-bold text-sm xl:text-lg leading-tight tracking-tight truncate sm:whitespace-nowrap transition-colors ${
                                     isTransparent ? 'text-white' : 'text-content-primary'
                                 }`}
                             >
                                 SMK PGRI Gumelar
                             </span>
                             <span
-                                className={`font-body text-xs font-normal leading-tight transition-colors ${
+                                className={`font-body text-[10px] sm:text-[11px] xl:text-xs font-normal leading-tight truncate sm:whitespace-nowrap transition-colors ${
                                     isTransparent ? 'text-white/80' : 'text-content-secondary'
                                 }`}
                             >
@@ -138,7 +142,7 @@ export default function Navbar({ transparent = false }) {
                     </Link>
 
                     {/* Navigasi Desktop */}
-                    <nav className="hidden lg:flex items-center gap-1 font-body">
+                    <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1.5 font-body shrink-0">
                         {navItems.map((item, idx) => {
                             if (!item.dropdown) {
                                 const active = isCurrent(item.href);
@@ -146,7 +150,7 @@ export default function Navbar({ transparent = false }) {
                                     <Link
                                         key={idx}
                                         href={item.href}
-                                        className={`px-3.5 py-2 text-sm rounded-lg transition-colors ${
+                                        className={`px-2.5 xl:px-3.5 py-1.5 xl:py-2 text-xs xl:text-sm rounded-lg whitespace-nowrap transition-colors ${
                                             isTransparent
                                                 ? active
                                                     ? 'text-white font-semibold drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]'
@@ -167,7 +171,7 @@ export default function Navbar({ transparent = false }) {
                                 <div key={idx} className="relative group">
                                     <button
                                         type="button"
-                                        className={`flex items-center gap-1 px-3 py-2 text-sm rounded-lg transition-colors ${
+                                        className={`flex items-center gap-1 px-2.5 xl:px-3 py-1.5 xl:py-2 text-xs xl:text-sm rounded-lg whitespace-nowrap transition-colors ${
                                             isTransparent
                                                 ? isDropdownActive
                                                     ? 'text-white font-semibold'
@@ -179,15 +183,19 @@ export default function Navbar({ transparent = false }) {
                                     >
                                         <span>{item.label}</span>
                                         <IconChevronDown
-                                            size={15}
-                                            className={`group-hover:rotate-180 transition-transform duration-200 ${
+                                            size={14}
+                                            className={`group-hover:rotate-180 transition-transform duration-200 shrink-0 ${
                                                 isTransparent ? 'text-white/80' : 'text-content-tertiary group-hover:text-pub-primary'
                                             }`}
                                         />
                                     </button>
 
-                                    {/* Dropdown Menu Desktop */}
-                                    <div className="absolute left-0 top-full pt-2 w-72 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform group-hover:translate-y-0 translate-y-1">
+                                    {/* Dropdown Menu Desktop - Open inward for items on right side */}
+                                    <div
+                                        className={`absolute top-full pt-2 w-72 lg:w-80 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform group-hover:translate-y-0 translate-y-1 ${
+                                            idx >= 3 ? 'right-0' : 'left-0'
+                                        }`}
+                                    >
                                         <div className="bg-surface-primary rounded-2xl shadow-xl border border-stroke-card p-2 space-y-1">
                                             {item.dropdown.map((sub, sIdx) => {
                                                 const SubIcon = sub.icon;
@@ -226,20 +234,20 @@ export default function Navbar({ transparent = false }) {
                     <div className="hidden lg:flex items-center gap-3 shrink-0">
                         <Link
                             href="/spmb"
-                            className="inline-flex items-center gap-2.5 pl-5 pr-2 py-1.5 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white font-body text-sm font-medium shadow-md shadow-[#4F6DF5]/25 transition-all"
+                            className="inline-flex items-center gap-2 pl-4 pr-1.5 py-1 xl:gap-2.5 xl:pl-5 xl:pr-2 xl:py-1.5 rounded-full bg-[#4F6BED] hover:bg-[#3D56C9] text-white font-body text-xs xl:text-sm font-semibold shadow-md shadow-[#4F6BED]/25 transition-all shrink-0 whitespace-nowrap"
                         >
                             <span>Daftar</span>
-                            <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
-                                <IconArrowRight size={15} stroke={2.4} />
+                            <span className="w-6 h-6 xl:w-7 xl:h-7 rounded-full bg-white text-[#4F6BED] flex items-center justify-center shrink-0">
+                                <IconArrowRight size={14} stroke={2.4} />
                             </span>
                         </Link>
                     </div>
 
                     {/* Hamburger Button Mobile */}
-                    <div className="flex lg:hidden items-center gap-2">
+                    <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
                         <Link
                             href="/spmb"
-                            className="inline-flex items-center gap-1.5 pl-3.5 pr-1.5 py-1 rounded-full bg-[#4F6DF5] text-white font-body text-xs font-medium shadow-xs"
+                            className="inline-flex items-center gap-1.5 pl-3 pr-1.5 sm:pl-3.5 py-1 rounded-full bg-[#4F6DF5] text-white font-body text-xs font-medium shadow-xs whitespace-nowrap"
                         >
                             <span>Daftar</span>
                             <span className="w-5 h-5 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">

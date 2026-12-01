@@ -17,6 +17,7 @@ import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
 import TailwindPagination from '@/Components/Admin/TailwindPagination';
+import EmptyState from '@/Components/EmptyState';
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
@@ -297,40 +298,20 @@ export default function UnduhanIndex({ title, unduhans, header, filters = {} }) 
                     {/* Tabel Dokumen */}
                     <div className={`overflow-x-auto ${tableLoading ? 'opacity-60' : ''}`}>
                         {rows.length === 0 ? (
-                            <div className="px-6 py-12 text-center">
-                                <div className="flex flex-col items-center space-y-2.5 max-w-md mx-auto">
-                                    <IconDownload size={32} className="mx-auto text-content-disabled mb-1" />
-                                    <p className="text-base font-semibold text-content-primary">
-                                        {search ? 'Dokumen tidak ditemukan' : 'Belum ada dokumen unduhan'}
-                                    </p>
-                                    <p className="text-sm text-content-secondary leading-relaxed">
-                                        {search
-                                            ? 'Tidak ada dokumen unduhan yang sesuai dengan kata kunci pencarian.'
-                                            : 'Mulai unggah berkas PDF seperti panduan, formulir, atau brosur agar dapat diunduh publik.'}
-                                    </p>
-                                    <div className="pt-1">
-                                        {search ? (
-                                            <CmsButton
-                                                hierarchy="secondary"
-                                                size="sm"
-                                                prefixIcon={<IconRefresh size={14} />}
-                                                onClick={() => setSearch('')}
-                                            >
-                                                Reset Pencarian
-                                            </CmsButton>
-                                        ) : (
-                                            <CmsButton
-                                                hierarchy="secondary"
-                                                size="sm"
-                                                prefixIcon={<IconPlus size={14} />}
-                                                onClick={openCreateDrawer}
-                                            >
-                                                Unggah Dokumen Pertama
-                                            </CmsButton>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
+                            <EmptyState
+                                compact
+                                title={search ? 'Dokumen Tidak Ditemukan' : 'Belum Ada Dokumen Unduhan'}
+                                description={
+                                    search
+                                        ? 'Tidak ada dokumen unduhan yang sesuai dengan kata kunci pencarian.'
+                                        : 'Mulai unggah berkas PDF seperti panduan, formulir, atau brosur agar dapat diunduh publik.'
+                                }
+                                actionText={search ? 'Reset Pencarian' : 'Unggah Dokumen Pertama'}
+                                actionIcon={search ? <IconRefresh size={15} /> : <IconPlus size={15} />}
+                                actionVariant="outline"
+                                onAction={search ? () => setSearch('') : openCreateDrawer}
+                                className="py-10 sm:py-12 px-4"
+                            />
                         ) : (
                             <table className="w-full text-left border-collapse">
                                 <thead>

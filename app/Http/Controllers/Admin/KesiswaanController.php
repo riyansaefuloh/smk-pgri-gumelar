@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\ManagesPageHeader;
+use App\Http\Controllers\Admin\Concerns\ManagesPublicMedia;
 use App\Http\Controllers\Controller;
 use App\Models\HalamanHeader;
 use App\Models\KategoriKesiswaan;
@@ -14,7 +15,7 @@ use Inertia\Inertia;
 
 class KesiswaanController extends Controller
 {
-    use ManagesPageHeader;
+    use ManagesPageHeader, ManagesPublicMedia;
 
     /**
      * Tampilkan daftar kegiatan kesiswaan dengan kategori dinamis, filter, dan pagination.
@@ -89,12 +90,17 @@ class KesiswaanController extends Controller
         $validated = $this->validateKegiatan($request);
         $kategori = KategoriKesiswaan::find($validated['kategori_kesiswaan_id']);
 
+        $fotoPath = $request->hasFile('foto_sampul')
+            ? $this->storePublicPhoto($request->file('foto_sampul'), 'akademik/kesiswaan')
+            : null;
+
         KegiatanKesiswaan::create([
             'kategori_kesiswaan_id' => $validated['kategori_kesiswaan_id'],
             'kategori'              => $kategori ? Str::slug($kategori->nama_kategori) : 'ekstrakurikuler',
             'nama_kegiatan'         => trim($validated['nama_kegiatan']),
             'deskripsi'             => trim($validated['deskripsi']),
             'jadwal_lokasi'         => !empty($validated['jadwal_lokasi']) ? trim($validated['jadwal_lokasi']) : null,
+            'foto_sampul'           => $fotoPath,
             'urutan'                => (int) ($validated['urutan'] ?? 1),
             'is_aktif'              => (bool) ($validated['is_aktif'] ?? true),
         ]);
@@ -109,8 +115,14 @@ class KesiswaanController extends Controller
      */
     public function update(Request $request, KegiatanKesiswaan $kegiatanKesiswaan)
     {
-        $validated = $this->validateKegiatan($request);
+        $validated = $this->validateKegiatan($request, $kegiatanKesiswaan->id);
         $kategori = KategoriKesiswaan::find($validated['kategori_kesiswaan_id']);
+
+        $fotoPath = $this->replacePublicPhoto(
+            $request->file('foto_sampul'),
+            'akademik/kesiswaan',
+            $kegiatanKesiswaan->foto_sampul
+        );
 
         $kegiatanKesiswaan->update([
             'kategori_kesiswaan_id' => $validated['kategori_kesiswaan_id'],
@@ -118,6 +130,7 @@ class KesiswaanController extends Controller
             'nama_kegiatan'         => trim($validated['nama_kegiatan']),
             'deskripsi'             => trim($validated['deskripsi']),
             'jadwal_lokasi'         => !empty($validated['jadwal_lokasi']) ? trim($validated['jadwal_lokasi']) : null,
+            'foto_sampul'           => $fotoPath,
             'urutan'                => (int) ($validated['urutan'] ?? 1),
             'is_aktif'              => (bool) ($validated['is_aktif'] ?? true),
         ]);
@@ -133,6 +146,7 @@ class KesiswaanController extends Controller
     public function destroy(KegiatanKesiswaan $kegiatanKesiswaan)
     {
         $nama = $kegiatanKesiswaan->nama_kegiatan;
+        $this->deletePublicPhoto($kegiatanKesiswaan->foto_sampul);
         $kegiatanKesiswaan->delete();
 
         return redirect()
@@ -246,13 +260,14 @@ class KesiswaanController extends Controller
     /**
      * Validasi input kegiatan kesiswaan.
      */
-    protected function validateKegiatan(Request $request): array
+    protected function validateKegiatan(Request $request, ?int $id = null): array
     {
         return $request->validate([
             'kategori_kesiswaan_id' => ['required', 'exists:kategori_kesiswaans,id'],
             'nama_kegiatan'         => ['required', 'string', 'max:150'],
             'deskripsi'             => ['required', 'string', 'max:2000'],
             'jadwal_lokasi'         => ['nullable', 'string', 'max:150'],
+            'foto_sampul'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
             'urutan'                => ['nullable', 'integer', 'min:1', 'max:999'],
             'is_aktif'              => ['nullable', 'boolean'],
         ], [
@@ -262,6 +277,9 @@ class KesiswaanController extends Controller
             'nama_kegiatan.max'              => 'Nama kegiatan maksimal 150 karakter.',
             'deskripsi.required'             => 'Deskripsi kegiatan wajib diisi.',
             'deskripsi.max'                  => 'Deskripsi maksimal 2000 karakter.',
+            'foto_sampul.image'              => 'File foto kegiatan harus berupa gambar.',
+            'foto_sampul.mimes'              => 'Format foto harus JPG, PNG, atau WebP.',
+            'foto_sampul.max'                => 'Ukuran foto maksimal 3 MB.',
         ]);
     }
 

@@ -6,8 +6,6 @@ import {
     IconArrowDown,
     IconArrowRight,
     IconArrowUp,
-    IconChevronDown,
-    IconChevronUp,
     IconDeviceDesktop,
     IconDeviceMobile,
     IconEdit,
@@ -21,6 +19,9 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
+import EmptyState from '@/Components/EmptyState';
+import { renderHeroTitle } from '@/Utils/textHighlight';
 
 const MAX_LAYANAN = 20;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -36,9 +37,6 @@ export default function TefaBengkelIndex({ title, bengkel, header }) {
     // 1. Mode Halaman & Preview
     const [pageMode, setPageMode] = useState('edit'); // 'edit' | 'preview'
     const [previewDevice, setPreviewDevice] = useState('desktop'); // 'desktop' | 'mobile'
-
-    const hasInitialHeader = Boolean(header?.judul_header?.trim());
-    const [headerOpen, setHeaderOpen] = useState(!hasInitialHeader);
 
     // Slide-Over Katalog Layanan & Modal Hapus
     const [layananDrawerOpen, setLayananDrawerOpen] = useState(false);
@@ -58,20 +56,7 @@ export default function TefaBengkelIndex({ title, bengkel, header }) {
     const [previewUrl, setPreviewUrl] = useState(bengkel?.foto_bengkel || '');
     const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
 
-    // 2. Form Seksi 1: Header Halaman Publik
-    const headerForm = useForm({
-        judul_header: header?.judul_header || '',
-        subjudul_header: header?.subjudul_header || '',
-    });
-
-    const isHeaderDirty = useMemo(
-        () =>
-            headerForm.data.judul_header !== (header?.judul_header || '') ||
-            headerForm.data.subjudul_header !== (header?.subjudul_header || ''),
-        [headerForm.data, header]
-    );
-
-    // 3. Form Seksi 2: Profil & Operasional Unit Bengkel
+    // Form Seksi Profil & Operasional Unit Bengkel
     const profilForm = useForm({
         _method: 'put',
         nama_unit_bengkel: bengkel?.nama_unit_bengkel || '',
@@ -89,7 +74,7 @@ export default function TefaBengkelIndex({ title, bengkel, header }) {
         [profilForm.data, bengkel]
     );
 
-    const hasUnsavedChanges = isHeaderDirty || isProfilDirty;
+    const hasUnsavedChanges = isProfilDirty;
 
     useEffect(() => {
         if (!profilForm.data.foto_bengkel) {
@@ -130,29 +115,15 @@ export default function TefaBengkelIndex({ title, bengkel, header }) {
         ? bengkel.daftar_layanan
         : [];
 
-    // 4. Handler Header
-    const handleSaveHeader = (e) => {
-        e.preventDefault();
-        headerForm.put('/admin/tefa-bengkel/header', {
-            preserveScroll: true,
-            preserveState: true,
-        });
-    };
-
-    const handleResetHeader = () => {
-        headerForm.clearErrors();
-        headerForm.setData({
-            judul_header: header?.judul_header || '',
-            subjudul_header: header?.subjudul_header || '',
-        });
-    };
-
-    // 5. Handler Profil Unit
+    // Handler Profil Unit
     const validateAndSetPhoto = (file, inputEl = null) => {
         if (!file) {
             return;
         }
-        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        const isAllowedType = file.type
+            ? ALLOWED_IMAGE_TYPES.includes(file.type)
+            : /\.(jpe?g|png|webp)$/i.test(file.name);
+        if (!isAllowedType) {
             setPhotoClientError('Format foto harus JPG, PNG, atau WebP.');
             if (inputEl) {
                 inputEl.value = '';
@@ -365,155 +336,16 @@ export default function TefaBengkelIndex({ title, bengkel, header }) {
         >
             {pageMode === 'edit' ? (
                 <div className="space-y-5 text-content-primary">
-                    {/* CARD 1: Header Halaman Publik TEFA (Collapsible & Mandiri) */}
-                    <section className="bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden">
-                        <div
-                            className={`px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 ${
-                                headerOpen ? 'border-b border-stroke-card' : ''
-                            }`}
-                        >
-                            <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <h2 className="text-base font-bold text-content-primary">
-                                        Header Halaman Publik TEFA
-                                    </h2>
-                                    {!headerOpen && isHeaderDirty && (
-                                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-warning-100 border border-warning-500/30 text-xs font-medium text-content-warning">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-warning-500" />
-                                            <span>Belum disimpan</span>
-                                        </span>
-                                    )}
-                                </div>
-                                {!headerOpen ? (
-                                    <p className="text-sm text-content-secondary truncate mt-1">
-                                        <span className="font-medium text-content-primary">
-                                            {headerForm.data.judul_header || 'Judul header belum diisi'}
-                                        </span>
-                                        {headerForm.data.subjudul_header && (
-                                            <span className="text-content-tertiary">
-                                                {' '}— {headerForm.data.subjudul_header}
-                                            </span>
-                                        )}
-                                    </p>
-                                ) : (
-                                    <p className="text-xs text-content-secondary mt-0.5">
-                                        Judul utama dan paragraf pengantar terpusat di atas halaman publik TEFA.
-                                    </p>
-                                )}
-                            </div>
-
-                            <CmsButton
-                                hierarchy="secondary"
-                                size="sm"
-                                suffixIcon={headerOpen ? <IconChevronUp size={14} /> : <IconChevronDown size={14} />}
-                                onClick={() => setHeaderOpen((prev) => !prev)}
-                            >
-                                {headerOpen ? 'Tutup' : 'Ubah Header'}
-                            </CmsButton>
-                        </div>
-
-                        {headerOpen && (
-                            <form onSubmit={handleSaveHeader} noValidate className="p-5 space-y-4">
-                                <div className="space-y-4">
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1.5">
-                                            <label
-                                                htmlFor="judul_header"
-                                                className="block text-sm font-medium text-content-primary"
-                                            >
-                                                Judul Header <span className="text-content-negative">*</span>
-                                            </label>
-                                            <span className="text-xs text-content-tertiary">
-                                                {headerForm.data.judul_header.length}/200
-                                            </span>
-                                        </div>
-                                        <input
-                                            id="judul_header"
-                                            type="text"
-                                            maxLength={200}
-                                            value={headerForm.data.judul_header}
-                                            onChange={(e) => headerForm.setData('judul_header', e.target.value)}
-                                            placeholder="Contoh: Mengenal TEFA (Teaching Factory)"
-                                            className={`w-full h-10 px-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${
-                                                headerForm.errors.judul_header
-                                                    ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
-                                                    : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
-                                            }`}
-                                        />
-                                        {headerForm.errors.judul_header && (
-                                            <p className="mt-1 text-xs font-medium text-content-negative">
-                                                {headerForm.errors.judul_header}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1.5">
-                                            <label
-                                                htmlFor="subjudul_header"
-                                                className="block text-sm font-medium text-content-primary"
-                                            >
-                                                Subjudul Header
-                                            </label>
-                                            <span className="text-xs text-content-tertiary">
-                                                {headerForm.data.subjudul_header.length} karakter
-                                            </span>
-                                        </div>
-                                        <textarea
-                                            id="subjudul_header"
-                                            rows={3}
-                                            maxLength={1000}
-                                            value={headerForm.data.subjudul_header}
-                                            onChange={(e) => headerForm.setData('subjudul_header', e.target.value)}
-                                            placeholder="Ringkasan pengantar Teaching Factory di bawah judul utama..."
-                                            className={`w-full p-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${
-                                                headerForm.errors.subjudul_header
-                                                    ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
-                                                    : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
-                                            }`}
-                                        />
-                                        <p className="mt-1 text-xs text-content-tertiary">
-                                            Panjang ideal 100–250 karakter agar teks pengantar tetap ringkas.
-                                        </p>
-                                        {headerForm.errors.subjudul_header && (
-                                            <p className="mt-1 text-xs font-medium text-content-negative">
-                                                {headerForm.errors.subjudul_header}
-                                            </p>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="pt-3 border-t border-stroke-card flex flex-wrap items-center justify-between gap-2">
-                                    {isHeaderDirty && (
-                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-100 border border-warning-500/30 text-xs font-medium text-content-warning">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-warning-500" />
-                                            <span>Perubahan belum disimpan</span>
-                                        </span>
-                                    )}
-                                    <div className="flex flex-wrap items-center gap-2 ml-auto">
-                                        {isHeaderDirty && (
-                                            <CmsButton
-                                                hierarchy="tertiary"
-                                                size="sm"
-                                                onClick={handleResetHeader}
-                                                disabled={headerForm.processing}
-                                            >
-                                                Batalkan Perubahan
-                                            </CmsButton>
-                                        )}
-                                        <CmsButton
-                                            type="submit"
-                                            hierarchy="primary"
-                                            size="md"
-                                            loading={headerForm.processing}
-                                        >
-                                            {headerForm.processing ? 'Menyimpan...' : 'Simpan Header'}
-                                        </CmsButton>
-                                    </div>
-                                </div>
-                            </form>
-                        )}
-                    </section>
+                    {/* CARD 1: Header Halaman Publik TEFA (Word-Chip Highlight & Mandiri) */}
+                    <HeaderSectionCard
+                        theme="hifi"
+                        title="Header Halaman Publik (TEFA Bengkel)"
+                        description="Atur judul utama dan teks pengantar halaman publik Teaching Factory Bengkel Motor."
+                        header={header}
+                        submitUrl="/admin/tefa-bengkel/header"
+                        judulPlaceholder="Contoh: Mengenal TEFA (Teaching Factory)..."
+                        subjudulPlaceholder="Teks pengantar singkat seputar unit bengkel..."
+                    />
 
                     {/* CARD 2: Identitas & Operasional Unit Bengkel */}
                     <section className="bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden">
@@ -635,7 +467,7 @@ export default function TefaBengkelIndex({ title, bengkel, header }) {
 
                                 <div className="lg:col-span-4 flex flex-col">
                                     <span className="block text-sm font-medium text-content-primary mb-1.5">
-                                        Foto Unit Bengkel (Portrait 3:4)
+                                        Foto Unit Bengkel (Portrait 4:5)
                                     </span>
                                     <div
                                         onDragOver={(e) => {
@@ -652,7 +484,7 @@ export default function TefaBengkelIndex({ title, bengkel, header }) {
                                     >
                                         {previewUrl ? (
                                             <div className="w-full space-y-3">
-                                                <div className="w-full max-w-[170px] mx-auto aspect-[3/4] rounded-md border border-stroke-card bg-surface-secondary overflow-hidden">
+                                                <div className="w-full max-w-[200px] mx-auto aspect-[4/5] rounded-md border border-stroke-card bg-surface-secondary overflow-hidden">
                                                     <img
                                                         src={previewUrl}
                                                         alt="Pratinjau foto bengkel"
@@ -699,7 +531,7 @@ export default function TefaBengkelIndex({ title, bengkel, header }) {
                                                         Unggah File
                                                     </p>
                                                     <p className="text-xs text-content-secondary">
-                                                        Unggah atau seret dan lepas ke dalam kotak ini.
+                                                        Unggah atau seret dan lepas ke dalam kotak ini. Disarankan menggunakan foto dengan <strong>rasio portrait 4:5 (contoh: 800 × 1000 px)</strong>.
                                                     </p>
                                                 </div>
 
@@ -724,7 +556,7 @@ export default function TefaBengkelIndex({ title, bengkel, header }) {
                                         />
 
                                         <p className="mt-3 text-xs text-content-tertiary">
-                                            Rasio portrait 3:4 · JPG, PNG, WebP · Maks. 3 MB
+                                            JPG, PNG, WebP · Maks. 3 MB · Rekomendasi rasio portrait <strong>4:5</strong> (contoh: <strong>800 × 1000 px</strong>) agar pas dengan frame publik.
                                         </p>
 
                                         {profilForm.data.foto_bengkel && (
@@ -809,24 +641,16 @@ export default function TefaBengkelIndex({ title, bengkel, header }) {
                         </div>
 
                         {daftarLayanan.length === 0 ? (
-                            <div className="p-10 text-center flex flex-col items-center space-y-2.5">
-                                <p className="text-base font-semibold text-content-primary">
-                                    Belum ada layanan servis
-                                </p>
-                                <p className="text-sm text-content-secondary max-w-md leading-relaxed">
-                                    Tambahkan daftar layanan perawatan atau perbaikan sepeda motor agar tampil di halaman publik TEFA.
-                                </p>
-                                <div className="pt-1">
-                                    <CmsButton
-                                        hierarchy="secondary"
-                                        size="sm"
-                                        prefixIcon={<IconPlus size={14} className="text-brand-500" />}
-                                        onClick={openCreateLayanan}
-                                    >
-                                        Tambah Layanan Pertama
-                                    </CmsButton>
-                                </div>
-                            </div>
+                            <EmptyState
+                                compact
+                                title="Belum Ada Layanan Servis"
+                                description="Tambahkan daftar layanan perawatan atau perbaikan sepeda motor agar tampil di halaman publik TEFA."
+                                actionText="Tambah Layanan Pertama"
+                                actionIcon={<IconPlus size={15} />}
+                                actionVariant="outline"
+                                onAction={openCreateLayanan}
+                                className="py-10 sm:py-12 px-4"
+                            />
                         ) : (
                             <div className="divide-y divide-stroke-card">
                                 {daftarLayanan.map((item, idx) => (
@@ -1009,10 +833,10 @@ export default function TefaBengkelIndex({ title, bengkel, header }) {
                             <div className="px-5 sm:px-10 py-8 sm:py-10 space-y-8">
                                 <div className="max-w-2xl mx-auto text-center space-y-2.5">
                                     <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-content-primary">
-                                        {headerForm.data.judul_header || 'Judul Header Belum Diisi'}
+                                        {renderHeroTitle(header?.judul_header, ['Teaching Factory', 'TEFA', 'Bengkel Motor']) || 'Judul Header Belum Diisi'}
                                     </h2>
                                     <p className="text-xs sm:text-sm text-content-secondary leading-relaxed whitespace-pre-line">
-                                        {headerForm.data.subjudul_header || 'Subjudul pengantar halaman TEFA belum diisi.'}
+                                        {header?.subjudul_header || 'Subjudul pengantar halaman TEFA belum diisi.'}
                                     </p>
                                 </div>
 
@@ -1024,7 +848,7 @@ export default function TefaBengkelIndex({ title, bengkel, header }) {
                                     }`}
                                 >
                                     <div className={previewDevice === 'mobile' ? '' : 'md:col-span-5'}>
-                                        <div className="w-full aspect-[3/4] rounded-2xl border border-stroke-card bg-surface-secondary overflow-hidden flex items-center justify-center">
+                                        <div className="w-full aspect-[4/5] rounded-2xl border border-stroke-card bg-surface-secondary overflow-hidden flex items-center justify-center">
                                             {previewUrl ? (
                                                 <img
                                                     src={previewUrl}
@@ -1035,7 +859,7 @@ export default function TefaBengkelIndex({ title, bengkel, header }) {
                                                 <div className="flex flex-col items-center gap-1.5 text-content-disabled px-6 text-center">
                                                     <IconPhoto size={28} stroke={1.5} />
                                                     <span className="text-xs font-semibold">Foto Bengkel TEFA</span>
-                                                    <span className="text-xs">(Portrait 3:4)</span>
+                                                    <span className="text-xs">(Portrait 4:5)</span>
                                                 </div>
                                             )}
                                         </div>

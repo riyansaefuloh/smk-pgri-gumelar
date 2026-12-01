@@ -15,6 +15,7 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import EmptyState from '@/Components/EmptyState';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
@@ -297,6 +298,21 @@ export default function BeritaForm({ title, berita = null, kategoris = [] }) {
                         </div>
 
                         <div className="p-5 space-y-4">
+                            {kategoris.length === 0 && !quickKatOpen && (
+                                <EmptyState
+                                    compact
+                                    title="Belum Ada Kategori Berita"
+                                    description="Tambahkan kategori terlebih dahulu agar artikel berita dapat disimpan dan dikelompokkan."
+                                    actionText="Buat Kategori Pertama"
+                                    actionVariant="outline"
+                                    onAction={() => {
+                                        quickKatForm.clearErrors();
+                                        setQuickKatOpen(true);
+                                    }}
+                                    className="rounded-xl border border-warning-500/30 bg-warning-100/50"
+                                />
+                            )}
+
                             <div>
                                 <div className="flex items-center justify-between mb-1.5">
                                     <label htmlFor="kategori_berita_id" className="block text-sm font-medium text-content-primary">
