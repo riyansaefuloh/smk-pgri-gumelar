@@ -186,16 +186,40 @@ class HomeController extends Controller
     /**
      * Galeri Karya Siswa
      */
-    public function karya()
+    public function karya(Request $request)
     {
+        $rawSearch = $request->query('q');
+        $search = is_string($rawSearch) ? mb_substr(trim($rawSearch), 0, 100) : '';
+        $rawKategori = $request->query('kategori');
+        $kategoriSlug = is_string($rawKategori) ? trim($rawKategori) : '';
+
+        $query = TefaKarya::with('kategoriKarya')
+            ->where('status_publikasi', true)
+            ->orderBy('urutan_tampil')
+            ->orderBy('id', 'desc');
+
+        if ($search !== '') {
+            $escaped = addcslashes($search, '%_\\');
+            $query->where(function ($q) use ($escaped) {
+                $q->where('judul_karya', 'like', "%{$escaped}%")
+                  ->orWhere('deskripsi_karya', 'like', "%{$escaped}%");
+            });
+        }
+
+        if ($kategoriSlug !== '') {
+            $query->whereHas('kategoriKarya', function ($q) use ($kategoriSlug) {
+                $q->where('slug_kategori', $kategoriSlug);
+            });
+        }
+
         return Inertia::render('Public/Karya/Index', [
-            'karyas'    => TefaKarya::with('kategoriKarya')
-                ->where('status_publikasi', true)
-                ->orderBy('urutan_tampil')
-                ->orderBy('id', 'desc')
-                ->get(),
-            'kategoris' => KategoriKarya::all(),
+            'karyas'    => $query->paginate(9)->withQueryString(),
+            'kategoris' => KategoriKarya::orderBy('nama_kategori')->get(),
             'header'    => HalamanHeader::where('kode_halaman', 'karya')->first(),
+            'filters'   => [
+                'q'        => $search,
+                'kategori' => $kategoriSlug,
+            ],
         ]);
     }
 

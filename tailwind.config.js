@@ -99,12 +99,12 @@ export default {
                     textDark: '#1f1f1f',
                     textMuted: '#525252',
                 },
-                // Token Warna Khusus Website Publik
+                // Token Warna Khusus Website Publik (Presisi Figma Aghna)
                 pub: {
-                    primary: '#4F6DF5',       // Biru Aksen Utama (Tombol Pill, Highlight Judul, Ikon)
-                    hover: '#3B5BDB',         // Hover Tombol Utama Publik
+                    primary: '#4F6BED',       // Biru Aksen Utama Figma (#4F6BED)
+                    hover: '#3D56C9',         // Hover Tombol Utama Publik
                     soft: '#EEF2FF',          // Latar Ikon Bulat & Badge Lembut
-                    surface: '#FFFFFF',       // Latar Utama Halaman Dalam
+                    surface: '#FFFFFF',       // Latar Utama Halaman Dalam (Pure White)
                     muted: '#F8FAFC',         // Latar Seksi Alternatif
                     dark: '#0F172A',          // Latar Footer / Overlay Gelap
                 },

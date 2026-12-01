@@ -119,21 +119,21 @@ Route::delete('/unduhan/{unduhan}', [UnduhanPublikController::class, 'destroy'])
 Route::get('/mapel-pilihan', [MapelPilihanController::class, 'index'])->name('mapel-pilihan');
 Route::put('/mapel-pilihan/header', [MapelPilihanController::class, 'updateHeader'])->name('mapel-pilihan.header.update');
 Route::post('/mapel-pilihan', [MapelPilihanController::class, 'store'])->name('mapel-pilihan.store');
-Route::put('/mapel-pilihan/{mapelPilihan}', [MapelPilihanController::class, 'update'])->name('mapel-pilihan.update');
+Route::match(['put', 'post'], '/mapel-pilihan/{mapelPilihan}', [MapelPilihanController::class, 'update'])->name('mapel-pilihan.update');
 Route::delete('/mapel-pilihan/{mapelPilihan}', [MapelPilihanController::class, 'destroy'])->name('mapel-pilihan.destroy');
 Route::patch('/mapel-pilihan/{mapelPilihan}/toggle', [MapelPilihanController::class, 'toggleStatus'])->name('mapel-pilihan.toggle');
+
+// Kategori Kesiswaan CRUD (harus sebelum rute wildcard /{kegiatanKesiswaan})
+Route::post('/kesiswaan/kategori', [KesiswaanController::class, 'storeKategori'])->name('kesiswaan.kategori.store');
+Route::put('/kesiswaan/kategori/{kategori}', [KesiswaanController::class, 'updateKategori'])->name('kesiswaan.kategori.update');
+Route::delete('/kesiswaan/kategori/{kategori}', [KesiswaanController::class, 'destroyKategori'])->name('kesiswaan.kategori.destroy');
 
 Route::get('/kesiswaan', [KesiswaanController::class, 'index'])->name('kesiswaan');
 Route::put('/kesiswaan/header', [KesiswaanController::class, 'updateHeader'])->name('kesiswaan.header.update');
 Route::post('/kesiswaan', [KesiswaanController::class, 'store'])->name('kesiswaan.store');
-Route::put('/kesiswaan/{kegiatanKesiswaan}', [KesiswaanController::class, 'update'])->name('kesiswaan.update');
-Route::delete('/kesiswaan/{kegiatanKesiswaan}', [KesiswaanController::class, 'destroy'])->name('kesiswaan.destroy');
-Route::patch('/kesiswaan/{kegiatanKesiswaan}/toggle', [KesiswaanController::class, 'toggleStatus'])->name('kesiswaan.toggle');
-
-// Kategori Kesiswaan CRUD
-Route::post('/kesiswaan/kategori', [KesiswaanController::class, 'storeKategori'])->name('kesiswaan.kategori.store');
-Route::put('/kesiswaan/kategori/{kategori}', [KesiswaanController::class, 'updateKategori'])->name('kesiswaan.kategori.update');
-Route::delete('/kesiswaan/kategori/{kategori}', [KesiswaanController::class, 'destroyKategori'])->name('kesiswaan.kategori.destroy');
+Route::match(['put', 'post'], '/kesiswaan/{kegiatanKesiswaan}', [KesiswaanController::class, 'update'])->whereNumber('kegiatanKesiswaan')->name('kesiswaan.update');
+Route::delete('/kesiswaan/{kegiatanKesiswaan}', [KesiswaanController::class, 'destroy'])->whereNumber('kegiatanKesiswaan')->name('kesiswaan.destroy');
+Route::patch('/kesiswaan/{kegiatanKesiswaan}/toggle', [KesiswaanController::class, 'toggleStatus'])->whereNumber('kegiatanKesiswaan')->name('kesiswaan.toggle');
 
 // Alias kompatibilitas rute lama kesiswaan
 Route::get('/ekstrakurikuler', fn() => redirect()->route('admin.kesiswaan'))->name('ekstrakurikuler');
@@ -150,16 +150,16 @@ Route::put('/tefa-bengkel/header', [TefaBengkelController::class, 'updateHeader'
 Route::put('/tefa-bengkel/profil', [TefaBengkelController::class, 'updateProfil'])->name('tefa-bengkel.profil.update');
 Route::put('/tefa-bengkel/layanan', [TefaBengkelController::class, 'updateLayanan'])->name('tefa-bengkel.layanan.update');
 
-Route::get('/tefa-karya', [TefaKaryaController::class, 'index'])->name('tefa-karya');
-Route::put('/tefa-karya/header', [TefaKaryaController::class, 'updateHeader'])->name('tefa-karya.header.update');
-Route::post('/tefa-karya', [TefaKaryaController::class, 'store'])->name('tefa-karya.store');
-Route::put('/tefa-karya/{karya}', [TefaKaryaController::class, 'update'])->name('tefa-karya.update');
-Route::delete('/tefa-karya/{karya}', [TefaKaryaController::class, 'destroy'])->name('tefa-karya.destroy');
-Route::patch('/tefa-karya/{karya}/toggle', [TefaKaryaController::class, 'toggleStatus'])->name('tefa-karya.toggle');
-
 Route::post('/tefa-karya/kategori', [TefaKaryaController::class, 'storeKategori'])->name('tefa-karya.kategori.store');
 Route::put('/tefa-karya/kategori/{kategori}', [TefaKaryaController::class, 'updateKategori'])->name('tefa-karya.kategori.update');
 Route::delete('/tefa-karya/kategori/{kategori}', [TefaKaryaController::class, 'destroyKategori'])->name('tefa-karya.kategori.destroy');
+
+Route::get('/tefa-karya', [TefaKaryaController::class, 'index'])->name('tefa-karya');
+Route::put('/tefa-karya/header', [TefaKaryaController::class, 'updateHeader'])->name('tefa-karya.header.update');
+Route::post('/tefa-karya', [TefaKaryaController::class, 'store'])->name('tefa-karya.store');
+Route::put('/tefa-karya/{karya}', [TefaKaryaController::class, 'update'])->whereNumber('karya')->name('tefa-karya.update');
+Route::delete('/tefa-karya/{karya}', [TefaKaryaController::class, 'destroy'])->whereNumber('karya')->name('tefa-karya.destroy');
+Route::patch('/tefa-karya/{karya}/toggle', [TefaKaryaController::class, 'toggleStatus'])->whereNumber('karya')->name('tefa-karya.toggle');
 
 Route::get('/kategori-karya', fn() => redirect()->route('admin.tefa-karya'));
 

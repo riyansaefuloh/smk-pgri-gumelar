@@ -148,8 +148,25 @@ export default function Tentang({ tentang, header }) {
                         </h1>
                     </div>
 
-                    {/* Layout Arc: Stat Kiri-Kanan Mengapit Deskripsi + Stat Tengah di Bawah */}
-                    <div className="mt-5">
+                    {/* Mobile Layout: Deskripsi utuh di atas + 4 Statistik dalam Grid 2x2 simetris */}
+                    <div className="mt-5 space-y-6 md:hidden">
+                        <p className="font-body text-sm text-[#525252] text-center leading-relaxed">
+                            {subjudulTampil}
+                        </p>
+                        <div className="grid grid-cols-2 gap-3.5 pt-1">
+                            {stats.map((stat, sIdx) => (
+                                <div
+                                    key={sIdx}
+                                    className="rounded-2xl border border-stroke-card bg-[#F8FAFC]/70 p-4 flex justify-center"
+                                >
+                                    <StatItem stat={stat} />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Tablet & Desktop Layout: Stat Kiri-Kanan Mengapit Deskripsi + Stat Tengah di Bawah */}
+                    <div className="mt-5 hidden md:block">
                         {/* Baris 1: Stat Kiri | Deskripsi | Stat Kanan */}
                         <div className="flex items-start gap-4 sm:gap-6">
                             {/* Stat 1: Program Keahlian — kiri */}
@@ -179,7 +196,7 @@ export default function Tentang({ tentang, header }) {
 
                     {/* Foto Gedung Sekolah (ukuran seragam dengan Banner Penutup Beranda) */}
                     <div className="mt-10 md:mt-12">
-                        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#F8FAFC] h-[320px] sm:h-[380px]">
+                        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#F8FAFC] h-[240px] sm:h-[380px]">
                             {data.foto_gedung_sekolah && !gedungImgFailed ? (
                                 <img
                                     src={data.foto_gedung_sekolah}
@@ -298,7 +315,7 @@ export default function Tentang({ tentang, header }) {
                                         <span className="font-badge inline-block text-[11px] text-[#4F6DF5]">
                                             {item.label}
                                         </span>
-                                        <p className="font-heading text-base font-bold text-[#1f1f1f]">
+                                        <p className="font-heading text-base font-bold text-[#1f1f1f] break-words">
                                             {item.value}
                                         </p>
                                     </div>

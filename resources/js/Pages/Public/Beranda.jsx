@@ -101,7 +101,7 @@ export default function Beranda({ beranda }) {
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
                         {/* Foto Kepala Sekolah dengan Bingkai Garis Putus Panjang & Sudut Kanan Atas Melengkung */}
                         <div className="lg:col-span-4 flex justify-center lg:justify-start">
-                            <div className="relative w-72 sm:w-80 lg:w-[360px] aspect-[3/4] p-4 sm:p-5">
+                            <div className="relative w-full max-w-[280px] sm:max-w-none sm:w-80 lg:w-[360px] aspect-[3/4] p-4 sm:p-5">
                                 <svg
                                     viewBox="0 0 320 426"
                                     fill="none"

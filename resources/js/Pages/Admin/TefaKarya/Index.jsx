@@ -3,10 +3,8 @@ import { createPortal } from 'react-dom';
 import { router, useForm } from '@inertiajs/react';
 import {
     IconCheck,
-    IconChevronDown,
     IconChevronLeft,
     IconChevronRight,
-    IconChevronUp,
     IconChevronsLeft,
     IconChevronsRight,
     IconEdit,
@@ -24,6 +22,8 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
+import EmptyState from '@/Components/EmptyState';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
@@ -248,8 +248,6 @@ export default function TefaKaryaIndex({
     perPageRef.current = perPage;
 
     // 2. State Section, Drawer & Modal
-    const hasInitialHeader = Boolean(header?.judul_header?.trim());
-    const [headerOpen, setHeaderOpen] = useState(!hasInitialHeader);
     const [karyaDrawerOpen, setKaryaDrawerOpen] = useState(false);
     const [editingKarya, setEditingKarya] = useState(null);
     const [previewKaryaTarget, setPreviewKaryaTarget] = useState(null);
@@ -276,18 +274,6 @@ export default function TefaKaryaIndex({
     const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
 
     // 3. Forms Inertia
-    const headerForm = useForm({
-        judul_header: header?.judul_header || '',
-        subjudul_header: header?.subjudul_header || '',
-    });
-
-    const isHeaderDirty = useMemo(
-        () =>
-            headerForm.data.judul_header !== (header?.judul_header || '') ||
-            headerForm.data.subjudul_header !== (header?.subjudul_header || ''),
-        [headerForm.data, header]
-    );
-
     const karyaForm = useForm({
         _method: 'post',
         kategori_karya_id: '',
@@ -474,23 +460,6 @@ export default function TefaKaryaIndex({
         setKategoriFilter((prev) => (prev === nextId ? '' : nextId));
     };
 
-    // Handler Header
-    const handleSubmitHeader = (e) => {
-        e.preventDefault();
-        headerForm.put('/admin/tefa-karya/header', {
-            preserveScroll: true,
-            preserveState: true,
-        });
-    };
-
-    const handleResetHeader = () => {
-        headerForm.clearErrors();
-        headerForm.setData({
-            judul_header: header?.judul_header || '',
-            subjudul_header: header?.subjudul_header || '',
-        });
-    };
-
     // Handler Slide-Over Drawer Karya
     const openCreateDrawer = () => {
         setEditingKarya(null);
@@ -555,7 +524,10 @@ export default function TefaKaryaIndex({
         if (!file) {
             return;
         }
-        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        const isAllowedType = file.type
+            ? ALLOWED_IMAGE_TYPES.includes(file.type)
+            : /\.(jpe?g|png|webp)$/i.test(file.name);
+        if (!isAllowedType) {
             setPhotoClientError('Format foto harus JPG, PNG, atau WebP.');
             if (inputEl) {
                 inputEl.value = '';
@@ -750,152 +722,16 @@ export default function TefaKaryaIndex({
             }
         >
             <div className="space-y-5 text-content-primary">
-                {/* CARD 1: Header Halaman Publik Karya & Inovasi (Collapsible & Mandiri) */}
-                <section className="bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden">
-                    <div
-                        className={`px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 ${headerOpen ? 'border-b border-stroke-card' : ''
-                            }`}
-                    >
-                        <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <h2 className="text-base font-bold text-content-primary">
-                                    Header Halaman Publik (Karya &amp; Inovasi)
-                                </h2>
-                                {!headerOpen && isHeaderDirty && (
-                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-warning-100 border border-warning-500/30 text-xs font-medium text-content-warning">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-warning-500" />
-                                        <span>Belum disimpan</span>
-                                    </span>
-                                )}
-                            </div>
-                            {!headerOpen ? (
-                                <p className="text-sm text-content-secondary truncate mt-1">
-                                    <span className="font-medium text-content-primary">
-                                        {headerForm.data.judul_header || 'Judul header belum diisi'}
-                                    </span>
-                                    {headerForm.data.subjudul_header && (
-                                        <span className="text-content-tertiary">
-                                            {' '}— {headerForm.data.subjudul_header}
-                                        </span>
-                                    )}
-                                </p>
-                            ) : (
-                                <p className="text-xs text-content-secondary mt-0.5">
-                                    Judul utama dan teks pengantar di atas halaman publik galeri karya siswa.
-                                </p>
-                            )}
-                        </div>
-
-                        <CmsButton
-                            hierarchy="secondary"
-                            size="sm"
-                            suffixIcon={headerOpen ? <IconChevronUp size={14} /> : <IconChevronDown size={14} />}
-                            onClick={() => setHeaderOpen((prev) => !prev)}
-                        >
-                            {headerOpen ? 'Tutup' : 'Ubah Header'}
-                        </CmsButton>
-                    </div>
-
-                    {headerOpen && (
-                        <form onSubmit={handleSubmitHeader} noValidate className="p-5 space-y-4">
-                            <div className="space-y-4">
-                                <div>
-                                    <div className="flex items-center justify-between mb-1.5">
-                                        <label
-                                            htmlFor="judul_header_karya"
-                                            className="block text-sm font-medium text-content-primary"
-                                        >
-                                            Judul Header <span className="text-content-negative">*</span>
-                                        </label>
-                                        <span className="text-xs text-content-tertiary">
-                                            {headerForm.data.judul_header.length}/200
-                                        </span>
-                                    </div>
-                                    <input
-                                        id="judul_header_karya"
-                                        type="text"
-                                        maxLength={200}
-                                        value={headerForm.data.judul_header}
-                                        onChange={(e) => headerForm.setData('judul_header', e.target.value)}
-                                        placeholder="Contoh: Eksplorasi Karya dan Kreativitas"
-                                        className={`w-full h-10 px-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${headerForm.errors.judul_header
-                                            ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
-                                            : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
-                                            }`}
-                                    />
-                                    {headerForm.errors.judul_header && (
-                                        <p className="mt-1 text-xs font-medium text-content-negative">
-                                            {headerForm.errors.judul_header}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <div>
-                                    <div className="flex items-center justify-between mb-1.5">
-                                        <label
-                                            htmlFor="subjudul_header_karya"
-                                            className="block text-sm font-medium text-content-primary"
-                                        >
-                                            Subjudul Header
-                                        </label>
-                                        <span className="text-xs text-content-tertiary">
-                                            {headerForm.data.subjudul_header.length} karakter
-                                        </span>
-                                    </div>
-                                    <textarea
-                                        id="subjudul_header_karya"
-                                        rows={3}
-                                        maxLength={1000}
-                                        value={headerForm.data.subjudul_header}
-                                        onChange={(e) => headerForm.setData('subjudul_header', e.target.value)}
-                                        placeholder="Teks pengantar singkat di bawah judul galeri karya siswa..."
-                                        className={`w-full p-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${headerForm.errors.subjudul_header
-                                            ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
-                                            : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
-                                            }`}
-                                    />
-                                    <p className="mt-1 text-xs text-content-tertiary">
-                                        Panjang ideal 100–250 karakter agar teks pengantar tetap ringkas.
-                                    </p>
-                                    {headerForm.errors.subjudul_header && (
-                                        <p className="mt-1 text-xs font-medium text-content-negative">
-                                            {headerForm.errors.subjudul_header}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="pt-3 border-t border-stroke-card flex flex-wrap items-center justify-between gap-2">
-                                {isHeaderDirty && (
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-100 border border-warning-500/30 text-xs font-medium text-content-warning">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-warning-500" />
-                                        <span>Perubahan belum disimpan</span>
-                                    </span>
-                                )}
-                                <div className="flex flex-wrap items-center gap-2 ml-auto">
-                                    {isHeaderDirty && (
-                                        <CmsButton
-                                            hierarchy="tertiary"
-                                            size="sm"
-                                            onClick={handleResetHeader}
-                                            disabled={headerForm.processing}
-                                        >
-                                            Batalkan Perubahan
-                                        </CmsButton>
-                                    )}
-                                    <CmsButton
-                                        type="submit"
-                                        hierarchy="primary"
-                                        size="md"
-                                        loading={headerForm.processing}
-                                    >
-                                        {headerForm.processing ? 'Menyimpan...' : 'Simpan Header'}
-                                    </CmsButton>
-                                </div>
-                            </div>
-                        </form>
-                    )}
-                </section>
+                {/* CARD 1: Header Halaman Publik Karya & Inovasi (Word-Chip Highlight & Mandiri) */}
+                <HeaderSectionCard
+                    theme="hifi"
+                    title="Header Halaman Publik (Karya Siswa)"
+                    description="Atur judul utama dan teks pengantar galeri inovasi & karya siswa SMK PGRI Gumelar."
+                    header={header}
+                    submitUrl="/admin/tefa-karya/header"
+                    judulPlaceholder="Contoh: Eksplorasi Karya dan Kreativitas..."
+                    subjudulPlaceholder="Teks pengantar singkat seputar galeri karya..."
+                />
 
                 {/* CARD 2: Katalog Karya (Status Tabs + View Switcher + Pencarian + Tabel/Galeri) */}
                 <section className="bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden">
@@ -1002,39 +838,20 @@ export default function TefaKaryaIndex({
                         )}
 
                         {rows.length === 0 ? (
-                            <div className="py-12 text-center">
-                                <div className="flex flex-col items-center space-y-2.5 max-w-md mx-auto px-4">
-                                    <p className="text-base font-semibold text-content-primary">
-                                        {hasActiveFilters ? 'Karya tidak ditemukan' : 'Belum ada karya siswa'}
-                                    </p>
-                                    <p className="text-sm text-content-secondary leading-relaxed">
-                                        {hasActiveFilters
-                                            ? 'Tidak ada karya yang sesuai dengan kata kunci pencarian, tab status, atau kategori yang dipilih.'
-                                            : 'Mulai tambahkan dokumentasi karya inovatif siswa untuk ditampilkan pada galeri publik TEFA.'}
-                                    </p>
-                                    <div className="pt-1">
-                                        {hasActiveFilters ? (
-                                            <CmsButton
-                                                hierarchy="secondary"
-                                                size="sm"
-                                                prefixIcon={<IconRefresh size={14} className="text-brand-500" />}
-                                                onClick={resetFilters}
-                                            >
-                                                Reset Filter
-                                            </CmsButton>
-                                        ) : (
-                                            <CmsButton
-                                                hierarchy="secondary"
-                                                size="sm"
-                                                prefixIcon={<IconPlus size={14} className="text-brand-500" />}
-                                                onClick={openCreateDrawer}
-                                            >
-                                                Tambah Karya Pertama
-                                            </CmsButton>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
+                            <EmptyState
+                                compact
+                                title={hasActiveFilters ? 'Karya Tidak Ditemukan' : 'Belum Ada Karya Siswa'}
+                                description={
+                                    hasActiveFilters
+                                        ? 'Tidak ada karya yang sesuai dengan kata kunci pencarian, tab status, atau kategori yang dipilih.'
+                                        : 'Mulai tambahkan dokumentasi karya inovatif siswa untuk ditampilkan pada galeri publik TEFA.'
+                                }
+                                actionText={hasActiveFilters ? 'Reset Filter' : 'Tambah Karya Pertama'}
+                                actionIcon={hasActiveFilters ? <IconRefresh size={15} /> : <IconPlus size={15} />}
+                                actionVariant="outline"
+                                onAction={hasActiveFilters ? resetFilters : openCreateDrawer}
+                                className="py-10 sm:py-12 px-4"
+                            />
                         ) : viewMode === 'table' ? (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-xs border-collapse">
@@ -1760,9 +1577,11 @@ export default function TefaKaryaIndex({
 
                             <div className="divide-y divide-stroke-card border border-stroke-card rounded-lg overflow-hidden">
                                 {kategoris.length === 0 ? (
-                                    <p className="p-6 text-center text-xs text-content-secondary">
-                                        Belum ada kategori karya.
-                                    </p>
+                                    <EmptyState
+                                        compact
+                                        title="Belum Ada Kategori Karya"
+                                        description="Tambahkan kategori melalui kolom di atas untuk mengelompokkan karya siswa."
+                                    />
                                 ) : (
                                     kategoris.map((kat) => {
                                         const inUse = kat.tefa_karyas_count > 0;

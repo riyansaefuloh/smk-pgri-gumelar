@@ -19,6 +19,7 @@ import CmsButton from '@/Components/Admin/CmsButton';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
 import TailwindPagination from '@/Components/Admin/TailwindPagination';
 import CategoryManagerDrawer from '@/Components/Admin/CategoryManagerDrawer';
+import EmptyState from '@/Components/EmptyState';
 
 function formatTanggalLengkap(raw) {
     if (!raw) {
@@ -418,42 +419,32 @@ export default function KalenderAkademikIndex({
                     {/* Tabel Agenda */}
                     <div className={`overflow-x-auto ${tableLoading ? 'opacity-60' : ''}`}>
                         {rows.length === 0 ? (
-                            <div className="px-6 py-12 text-center">
-                                <div className="flex flex-col items-center space-y-2.5 max-w-md mx-auto">
-                                    <IconCalendar size={32} className="mx-auto text-content-disabled mb-1" />
-                                    <p className="text-base font-semibold text-content-primary">
-                                        {(search || kategoriFilter || waktuFilter)
-                                            ? 'Agenda kegiatan tidak ditemukan'
-                                            : 'Belum ada agenda kegiatan'}
-                                    </p>
-                                    <p className="text-sm text-content-secondary leading-relaxed">
-                                        {(search || kategoriFilter || waktuFilter)
-                                            ? 'Tidak ada agenda yang cocok dengan kata kunci, tab waktu, atau kategori yang dipilih.'
-                                            : 'Mulai tambahkan jadwal kegiatan atau agenda kalender akademik sekolah.'}
-                                    </p>
-                                    <div className="pt-1">
-                                        {(search || kategoriFilter || waktuFilter) ? (
-                                            <CmsButton
-                                                hierarchy="secondary"
-                                                size="sm"
-                                                prefixIcon={<IconRefresh size={14} />}
-                                                onClick={resetFilters}
-                                            >
-                                                Reset Filter
-                                            </CmsButton>
-                                        ) : (
-                                            <CmsButton
-                                                hierarchy="secondary"
-                                                size="sm"
-                                                prefixIcon={<IconPlus size={14} />}
-                                                onClick={openCreateDrawer}
-                                            >
-                                                Tambah Agenda Pertama
-                                            </CmsButton>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
+                            <EmptyState
+                                compact
+                                title={
+                                    (search || kategoriFilter || waktuFilter)
+                                        ? 'Agenda Kegiatan Tidak Ditemukan'
+                                        : 'Belum Ada Agenda Kegiatan'
+                                }
+                                description={
+                                    (search || kategoriFilter || waktuFilter)
+                                        ? 'Tidak ada agenda yang cocok dengan kata kunci, tab waktu, atau kategori yang dipilih.'
+                                        : 'Mulai tambahkan jadwal kegiatan atau agenda kalender akademik sekolah.'
+                                }
+                                actionText={
+                                    (search || kategoriFilter || waktuFilter)
+                                        ? 'Reset Filter'
+                                        : 'Tambah Agenda Pertama'
+                                }
+                                actionIcon={
+                                    (search || kategoriFilter || waktuFilter)
+                                        ? <IconRefresh size={15} />
+                                        : <IconPlus size={15} />
+                                }
+                                actionVariant="outline"
+                                onAction={(search || kategoriFilter || waktuFilter) ? resetFilters : openCreateDrawer}
+                                className="py-10 sm:py-12 px-4"
+                            />
                         ) : (
                             <table className="w-full text-left border-collapse">
                                 <thead>

@@ -1,10 +1,22 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from '@inertiajs/react';
-import { IconChevronDown, IconChevronUp } from '@tabler/icons-react';
+import {
+    IconChevronDown,
+    IconChevronUp,
+    IconEye,
+    IconSparkles,
+} from '@tabler/icons-react';
 import CmsButton from '@/Components/Admin/CmsButton';
+import {
+    buildRawTitleFromWords,
+    parseTitleHighlights,
+    renderHeroTitle,
+    stripHighlightTags,
+} from '@/Utils/textHighlight';
 
 /**
- * Card Collapsible Header Halaman Publik dengan simpan mandiri per modul.
+ * Card Collapsible Header Halaman Publik dengan simpan mandiri per modul
+ * Dilengkapi dengan Word-Chip Highlight interaktif & Live Preview.
  */
 export default function HeaderSectionCard({
     title,
@@ -19,10 +31,26 @@ export default function HeaderSectionCard({
     const hasInitialHeader = Boolean(header?.judul_header?.trim());
     const [open, setOpen] = useState(!hasInitialHeader);
 
+    // Inisialisasi ekstraksi kata dan tag {}
+    const initialParsed = useMemo(
+        () => parseTitleHighlights(header?.judul_header || ''),
+        [header?.judul_header]
+    );
+
+    const [cleanTitle, setCleanTitle] = useState(initialParsed.cleanText);
+    const [wordsList, setWordsList] = useState(initialParsed.words);
+
     const form = useForm({
         judul_header: header?.judul_header || '',
         subjudul_header: header?.subjudul_header || '',
     });
+
+    // Sinkronisasi bila props header di-update dari luar
+    useEffect(() => {
+        const parsed = parseTitleHighlights(header?.judul_header || '');
+        setCleanTitle(parsed.cleanText);
+        setWordsList(parsed.words);
+    }, [header?.judul_header]);
 
     const isDirty = useMemo(
         () =>
@@ -30,6 +58,42 @@ export default function HeaderSectionCard({
             form.data.subjudul_header !== (header?.subjudul_header || ''),
         [form.data, header]
     );
+
+    const handleTitleChange = (e) => {
+        const newText = e.target.value;
+        setCleanTitle(newText);
+
+        const rawTokens = newText.trim().split(/\s+/).filter(Boolean);
+        const newWords = rawTokens.map((w, idx) => {
+            const matchedPrev = wordsList.find(
+                (prev) => prev.text.toLowerCase() === w.toLowerCase()
+            );
+            return {
+                id: idx,
+                text: w,
+                isHighlighted: matchedPrev ? matchedPrev.isHighlighted : false,
+            };
+        });
+
+        setWordsList(newWords);
+        const rawTitle = buildRawTitleFromWords(newWords);
+        form.setData('judul_header', rawTitle || newText);
+    };
+
+    const handleToggleWord = (idx) => {
+        const updated = wordsList.map((w, i) =>
+            i === idx ? { ...w, isHighlighted: !w.isHighlighted } : w
+        );
+        setWordsList(updated);
+        const rawTitle = buildRawTitleFromWords(updated);
+        form.setData('judul_header', rawTitle || cleanTitle);
+    };
+
+    const handleResetHighlights = () => {
+        const updated = wordsList.map((w) => ({ ...w, isHighlighted: false }));
+        setWordsList(updated);
+        form.setData('judul_header', cleanTitle);
+    };
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -41,6 +105,9 @@ export default function HeaderSectionCard({
 
     const handleReset = () => {
         form.clearErrors();
+        const parsed = parseTitleHighlights(header?.judul_header || '');
+        setCleanTitle(parsed.cleanText);
+        setWordsList(parsed.words);
         form.setData({
             judul_header: header?.judul_header || '',
             subjudul_header: header?.subjudul_header || '',
@@ -55,11 +122,12 @@ export default function HeaderSectionCard({
     const inputCls = (hasErr) =>
         isLofi
             ? 'border-neutral-300 bg-white text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-800 focus:ring-2 focus:ring-neutral-200'
-            : `bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs ${
-                  hasErr
-                      ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
-                      : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
-              }`;
+            : `bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs ${hasErr
+                ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
+                : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
+            }`;
+
+    const hasAnyHighlight = wordsList.some((w) => w.isHighlighted);
 
     return (
         <section className={`bg-white border ${borderCard} overflow-hidden`}>
@@ -83,7 +151,7 @@ export default function HeaderSectionCard({
                     {!open ? (
                         <p className={`text-sm ${isLofi ? 'text-neutral-600' : 'text-content-secondary'} truncate mt-1`}>
                             <span className={`font-medium ${textPrimary}`}>
-                                {form.data.judul_header || 'Judul header belum diisi'}
+                                {renderHeroTitle(form.data.judul_header || 'Judul header belum diisi')}
                             </span>
                             {form.data.subjudul_header && (
                                 <span className={textSecondary}> — {form.data.subjudul_header}</span>
@@ -114,15 +182,15 @@ export default function HeaderSectionCard({
                                     Judul Header <span className={isLofi ? 'text-neutral-500' : 'text-content-negative'}>*</span>
                                 </label>
                                 <span className={`text-xs ${textCounter}`}>
-                                    {form.data.judul_header.length}/200
+                                    {cleanTitle.length}/200
                                 </span>
                             </div>
                             <input
                                 id="header_judul_input"
                                 type="text"
                                 maxLength={200}
-                                value={form.data.judul_header}
-                                onChange={(e) => form.setData('judul_header', e.target.value)}
+                                value={cleanTitle}
+                                onChange={handleTitleChange}
                                 placeholder={judulPlaceholder}
                                 className={`w-full h-10 px-3 text-sm rounded-md border transition focus:outline-none ${inputCls(Boolean(form.errors.judul_header))}`}
                             />
@@ -130,6 +198,84 @@ export default function HeaderSectionCard({
                                 <p className={`mt-1 text-xs font-medium ${isLofi ? 'text-neutral-900 underline decoration-neutral-400' : 'text-content-negative'}`}>
                                     {form.errors.judul_header}
                                 </p>
+                            )}
+
+                            {/* WORD-CHIP SELECTION UI INTERAKTIF */}
+                            {wordsList.length > 0 && (
+                                <div className="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <div className="flex items-center gap-1.5 text-xs font-semibold text-content-primary">
+                                            <IconSparkles size={15} className="text-[#4F6BED]" />
+                                            <span>Pilih Kata untuk Aksen Biru:</span>
+                                            <span className="text-[11px] font-normal text-content-tertiary">
+                                                (Klik kata untuk mengaktifkan/mematikan)
+                                            </span>
+                                        </div>
+                                        {hasAnyHighlight && (
+                                            <button
+                                                type="button"
+                                                onClick={handleResetHighlights}
+                                                className="text-[11px] font-medium text-content-tertiary hover:text-content-primary hover:underline"
+                                            >
+                                                Reset Hitam Semua
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    {/* DAFTAR TOMBOL CHIPS KATA */}
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        {wordsList.map((word, idx) => (
+                                            <button
+                                                key={idx}
+                                                type="button"
+                                                onClick={() => handleToggleWord(idx)}
+                                                className={`px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer ${word.isHighlighted
+                                                    ? 'bg-[#EEF2FF] text-[#4F6BED] border border-[#4F6BED]/60 font-semibold shadow-xs ring-2 ring-[#4F6BED]/10'
+                                                    : 'bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200/90 shadow-xs hover:border-slate-300 font-normal'
+                                                    }`}
+                                            >
+                                                {word.isHighlighted && (
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-[#4F6BED] shrink-0" />
+                                                )}
+                                                <span>{word.text}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    {/* LIVE PREVIEW HERO DISPLAY DI ATAS KANVAS PUTIH BERSIH */}
+                                    <div className="pt-2.5 border-t border-slate-200/60 space-y-1.5">
+                                        <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
+                                            <span className="flex items-center gap-1.5">
+                                                <IconEye size={13} className="text-[#4F6BED]" />
+                                                <span>Pratinjau Tampilan di Website Publik:</span>
+                                            </span>
+                                            <span className="text-[10px] text-slate-400 font-mono uppercase tracking-wider">
+                                                Simulasi Kanvas
+                                            </span>
+                                        </div>
+                                        <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-xs">
+                                            <div className="text-base sm:text-lg font-bold text-[#252525] font-heading leading-snug tracking-tight">
+                                                {wordsList.length > 0
+                                                    ? wordsList.map((w, idx) => (
+                                                          <React.Fragment key={idx}>
+                                                              {idx > 0 && ' '}
+                                                              {w.isHighlighted ? (
+                                                                  <span className="text-[#4F6BED]">{w.text}</span>
+                                                              ) : (
+                                                                  <span>{w.text}</span>
+                                                              )}
+                                                          </React.Fragment>
+                                                      ))
+                                                    : renderHeroTitle(form.data.judul_header || cleanTitle) || 'Judul Header Belum Diisi'}
+                                            </div>
+                                            {form.data.subjudul_header && (
+                                                <p className="text-xs text-[rgba(37,37,37,0.7)] mt-1.5 leading-relaxed font-body line-clamp-2">
+                                                    {form.data.subjudul_header}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
                             )}
                         </div>
 

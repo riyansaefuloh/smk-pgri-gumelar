@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\ManagesPageHeader;
+use App\Http\Controllers\Admin\Concerns\ManagesPublicMedia;
 use App\Http\Controllers\Controller;
 use App\Models\HalamanHeader;
 use App\Models\MapelPilihan;
@@ -11,7 +12,7 @@ use Inertia\Inertia;
 
 class MapelPilihanController extends Controller
 {
-    use ManagesPageHeader;
+    use ManagesPageHeader, ManagesPublicMedia;
 
     /**
      * Tampilkan daftar Mata Pelajaran Pilihan.
@@ -67,11 +68,16 @@ class MapelPilihanController extends Controller
     {
         $validated = $this->validateMapel($request);
 
+        $fotoPath = $request->hasFile('foto_sampul')
+            ? $this->storePublicPhoto($request->file('foto_sampul'), 'akademik/mapel-pilihan')
+            : null;
+
         MapelPilihan::create([
             'nama_mapel'    => trim($validated['nama_mapel']),
             'deskripsi'     => trim($validated['deskripsi']),
             'materi'        => !empty($validated['materi']) ? trim($validated['materi']) : null,
             'prospek_karir' => !empty($validated['prospek_karir']) ? trim($validated['prospek_karir']) : null,
+            'foto_sampul'   => $fotoPath,
             'urutan'        => (int) ($validated['urutan'] ?? 1),
             'is_aktif'      => (bool) ($validated['is_aktif'] ?? true),
         ]);
@@ -88,11 +94,18 @@ class MapelPilihanController extends Controller
     {
         $validated = $this->validateMapel($request, $mapelPilihan->id);
 
+        $fotoPath = $this->replacePublicPhoto(
+            $request->file('foto_sampul'),
+            'akademik/mapel-pilihan',
+            $mapelPilihan->foto_sampul
+        );
+
         $mapelPilihan->update([
             'nama_mapel'    => trim($validated['nama_mapel']),
             'deskripsi'     => trim($validated['deskripsi']),
             'materi'        => !empty($validated['materi']) ? trim($validated['materi']) : null,
             'prospek_karir' => !empty($validated['prospek_karir']) ? trim($validated['prospek_karir']) : null,
+            'foto_sampul'   => $fotoPath,
             'urutan'        => (int) ($validated['urutan'] ?? 1),
             'is_aktif'      => (bool) ($validated['is_aktif'] ?? true),
         ]);
@@ -108,6 +121,7 @@ class MapelPilihanController extends Controller
     public function destroy(MapelPilihan $mapelPilihan)
     {
         $nama = $mapelPilihan->nama_mapel;
+        $this->deletePublicPhoto($mapelPilihan->foto_sampul);
         $mapelPilihan->delete();
 
         return redirect()
@@ -141,6 +155,7 @@ class MapelPilihanController extends Controller
             'deskripsi'     => ['required', 'string', 'max:2000'],
             'materi'        => ['nullable', 'string', 'max:3000'],
             'prospek_karir' => ['nullable', 'string', 'max:1000'],
+            'foto_sampul'   => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
             'urutan'        => ['nullable', 'integer', 'min:1', 'max:999'],
             'is_aktif'      => ['nullable', 'boolean'],
         ], [
@@ -148,6 +163,9 @@ class MapelPilihanController extends Controller
             'nama_mapel.max'      => 'Nama mata pelajaran maksimal 150 karakter.',
             'deskripsi.required'  => 'Deskripsi mata pelajaran wajib diisi.',
             'deskripsi.max'       => 'Deskripsi maksimal 2000 karakter.',
+            'foto_sampul.image'   => 'File foto sampul harus berupa gambar.',
+            'foto_sampul.mimes'   => 'Format foto harus JPG, PNG, atau WebP.',
+            'foto_sampul.max'     => 'Ukuran foto maksimal 3 MB.',
         ]);
     }
 

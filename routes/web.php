@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Public\AkademikController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\SpmbController;
 use App\Http\Controllers\ProfileController;
@@ -18,6 +19,28 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 // Rute Profil Sekolah
 Route::get('/profil/tentang', [HomeController::class, 'tentang'])->name('profil.tentang');
 Route::get('/profil/sejarah', [HomeController::class, 'sejarah'])->name('profil.sejarah');
+
+// Modul Akademik Publik
+Route::get('/jurusan', [AkademikController::class, 'jurusan'])->name('akademik.jurusan');
+Route::get('/akademik/jurusan', [AkademikController::class, 'jurusan']);
+Route::get('/mapel-pilihan', [AkademikController::class, 'mapelPilihan'])->name('akademik.mapel-pilihan');
+Route::get('/akademik/mapel-pilihan', [AkademikController::class, 'mapelPilihan']);
+Route::get('/ekstrakurikuler', [AkademikController::class, 'kesiswaan'])->name('akademik.kesiswaan');
+Route::get('/kesiswaan', [AkademikController::class, 'kesiswaan']);
+Route::get('/akademik/kesiswaan', [AkademikController::class, 'kesiswaan']);
+Route::get('/berita', [AkademikController::class, 'berita'])->name('akademik.berita');
+Route::get('/akademik/berita', [AkademikController::class, 'berita']);
+Route::get('/berita/{slug}', [AkademikController::class, 'beritaDetail'])->name('akademik.berita.detail');
+Route::get('/kalender', [AkademikController::class, 'kalender'])->name('akademik.kalender');
+Route::get('/akademik/kalender', [AkademikController::class, 'kalender']);
+Route::get('/unduhan', [AkademikController::class, 'unduhan'])->name('akademik.unduhan');
+Route::get('/akademik/unduhan', [AkademikController::class, 'unduhan']);
+// Modul Unduhan & Akademik lanjut
+Route::get('/unduhan/{id}/download', [AkademikController::class, 'downloadUnduhan'])->name('akademik.unduhan.download');
+
+// Modul TEFA & Karya Siswa Publik
+Route::get('/tefa', [HomeController::class, 'tefa'])->name('tefa.index');
+Route::get('/karya', [HomeController::class, 'karya'])->name('karya.index');
 
 // Modul SPMB (PPDB Online) Publik
 Route::prefix('spmb')->name('spmb.')->group(function () {
