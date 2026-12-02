@@ -15,6 +15,8 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import CmsDatePicker from '@/Components/Admin/CmsDatePicker';
+import CmsSelect from '@/Components/Admin/CmsSelect';
 import EmptyState from '@/Components/EmptyState';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -329,20 +331,21 @@ export default function BeritaForm({ title, berita = null, kategoris = [] }) {
                                         {quickKatOpen ? 'Tutup' : '+ Kategori baru'}
                                     </button>
                                 </div>
-                                <select
+                                <CmsSelect
                                     id="kategori_berita_id"
                                     value={form.data.kategori_berita_id}
                                     disabled={kategoris.length === 0}
-                                    onChange={(e) => form.setData('kategori_berita_id', e.target.value)}
-                                    className="w-full h-10 px-3 text-sm rounded-md border border-stroke-input bg-surface-primary text-content-primary disabled:bg-surface-secondary shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-                                >
-                                    <option value="">Pilih kategori...</option>
-                                    {kategoris.map((kat) => (
-                                        <option key={kat.id} value={String(kat.id)}>
-                                            {kat.nama_kategori}
-                                        </option>
-                                    ))}
-                                </select>
+                                    hasError={Boolean(form.errors.kategori_berita_id)}
+                                    placeholder="Pilih kategori..."
+                                    onChange={(val) => form.setData('kategori_berita_id', val)}
+                                    options={[
+                                        { value: '', label: 'Pilih kategori...' },
+                                        ...kategoris.map((kat) => ({
+                                            value: String(kat.id),
+                                            label: kat.nama_kategori,
+                                        })),
+                                    ]}
+                                />
                                 {form.errors.kategori_berita_id && (
                                     <p className="mt-1 text-xs font-medium text-content-negative">
                                         {form.errors.kategori_berita_id}
@@ -402,16 +405,12 @@ export default function BeritaForm({ title, berita = null, kategoris = [] }) {
                                 <label htmlFor="tanggal_publikasi" className="block text-sm font-medium text-content-primary mb-1.5">
                                     Tanggal Publikasi <span className="text-content-negative">*</span>
                                 </label>
-                                <input
+                                <CmsDatePicker
                                     id="tanggal_publikasi"
-                                    type="date"
                                     value={form.data.tanggal_publikasi}
-                                    onChange={(e) => form.setData('tanggal_publikasi', e.target.value)}
-                                    className={`w-full h-10 px-3 text-sm rounded-md border bg-surface-primary text-content-primary shadow-xs transition focus:outline-none ${
-                                        form.errors.tanggal_publikasi
-                                            ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
-                                            : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
-                                    }`}
+                                    hasError={Boolean(form.errors.tanggal_publikasi)}
+                                    placeholder="Pilih tanggal publikasi..."
+                                    onChange={(val) => form.setData('tanggal_publikasi', val)}
                                 />
                                 {form.errors.tanggal_publikasi && (
                                     <p className="mt-1 text-xs font-medium text-content-negative">

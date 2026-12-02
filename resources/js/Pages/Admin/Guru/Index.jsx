@@ -6,6 +6,7 @@ import {
     IconChevronUp,
     IconEdit,
     IconEye,
+    IconFilter,
     IconLayoutGrid,
     IconList,
     IconPhoto,
@@ -17,6 +18,7 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import CmsSelect from '@/Components/Admin/CmsSelect';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
 import ImageDropzoneField from '@/Components/Admin/ImageDropzoneField';
 import TailwindPagination from '@/Components/Admin/TailwindPagination';
@@ -345,19 +347,21 @@ export default function GuruIndex({ title, gurus, header, totalGuru = 0, jabatan
                                 </CmsButton>
                             )}
 
-                            <select
+                            <CmsSelect
                                 value={jabatanFilter}
-                                onChange={(e) => handleJabatanChange(e.target.value)}
-                                aria-label="Filter jabatan guru & staf"
-                                className="w-full sm:w-auto h-10 px-3 pr-8 text-sm rounded-md border border-stroke-input bg-surface-primary text-content-primary shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-                            >
-                                <option value="">Semua Jabatan</option>
-                                {jabatanOptions.map((jabatan) => (
-                                    <option key={jabatan} value={jabatan}>
-                                        {jabatan}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={handleJabatanChange}
+                                ariaLabel="Filter jabatan guru & staf"
+                                prefixIcon={<IconFilter size={15} />}
+                                menuAlign="right"
+                                className="w-full sm:w-56"
+                                options={[
+                                    { value: '', label: 'Semua Jabatan' },
+                                    ...jabatanOptions.map((jabatan) => ({
+                                        value: jabatan,
+                                        label: jabatan,
+                                    })),
+                                ]}
+                            />
                         </div>
                     </div>
 

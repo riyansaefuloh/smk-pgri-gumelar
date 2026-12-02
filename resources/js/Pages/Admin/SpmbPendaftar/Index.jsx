@@ -28,6 +28,7 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import CmsSelect from '@/Components/Admin/CmsSelect';
 
 const STATUS_CONFIG = {
     menunggu_verifikasi: {
@@ -615,18 +616,20 @@ export default function Pendaftar({
                             <span className="text-xs font-medium text-content-tertiary hidden sm:inline">
                                 Gelombang:
                             </span>
-                            <select
+                            <CmsSelect
                                 value={selectedGelombang}
-                                onChange={(e) => handleGelombangChange(e.target.value)}
-                                className="h-8.5 px-3 text-xs rounded-md border border-stroke-input bg-surface-primary text-content-primary shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-                            >
-                                <option value="">Semua Gelombang</option>
-                                {gelombangs.map((g) => (
-                                    <option key={g.id} value={g.id}>
-                                        {g.nama_gelombang} ({g.tahun_ajaran})
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={handleGelombangChange}
+                                ariaLabel="Filter gelombang"
+                                menuAlign="right"
+                                className="w-full sm:w-56"
+                                options={[
+                                    { value: '', label: 'Semua Gelombang' },
+                                    ...gelombangs.map((g) => ({
+                                        value: String(g.id),
+                                        label: `${g.nama_gelombang} (${g.tahun_ajaran})`,
+                                    })),
+                                ]}
+                            />
 
                             {(searchTerm || selectedGelombang || selectedStatus) && (
                                 <CmsButton
@@ -1102,19 +1105,20 @@ export default function Pendaftar({
                                         <label className="block text-sm font-medium text-content-primary mb-1.5">
                                             Status Pendaftaran <span className="text-content-negative">*</span>
                                         </label>
-                                        <select
+                                        <CmsSelect
                                             value={verifikasiForm.data.status_pendaftaran}
-                                            onChange={(e) =>
-                                                verifikasiForm.setData('status_pendaftaran', e.target.value)
+                                            hasError={Boolean(verifikasiForm.errors.status_pendaftaran)}
+                                            onChange={(val) =>
+                                                verifikasiForm.setData('status_pendaftaran', val)
                                             }
-                                            className="w-full h-10 px-3 text-sm rounded-md border border-stroke-input bg-surface-primary text-content-primary shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-                                        >
-                                            <option value="menunggu_verifikasi">Menunggu Verifikasi (Default)</option>
-                                            <option value="berkas_lengkap">Berkas Lengkap &amp; Valid</option>
-                                            <option value="diterima">Diterima Sebagai Siswa Baru</option>
-                                            <option value="perlu_perbaikan">Perlu Perbaikan Berkas</option>
-                                            <option value="ditolak">Ditolak</option>
-                                        </select>
+                                            options={[
+                                                { value: 'menunggu_verifikasi', label: 'Menunggu Verifikasi (Default)' },
+                                                { value: 'berkas_lengkap', label: 'Berkas Lengkap & Valid' },
+                                                { value: 'diterima', label: 'Diterima Sebagai Siswa Baru' },
+                                                { value: 'perlu_perbaikan', label: 'Perlu Perbaikan Berkas' },
+                                                { value: 'ditolak', label: 'Ditolak' },
+                                            ]}
+                                        />
                                         {verifikasiForm.errors.status_pendaftaran && (
                                             <p className="mt-1 text-xs font-medium text-content-negative">
                                                 {verifikasiForm.errors.status_pendaftaran}
