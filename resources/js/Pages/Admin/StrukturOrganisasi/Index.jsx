@@ -10,6 +10,7 @@ import {
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
 import ImageDropzoneField from '@/Components/Admin/ImageDropzoneField';
+import TitleHighlightInput from '@/Components/Admin/TitleHighlightInput';
 
 function inputClass(hasError) {
     return `w-full h-10 px-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${
@@ -158,30 +159,14 @@ export default function StrukturOrganisasiIndex({ title, struktur }) {
                         <form onSubmit={handleSubmit} noValidate>
                             <div className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                                 <div className="lg:col-span-7 space-y-4">
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1.5">
-                                            <label htmlFor="judul_halaman" className="block text-sm font-medium text-content-primary">
-                                                Judul Halaman <span className="text-content-negative">*</span>
-                                            </label>
-                                            <span className="text-xs text-content-tertiary">
-                                                {form.data.judul_halaman.length}/200
-                                            </span>
-                                        </div>
-                                        <input
-                                            id="judul_halaman"
-                                            type="text"
-                                            maxLength={200}
-                                            value={form.data.judul_halaman}
-                                            onChange={(e) => form.setData('judul_halaman', e.target.value)}
-                                            placeholder="Masukkan judul halaman struktur organisasi..."
-                                            className={inputClass(Boolean(form.errors.judul_halaman))}
-                                        />
-                                        {form.errors.judul_halaman && (
-                                            <p className="mt-1 text-xs font-medium text-content-negative">
-                                                {form.errors.judul_halaman}
-                                            </p>
-                                        )}
-                                    </div>
+                                    <TitleHighlightInput
+                                        id="judul_halaman"
+                                        label="Judul Halaman"
+                                        value={form.data.judul_halaman}
+                                        onChange={(val) => form.setData('judul_halaman', val)}
+                                        error={form.errors.judul_halaman}
+                                        placeholder="Masukkan judul halaman struktur organisasi..."
+                                    />
 
                                     <div>
                                         <div className="flex items-center justify-between mb-1.5">

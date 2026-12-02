@@ -94,26 +94,46 @@ class TentangSekolahController extends Controller
     }
 
     /**
-     * Perbarui Seksi 3a: Teks Visi Sekolah.
+     * Perbarui Seksi 3: Judul, Teks Visi, dan Daftar Poin Misi Sekolah.
      */
     public function updateVisi(Request $request)
     {
         $validated = $request->validate([
-            'teks_visi' => ['required', 'string', 'max:3000'],
+            'judul_visi_misi' => ['required', 'string', 'max:200'],
+            'teks_visi'       => ['required', 'string', 'max:3000'],
+            'poin_misi'       => ['nullable', 'array', 'max:20'],
+            'poin_misi.*'     => ['required', 'string', 'max:500'],
         ], [
-            'teks_visi.required' => 'Teks visi sekolah wajib diisi.',
-            'teks_visi.max'      => 'Teks visi maksimal 3.000 karakter.',
+            'judul_visi_misi.required' => 'Judul seksi visi & misi wajib diisi.',
+            'judul_visi_misi.max'      => 'Judul seksi visi & misi maksimal 200 karakter.',
+            'teks_visi.required'       => 'Visi sekolah wajib diisi.',
+            'teks_visi.max'            => 'Visi sekolah maksimal 3.000 karakter.',
+            'poin_misi.array'          => 'Format daftar misi tidak valid.',
+            'poin_misi.max'            => 'Daftar misi maksimal 20 poin.',
+            'poin_misi.*.required'     => 'Setiap poin misi wajib diisi.',
+            'poin_misi.*.max'          => 'Setiap poin misi maksimal 500 karakter.',
         ]);
 
         $tentang = $this->firstOrNewTentang();
-        $tentang->fill([
-            'teks_visi' => trim($validated['teks_visi']),
-        ]);
+        $payload = [
+            'judul_visi_misi' => trim($validated['judul_visi_misi']),
+            'teks_visi'       => trim($validated['teks_visi']),
+        ];
+
+        if ($request->has('poin_misi')) {
+            $payload['poin_misi'] = collect($validated['poin_misi'] ?? [])
+                ->map(fn (string $item) => trim($item))
+                ->filter(fn (string $item) => $item !== '')
+                ->values()
+                ->all();
+        }
+
+        $tentang->fill($payload);
         $tentang->save();
 
         return redirect()
             ->route('admin.tentang-sekolah')
-            ->with('success', 'Visi sekolah berhasil diperbarui.');
+            ->with('success', 'Visi & misi sekolah berhasil diperbarui.');
     }
 
     /**

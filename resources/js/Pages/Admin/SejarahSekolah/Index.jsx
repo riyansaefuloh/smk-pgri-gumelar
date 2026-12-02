@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { router, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import {
     IconArrowDown,
     IconArrowUp,
@@ -18,6 +18,9 @@ import {
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
 import ImageDropzoneField from '@/Components/Admin/ImageDropzoneField';
+import TitleHighlightInput from '@/Components/Admin/TitleHighlightInput';
+import EmptyState from '@/Components/EmptyState';
+import { renderHeroTitle } from '@/Utils/textHighlight';
 
 const MAX_MILESTONE = 30;
 
@@ -64,11 +67,9 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
         deskripsi: '',
     });
     const [clientError, setClientError] = useState('');
-    const [savingMilestone, setSavingMilestone] = useState(false);
-    const [reorderingMilestone, setReorderingMilestone] = useState(false);
     const [deleteIndexTarget, setDeleteIndexTarget] = useState(null);
 
-    const daftarMilestone = useMemo(
+    const savedMilestones = useMemo(
         () => (Array.isArray(sejarah?.daftar_milestone) ? sejarah.daftar_milestone : []),
         [sejarah?.daftar_milestone]
     );
@@ -87,6 +88,21 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
             narasiForm.data.deskripsi_sejarah !== (sejarah?.deskripsi_sejarah || '') ||
             Boolean(narasiForm.data.foto_sekolah),
         [narasiForm.data, sejarah]
+    );
+
+    // Seksi 2: Judul Section & Daftar Milestone (disimpan bersama via tombol footer card)
+    const milestoneForm = useForm({
+        judul_milestone: sejarah?.judul_milestone || '',
+        daftar_milestone: savedMilestones,
+    });
+
+    const daftarMilestone = milestoneForm.data.daftar_milestone;
+
+    const isMilestoneDirty = useMemo(
+        () =>
+            milestoneForm.data.judul_milestone !== (sejarah?.judul_milestone || '') ||
+            JSON.stringify(milestoneForm.data.daftar_milestone) !== JSON.stringify(savedMilestones),
+        [milestoneForm.data.judul_milestone, milestoneForm.data.daftar_milestone, savedMilestones]
     );
 
     const [fotoPreviewUrl, setFotoPreviewUrl] = useState(sejarah?.foto_sekolah || '');
@@ -114,17 +130,17 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
             if (e.key !== 'Escape') {
                 return;
             }
-            if (deleteIndexTarget !== null && !savingMilestone) {
+            if (deleteIndexTarget !== null && !milestoneForm.processing) {
                 setDeleteIndexTarget(null);
                 return;
             }
-            if (drawerOpen && !savingMilestone) {
+            if (drawerOpen && !milestoneForm.processing) {
                 closeDrawer();
             }
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [drawerOpen, deleteIndexTarget, savingMilestone]);
+    }, [drawerOpen, deleteIndexTarget, milestoneForm.processing]);
 
     const handleSaveNarasi = (e) => {
         e.preventDefault();
@@ -151,6 +167,30 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
             foto_sekolah: null,
         });
         narasiForm.clearErrors();
+    };
+
+    const handleSaveMilestone = (e) => {
+        e.preventDefault();
+        milestoneForm.put('/admin/sejarah-sekolah/milestone', {
+            preserveScroll: true,
+            onSuccess: (page) => {
+                const updated = page?.props?.sejarah;
+                milestoneForm.setData({
+                    judul_milestone: updated?.judul_milestone ?? milestoneForm.data.judul_milestone.trim(),
+                    daftar_milestone: Array.isArray(updated?.daftar_milestone)
+                        ? updated.daftar_milestone
+                        : milestoneForm.data.daftar_milestone,
+                });
+            },
+        });
+    };
+
+    const handleResetMilestone = () => {
+        milestoneForm.setData({
+            judul_milestone: sejarah?.judul_milestone || '',
+            daftar_milestone: savedMilestones,
+        });
+        milestoneForm.clearErrors();
     };
 
     // Handlers Milestone Drawer
@@ -181,32 +221,6 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
         setEditingIndex(null);
         setMilestoneDraft({ tahun: '', judul: '', deskripsi: '' });
         setClientError('');
-    };
-
-    const persistMilestones = (nextList, onSuccessCallback, { isReorder = false } = {}) => {
-        setSavingMilestone(true);
-        if (isReorder) {
-            setReorderingMilestone(true);
-        }
-        router.put(
-            '/admin/sejarah-sekolah/milestone',
-            { daftar_milestone: nextList },
-            {
-                preserveScroll: true,
-                preserveState: true,
-                onSuccess: () => onSuccessCallback?.(),
-                onError: (errs) => {
-                    const firstErr = Object.values(errs)[0];
-                    if (firstErr) {
-                        setClientError(String(firstErr));
-                    }
-                },
-                onFinish: () => {
-                    setSavingMilestone(false);
-                    setReorderingMilestone(false);
-                },
-            }
-        );
     };
 
     const handleSubmitDrawer = (e) => {
@@ -244,26 +258,28 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
             nextList.push(entry);
         }
 
-        persistMilestones(nextList, closeDrawer);
+        milestoneForm.setData('daftar_milestone', nextList);
+        closeDrawer();
     };
 
     const handleConfirmDelete = () => {
-        if (deleteIndexTarget === null || savingMilestone) {
+        if (deleteIndexTarget === null || milestoneForm.processing) {
             return;
         }
         const nextList = daftarMilestone.filter((_, idx) => idx !== deleteIndexTarget);
-        persistMilestones(nextList, () => setDeleteIndexTarget(null));
+        milestoneForm.setData('daftar_milestone', nextList);
+        setDeleteIndexTarget(null);
     };
 
     const handleMoveMilestone = (index, direction) => {
         const targetIndex = index + direction;
-        if (targetIndex < 0 || targetIndex >= daftarMilestone.length || savingMilestone) {
+        if (targetIndex < 0 || targetIndex >= daftarMilestone.length || milestoneForm.processing) {
             return;
         }
         const nextList = [...daftarMilestone];
         const [moved] = nextList.splice(index, 1);
         nextList.splice(targetIndex, 0, moved);
-        persistMilestones(nextList, undefined, { isReorder: true });
+        milestoneForm.setData('daftar_milestone', nextList);
     };
 
     return (
@@ -299,11 +315,11 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
                 </div>
             }
         >
-            {isNarasiDirty && (
+            {(isNarasiDirty || isMilestoneDirty) && (
                 <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-warning-100 border border-warning-500/30">
                     <UnsavedBadge />
                     <span className="text-xs text-content-warning">
-                        Simpan perubahan narasi sejarah agar tampil di portal publik.
+                        Simpan perubahan agar tampil di portal publik.
                     </span>
                 </div>
             )}
@@ -327,30 +343,14 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
                         <form onSubmit={handleSaveNarasi} noValidate>
                             <div className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                                 <div className="lg:col-span-7 space-y-4">
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1.5">
-                                            <label htmlFor="judul_sejarah" className="block text-sm font-medium text-content-primary">
-                                                Judul Sejarah <span className="text-content-negative">*</span>
-                                            </label>
-                                            <span className="text-xs text-content-tertiary">
-                                                {narasiForm.data.judul_sejarah.length}/200
-                                            </span>
-                                        </div>
-                                        <input
-                                            id="judul_sejarah"
-                                            type="text"
-                                            maxLength={200}
-                                            value={narasiForm.data.judul_sejarah}
-                                            onChange={(e) => narasiForm.setData('judul_sejarah', e.target.value)}
-                                            placeholder="Masukkan judul utama halaman sejarah sekolah..."
-                                            className={inputClass(Boolean(narasiForm.errors.judul_sejarah))}
-                                        />
-                                        {narasiForm.errors.judul_sejarah && (
-                                            <p className="mt-1 text-xs font-medium text-content-negative">
-                                                {narasiForm.errors.judul_sejarah}
-                                            </p>
-                                        )}
-                                    </div>
+                                    <TitleHighlightInput
+                                        id="judul_sejarah"
+                                        label="Judul Sejarah"
+                                        value={narasiForm.data.judul_sejarah}
+                                        onChange={(val) => narasiForm.setData('judul_sejarah', val)}
+                                        error={narasiForm.errors.judul_sejarah}
+                                        placeholder="Masukkan judul utama halaman sejarah sekolah..."
+                                    />
 
                                     <div>
                                         <div className="flex items-center justify-between mb-1.5">
@@ -425,124 +425,156 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
                     <section className="bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden">
                         <div className="px-5 py-3.5 border-b border-stroke-card flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <h2 className="text-base font-bold text-content-primary">
-                                        Linimasa Perkembangan (Milestone)
-                                    </h2>
-                                    <span className="text-xs px-2.5 py-0.5 rounded-full border border-brand-500/20 bg-brand-500/10 text-brand-600 font-semibold">
-                                        {daftarMilestone.length} / {MAX_MILESTONE}
-                                    </span>
-                                    {reorderingMilestone && (
-                                        <span className="text-xs text-brand-600 font-medium">
-                                            Menyimpan urutan...
-                                        </span>
-                                    )}
-                                </div>
+                                <h2 className="text-base font-bold text-content-primary">
+                                    Linimasa Perkembangan (Milestone)
+                                </h2>
                                 <p className="text-xs text-content-secondary mt-0.5">
-                                    Catat tonggak sejarah penting sekolah secara berurutan. Perubahan langsung tersimpan.
+                                    Atur judul section dan catat tonggak sejarah penting sekolah secara berurutan.
                                 </p>
                             </div>
-
-                            <CmsButton
-                                type="button"
-                                hierarchy="primary"
-                                size="md"
-                                prefixIcon={<IconPlus size={16} />}
-                                disabled={daftarMilestone.length >= MAX_MILESTONE || savingMilestone}
-                                onClick={openCreateDrawer}
-                            >
-                                Tambah Milestone
-                            </CmsButton>
+                            {isMilestoneDirty && <UnsavedBadge />}
                         </div>
 
-                        {daftarMilestone.length === 0 ? (
-                            <div className="p-10 text-center flex flex-col items-center space-y-2.5">
-                                <p className="text-base font-semibold text-content-primary">
-                                    Belum ada data milestone sejarah
-                                </p>
-                                <p className="text-sm text-content-secondary max-w-md leading-relaxed">
-                                    Tambahkan tonggak sejarah seperti tahun pendirian, perubahan status, atau pencapaian penting sekolah.
-                                </p>
-                                <div className="pt-1">
-                                    <CmsButton
-                                        type="button"
-                                        hierarchy="secondary"
-                                        size="sm"
-                                        prefixIcon={<IconPlus size={14} className="text-brand-500" />}
-                                        onClick={openCreateDrawer}
-                                    >
-                                        Tambah Milestone Pertama
-                                    </CmsButton>
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="divide-y divide-stroke-card">
-                                {daftarMilestone.map((item, idx) => (
-                                    <div
-                                        key={`${idx}-${item.tahun}-${item.judul}`}
-                                        className="px-5 py-3.5 flex items-start justify-between gap-4 hover:bg-brand-50/50 transition-colors"
-                                    >
-                                        <div className="min-w-0 flex-1">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <span className="text-xs font-bold text-brand-500">#{idx + 1}</span>
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs border border-brand-500/20 bg-brand-500/10 text-brand-600 font-medium">
-                                                    {item.tahun || '-'}
-                                                </span>
-                                                <h3 className="text-sm font-semibold text-content-primary truncate">
-                                                    {item.judul}
-                                                </h3>
-                                            </div>
-                                            <p className="text-xs text-content-secondary mt-0.5 line-clamp-2 leading-relaxed">
-                                                {item.deskripsi || 'Belum ada deskripsi singkat.'}
-                                            </p>
+                        <form onSubmit={handleSaveMilestone} noValidate>
+                            <div className="p-5 space-y-5">
+                                <TitleHighlightInput
+                                    id="judul_milestone"
+                                    label="Judul Section Milestone"
+                                    required={false}
+                                    value={milestoneForm.data.judul_milestone}
+                                    onChange={(val) => milestoneForm.setData('judul_milestone', val)}
+                                    error={milestoneForm.errors.judul_milestone}
+                                    placeholder="Contoh: Tonggak {Sejarah} Sekolah"
+                                />
+
+                                <div className="space-y-2.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-3">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <label className="block text-sm font-medium text-content-primary">
+                                                Daftar Milestone
+                                            </label>
+                                            <span className="text-xs px-2.5 py-0.5 rounded-full border border-brand-500/20 bg-brand-500/10 text-brand-600 font-semibold">
+                                                {daftarMilestone.length} / {MAX_MILESTONE}
+                                            </span>
                                         </div>
 
-                                        <div className="flex items-center gap-1 shrink-0">
-                                            <CmsButton
-                                                hierarchy="tertiary"
-                                                tone="brand"
-                                                size="icon-sm"
-                                                title="Pindah ke atas"
-                                                aria-label={`Pindah milestone ${item.judul} ke atas`}
-                                                disabled={idx === 0 || savingMilestone || reorderingMilestone}
-                                                onClick={() => handleMoveMilestone(idx, -1)}
-                                                prefixIcon={<IconArrowUp size={15} />}
-                                            />
-                                            <CmsButton
-                                                hierarchy="tertiary"
-                                                tone="brand"
-                                                size="icon-sm"
-                                                title="Pindah ke bawah"
-                                                aria-label={`Pindah milestone ${item.judul} ke bawah`}
-                                                disabled={idx === daftarMilestone.length - 1 || savingMilestone || reorderingMilestone}
-                                                onClick={() => handleMoveMilestone(idx, 1)}
-                                                prefixIcon={<IconArrowDown size={15} />}
-                                            />
-                                            <CmsButton
-                                                hierarchy="tertiary"
-                                                tone="warning"
-                                                size="icon-sm"
-                                                title="Edit milestone"
-                                                aria-label={`Edit milestone ${item.judul}`}
-                                                disabled={savingMilestone}
-                                                onClick={() => openEditDrawer(idx)}
-                                                prefixIcon={<IconEdit size={15} />}
-                                            />
-                                            <CmsButton
-                                                hierarchy="tertiary"
-                                                tone="danger"
-                                                size="icon-sm"
-                                                title="Hapus milestone"
-                                                aria-label={`Hapus milestone ${item.judul}`}
-                                                disabled={savingMilestone}
-                                                onClick={() => setDeleteIndexTarget(idx)}
-                                                prefixIcon={<IconTrash size={15} />}
+                                        <CmsButton
+                                            type="button"
+                                            hierarchy="secondary"
+                                            size="sm"
+                                            prefixIcon={<IconPlus size={15} />}
+                                            disabled={daftarMilestone.length >= MAX_MILESTONE || milestoneForm.processing}
+                                            onClick={openCreateDrawer}
+                                        >
+                                            Tambah Milestone
+                                        </CmsButton>
+                                    </div>
+
+                                    {daftarMilestone.length === 0 ? (
+                                        <div className="rounded-lg border border-dashed border-stroke-card bg-surface-secondary/30">
+                                            <EmptyState
+                                                compact
+                                                title="Belum Ada Data Milestone Sejarah"
+                                                description="Tambahkan tonggak sejarah seperti tahun pendirian, perubahan status, atau pencapaian penting sekolah."
+                                                actionText="Tambah Milestone Pertama"
+                                                actionIcon={<IconPlus size={15} />}
+                                                actionVariant="outline"
+                                                onAction={openCreateDrawer}
                                             />
                                         </div>
-                                    </div>
-                                ))}
+                                    ) : (
+                                        <div className="rounded-lg border border-stroke-card divide-y divide-stroke-card overflow-hidden">
+                                            {daftarMilestone.map((item, idx) => (
+                                                <div
+                                                    key={`${idx}-${item.tahun}-${item.judul}`}
+                                                    className="px-4 py-3 flex items-start justify-between gap-4 hover:bg-brand-50/50 transition-colors"
+                                                >
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            <span className="text-xs font-bold text-brand-500">#{idx + 1}</span>
+                                                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs border border-brand-500/20 bg-brand-500/10 text-brand-600 font-medium">
+                                                                {item.tahun || '-'}
+                                                            </span>
+                                                            <h3 className="text-sm font-semibold text-content-primary truncate">
+                                                                {item.judul}
+                                                            </h3>
+                                                        </div>
+                                                        <p className="text-xs text-content-secondary mt-0.5 line-clamp-2 leading-relaxed">
+                                                            {item.deskripsi || 'Belum ada deskripsi singkat.'}
+                                                        </p>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-1 shrink-0">
+                                                        <CmsButton
+                                                            hierarchy="tertiary"
+                                                            tone="brand"
+                                                            size="icon-sm"
+                                                            title="Pindah ke atas"
+                                                            aria-label={`Pindah milestone ${item.judul} ke atas`}
+                                                            disabled={idx === 0 || milestoneForm.processing}
+                                                            onClick={() => handleMoveMilestone(idx, -1)}
+                                                            prefixIcon={<IconArrowUp size={15} />}
+                                                        />
+                                                        <CmsButton
+                                                            hierarchy="tertiary"
+                                                            tone="brand"
+                                                            size="icon-sm"
+                                                            title="Pindah ke bawah"
+                                                            aria-label={`Pindah milestone ${item.judul} ke bawah`}
+                                                            disabled={idx === daftarMilestone.length - 1 || milestoneForm.processing}
+                                                            onClick={() => handleMoveMilestone(idx, 1)}
+                                                            prefixIcon={<IconArrowDown size={15} />}
+                                                        />
+                                                        <CmsButton
+                                                            hierarchy="tertiary"
+                                                            tone="warning"
+                                                            size="icon-sm"
+                                                            title="Edit milestone"
+                                                            aria-label={`Edit milestone ${item.judul}`}
+                                                            disabled={milestoneForm.processing}
+                                                            onClick={() => openEditDrawer(idx)}
+                                                            prefixIcon={<IconEdit size={15} />}
+                                                        />
+                                                        <CmsButton
+                                                            hierarchy="tertiary"
+                                                            tone="danger"
+                                                            size="icon-sm"
+                                                            title="Hapus milestone"
+                                                            aria-label={`Hapus milestone ${item.judul}`}
+                                                            disabled={milestoneForm.processing}
+                                                            onClick={() => setDeleteIndexTarget(idx)}
+                                                            prefixIcon={<IconTrash size={15} />}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
                             </div>
-                        )}
+
+                            <div className="px-5 py-3.5 border-t border-stroke-card bg-surface-primary flex flex-wrap items-center justify-end gap-2.5">
+                                {isMilestoneDirty && (
+                                    <CmsButton
+                                        type="button"
+                                        hierarchy="tertiary"
+                                        size="md"
+                                        disabled={milestoneForm.processing}
+                                        onClick={handleResetMilestone}
+                                    >
+                                        Batalkan Perubahan
+                                    </CmsButton>
+                                )}
+                                <CmsButton
+                                    type="submit"
+                                    hierarchy="primary"
+                                    size="md"
+                                    loading={milestoneForm.processing}
+                                >
+                                    {milestoneForm.processing ? 'Menyimpan...' : 'Simpan Linimasa Milestone'}
+                                </CmsButton>
+                            </div>
+                        </form>
                     </section>
                 </div>
             ) : (
@@ -601,7 +633,9 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
                                         Sejarah Sekolah
                                     </span>
                                     <h3 className="text-xl sm:text-2xl font-bold text-content-primary leading-tight">
-                                        {narasiForm.data.judul_sejarah || 'Judul sejarah belum diisi'}
+                                        {renderHeroTitle(
+                                            narasiForm.data.judul_sejarah || 'Judul sejarah belum diisi'
+                                        )}
                                     </h3>
                                     <p className="text-sm text-content-secondary leading-relaxed whitespace-pre-line pt-1">
                                         {narasiForm.data.deskripsi_sejarah || 'Narasi sejarah belum diisi.'}
@@ -629,7 +663,9 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
                             {/* Preview Linimasa */}
                             <div className="p-6 sm:p-10 bg-surface-secondary">
                                 <h4 className="text-base font-bold text-content-primary mb-4">
-                                    Linimasa Perkembangan
+                                    {renderHeroTitle(
+                                        milestoneForm.data.judul_milestone || 'Tonggak {Sejarah} Sekolah'
+                                    )}
                                 </h4>
                                 {daftarMilestone.length === 0 ? (
                                     <p className="text-sm text-content-tertiary">Belum ada milestone sejarah.</p>
@@ -667,7 +703,7 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
                     <div className="fixed inset-0 z-[60] flex justify-end">
                         <div
                             className="fixed inset-0 bg-brand-900/35 backdrop-blur-[1px]"
-                            onClick={() => !savingMilestone && closeDrawer()}
+                            onClick={() => !milestoneForm.processing && closeDrawer()}
                         />
 
                         <aside
@@ -689,7 +725,7 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
                                     hierarchy="tertiary"
                                     size="icon-sm"
                                     aria-label="Tutup panel"
-                                    disabled={savingMilestone}
+                                    disabled={milestoneForm.processing}
                                     onClick={closeDrawer}
                                 >
                                     <IconX size={18} />
@@ -777,7 +813,6 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
                                         type="button"
                                         hierarchy="secondary"
                                         size="md"
-                                        disabled={savingMilestone}
                                         onClick={closeDrawer}
                                     >
                                         Batal
@@ -786,9 +821,8 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
                                         type="submit"
                                         hierarchy="primary"
                                         size="md"
-                                        loading={savingMilestone}
                                     >
-                                        {savingMilestone ? 'Menyimpan...' : 'Simpan Milestone'}
+                                        {editingIndex !== null ? 'Terapkan Perubahan' : 'Tambahkan'}
                                     </CmsButton>
                                 </div>
                             </form>
@@ -803,7 +837,7 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
                     <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
                         <div
                             className="fixed inset-0 bg-brand-900/40 backdrop-blur-[1px]"
-                            onClick={() => !savingMilestone && setDeleteIndexTarget(null)}
+                            onClick={() => setDeleteIndexTarget(null)}
                         />
 
                         <div
@@ -833,7 +867,6 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
                                     type="button"
                                     hierarchy="secondary"
                                     size="md"
-                                    disabled={savingMilestone}
                                     onClick={() => setDeleteIndexTarget(null)}
                                 >
                                     Batal
@@ -843,10 +876,9 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
                                     hierarchy="primary"
                                     tone="danger"
                                     size="md"
-                                    loading={savingMilestone}
                                     onClick={handleConfirmDelete}
                                 >
-                                    {savingMilestone ? 'Menghapus...' : 'Hapus'}
+                                    Hapus
                                 </CmsButton>
                             </div>
                         </div>

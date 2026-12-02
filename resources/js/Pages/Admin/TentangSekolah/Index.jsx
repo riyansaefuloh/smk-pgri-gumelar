@@ -20,6 +20,9 @@ import {
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
 import ImageDropzoneField from '@/Components/Admin/ImageDropzoneField';
+import TitleHighlightInput from '@/Components/Admin/TitleHighlightInput';
+import EmptyState from '@/Components/EmptyState';
+import { renderHeroTitle } from '@/Utils/textHighlight';
 
 const MAX_MISI = 20;
 
@@ -62,11 +65,11 @@ export default function TentangSekolahIndex({ title, tentang }) {
     const [editingMisiIndex, setEditingMisiIndex] = useState(null);
     const [misiDraft, setMisiDraft] = useState('');
     const [misiClientError, setMisiClientError] = useState('');
-    const [savingMisi, setSavingMisi] = useState(false);
-    const [reorderingMisi, setReorderingMisi] = useState(false);
+    const [savingMisi] = useState(false);
+    const [reorderingMisi] = useState(false);
     const [deleteMisiIndex, setDeleteMisiIndex] = useState(null);
 
-    const daftarMisi = useMemo(
+    const initialMisi = useMemo(
         () => (Array.isArray(tentang?.poin_misi) ? tentang.poin_misi : []),
         [tentang?.poin_misi]
     );
@@ -116,15 +119,22 @@ export default function TentangSekolahIndex({ title, tentang }) {
         [statistikForm.data, tentang]
     );
 
-    // Seksi 3: Visi Sekolah
+    // Seksi 3: Judul, Visi & Misi Sekolah
     const visiForm = useForm({
         _method: 'put',
+        judul_visi_misi: tentang?.judul_visi_misi || '',
         teks_visi: tentang?.teks_visi || '',
+        poin_misi: initialMisi,
     });
 
+    const daftarMisi = visiForm.data.poin_misi;
+
     const isVisiDirty = useMemo(
-        () => visiForm.data.teks_visi !== (tentang?.teks_visi || ''),
-        [visiForm.data.teks_visi, tentang?.teks_visi]
+        () =>
+            visiForm.data.judul_visi_misi !== (tentang?.judul_visi_misi || '') ||
+            visiForm.data.teks_visi !== (tentang?.teks_visi || '') ||
+            JSON.stringify(visiForm.data.poin_misi) !== JSON.stringify(initialMisi),
+        [visiForm.data, tentang?.judul_visi_misi, tentang?.teks_visi, initialMisi]
     );
 
     // Seksi 4: Legalitas & Izin Operasional
@@ -258,7 +268,11 @@ export default function TentangSekolahIndex({ title, tentang }) {
                 const updated = page?.props?.tentang;
                 visiForm.setData({
                     _method: 'put',
+                    judul_visi_misi: updated?.judul_visi_misi ?? visiForm.data.judul_visi_misi.trim(),
                     teks_visi: updated?.teks_visi ?? visiForm.data.teks_visi.trim(),
+                    poin_misi: Array.isArray(updated?.poin_misi)
+                        ? updated.poin_misi
+                        : visiForm.data.poin_misi,
                 });
             },
         });
@@ -267,7 +281,9 @@ export default function TentangSekolahIndex({ title, tentang }) {
     const handleResetVisi = () => {
         visiForm.setData({
             _method: 'put',
+            judul_visi_misi: tentang?.judul_visi_misi || '',
             teks_visi: tentang?.teks_visi || '',
+            poin_misi: initialMisi,
         });
         visiForm.clearErrors();
     };
@@ -333,32 +349,6 @@ export default function TentangSekolahIndex({ title, tentang }) {
         setMisiClientError('');
     };
 
-    const persistMisiList = (nextList, onSuccessCallback, { isReorder = false } = {}) => {
-        setSavingMisi(true);
-        if (isReorder) {
-            setReorderingMisi(true);
-        }
-        router.put(
-            '/admin/tentang-sekolah/misi',
-            { poin_misi: nextList },
-            {
-                preserveScroll: true,
-                preserveState: true,
-                onSuccess: () => onSuccessCallback?.(),
-                onError: (errs) => {
-                    const firstErr = Object.values(errs)[0];
-                    if (firstErr) {
-                        setMisiClientError(String(firstErr));
-                    }
-                },
-                onFinish: () => {
-                    setSavingMisi(false);
-                    setReorderingMisi(false);
-                },
-            }
-        );
-    };
-
     const handleSubmitMisiDrawer = (e) => {
         e.preventDefault();
         const trimmed = misiDraft.trim();
@@ -378,26 +368,28 @@ export default function TentangSekolahIndex({ title, tentang }) {
             nextList.push(trimmed);
         }
 
-        persistMisiList(nextList, closeMisiDrawer);
+        visiForm.setData('poin_misi', nextList);
+        closeMisiDrawer();
     };
 
     const handleConfirmDeleteMisi = () => {
-        if (deleteMisiIndex === null || savingMisi) {
+        if (deleteMisiIndex === null) {
             return;
         }
         const nextList = daftarMisi.filter((_, idx) => idx !== deleteMisiIndex);
-        persistMisiList(nextList, () => setDeleteMisiIndex(null));
+        visiForm.setData('poin_misi', nextList);
+        setDeleteMisiIndex(null);
     };
 
     const handleMoveMisi = (index, direction) => {
         const targetIndex = index + direction;
-        if (targetIndex < 0 || targetIndex >= daftarMisi.length || savingMisi) {
+        if (targetIndex < 0 || targetIndex >= daftarMisi.length) {
             return;
         }
         const nextList = [...daftarMisi];
         const [moved] = nextList.splice(index, 1);
         nextList.splice(targetIndex, 0, moved);
-        persistMisiList(nextList, undefined, { isReorder: true });
+        visiForm.setData('poin_misi', nextList);
     };
 
     return (
@@ -461,30 +453,14 @@ export default function TentangSekolahIndex({ title, tentang }) {
                         <form onSubmit={handleSaveProfil} noValidate>
                             <div className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                                 <div className="lg:col-span-7 space-y-4">
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1.5">
-                                            <label htmlFor="judul_halaman" className="block text-sm font-medium text-content-primary">
-                                                Judul Halaman <span className="text-content-negative">*</span>
-                                            </label>
-                                            <span className="text-xs text-content-tertiary">
-                                                {profilForm.data.judul_halaman.length}/200
-                                            </span>
-                                        </div>
-                                        <input
-                                            id="judul_halaman"
-                                            type="text"
-                                            maxLength={200}
-                                            value={profilForm.data.judul_halaman}
-                                            onChange={(e) => profilForm.setData('judul_halaman', e.target.value)}
-                                            placeholder="Masukkan judul utama halaman tentang sekolah..."
-                                            className={inputClass(Boolean(profilForm.errors.judul_halaman))}
-                                        />
-                                        {profilForm.errors.judul_halaman && (
-                                            <p className="mt-1 text-xs font-medium text-content-negative">
-                                                {profilForm.errors.judul_halaman}
-                                            </p>
-                                        )}
-                                    </div>
+                                    <TitleHighlightInput
+                                        id="judul_halaman"
+                                        label="Judul Halaman"
+                                        value={profilForm.data.judul_halaman}
+                                        onChange={(val) => profilForm.setData('judul_halaman', val)}
+                                        error={profilForm.errors.judul_halaman}
+                                        placeholder="Masukkan judul utama halaman tentang sekolah..."
+                                    />
 
                                     <div>
                                         <div className="flex items-center justify-between mb-1.5">
@@ -676,44 +652,162 @@ export default function TentangSekolahIndex({ title, tentang }) {
                         </form>
                     </section>
 
-                    {/* CARD 3: VISI SEKOLAH */}
+                    {/* CARD 3: VISI & MISI SEKOLAH (DIGABUNG SATU CARD + JUDUL HALAMAN) */}
                     <section className="bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden">
                         <div className="px-5 py-3.5 border-b border-stroke-card flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h2 className="text-base font-bold text-content-primary">
-                                    Visi Sekolah
+                                    Visi &amp; Misi Sekolah
                                 </h2>
                                 <p className="text-xs text-content-secondary mt-0.5">
-                                    Rumusan tujuan jangka panjang dan cita-cita sekolah.
+                                    Atur judul seksi, rumusan visi jangka panjang, dan daftar poin misi sekolah.
                                 </p>
                             </div>
                             {isVisiDirty && <UnsavedBadge />}
                         </div>
 
                         <form onSubmit={handleSaveVisi} noValidate>
-                            <div className="p-5">
-                                <div className="flex items-center justify-between mb-1.5">
-                                    <label htmlFor="teks_visi" className="block text-sm font-medium text-content-primary">
-                                        Teks Visi <span className="text-content-negative">*</span>
-                                    </label>
-                                    <span className="text-xs text-content-tertiary">
-                                        {visiForm.data.teks_visi.length}/3000
-                                    </span>
-                                </div>
-                                <textarea
-                                    id="teks_visi"
-                                    rows={4}
-                                    maxLength={3000}
-                                    value={visiForm.data.teks_visi}
-                                    onChange={(e) => visiForm.setData('teks_visi', e.target.value)}
-                                    placeholder="Masukkan rumusan visi sekolah..."
-                                    className={textareaClass(Boolean(visiForm.errors.teks_visi))}
+                            <div className="p-5 space-y-6">
+                                <TitleHighlightInput
+                                    id="judul_visi_misi"
+                                    label="Judul Seksi Visi & Misi"
+                                    value={visiForm.data.judul_visi_misi}
+                                    onChange={(val) => visiForm.setData('judul_visi_misi', val)}
+                                    error={visiForm.errors.judul_visi_misi}
+                                    placeholder="Contoh: Visi & Misi Sekolah"
                                 />
-                                {visiForm.errors.teks_visi && (
-                                    <p className="mt-1 text-xs font-medium text-content-negative">
-                                        {visiForm.errors.teks_visi}
-                                    </p>
-                                )}
+
+                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                                    {/* Kolom Kiri: Visi Sekolah */}
+                                    <div className="lg:col-span-5">
+                                        <div className="min-h-[32px] flex items-center justify-between gap-3 mb-2">
+                                            <label htmlFor="teks_visi" className="block text-sm font-medium text-content-primary">
+                                                Visi Sekolah <span className="text-content-negative">*</span>
+                                            </label>
+                                            <span className="text-xs text-content-tertiary">
+                                                {visiForm.data.teks_visi.length}/3000
+                                            </span>
+                                        </div>
+                                        <textarea
+                                            id="teks_visi"
+                                            rows={8}
+                                            maxLength={3000}
+                                            value={visiForm.data.teks_visi}
+                                            onChange={(e) => visiForm.setData('teks_visi', e.target.value)}
+                                            placeholder="Masukkan rumusan visi sekolah..."
+                                            className={textareaClass(Boolean(visiForm.errors.teks_visi))}
+                                        />
+                                        {visiForm.errors.teks_visi && (
+                                            <p className="mt-1 text-xs font-medium text-content-negative">
+                                                {visiForm.errors.teks_visi}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* Kolom Kanan: Misi Sekolah */}
+                                    <div className="lg:col-span-7">
+                                        <div className="min-h-[32px] flex flex-wrap items-center justify-between gap-3 mb-2">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <label className="block text-sm font-medium text-content-primary">
+                                                    Misi Sekolah
+                                                </label>
+                                                <span className="text-xs px-2.5 py-0.5 rounded-full border border-brand-500/20 bg-brand-500/10 text-brand-600 font-semibold">
+                                                    {daftarMisi.length} / {MAX_MISI}
+                                                </span>
+                                            </div>
+
+                                            <CmsButton
+                                                type="button"
+                                                hierarchy="secondary"
+                                                size="sm"
+                                                prefixIcon={<IconPlus size={15} />}
+                                                disabled={daftarMisi.length >= MAX_MISI || savingMisi}
+                                                onClick={openCreateMisi}
+                                            >
+                                                Tambah Misi
+                                            </CmsButton>
+                                        </div>
+
+                                        {daftarMisi.length === 0 ? (
+                                            <div className="rounded-lg border border-dashed border-stroke-card bg-surface-secondary/30">
+                                                <EmptyState
+                                                    compact
+                                                    title="Belum Ada Poin Misi"
+                                                    description="Tambahkan poin misi sekolah agar pengunjung memahami langkah strategis sekolah."
+                                                    actionText="Tambah Misi Pertama"
+                                                    actionIcon={<IconPlus size={15} />}
+                                                    actionVariant="outline"
+                                                    onAction={openCreateMisi}
+                                                />
+                                            </div>
+                                        ) : (
+                                            <div className="rounded-lg border border-stroke-card divide-y divide-stroke-card overflow-hidden">
+                                                {daftarMisi.map((poin, idx) => (
+                                                    <div
+                                                        key={`${idx}-${poin.slice(0, 16)}`}
+                                                        className="px-4 py-3 flex items-start justify-between gap-4 hover:bg-brand-50/50 transition-colors"
+                                                    >
+                                                        <div className="min-w-0 flex-1 flex items-start gap-2.5">
+                                                            <span className="text-xs font-bold text-brand-500 mt-0.5 shrink-0">
+                                                                #{idx + 1}
+                                                            </span>
+                                                            <p className="text-sm text-content-primary leading-relaxed">
+                                                                {poin}
+                                                            </p>
+                                                        </div>
+
+                                                        <div className="flex items-center gap-1 shrink-0">
+                                                            <CmsButton
+                                                                type="button"
+                                                                hierarchy="tertiary"
+                                                                tone="brand"
+                                                                size="icon-sm"
+                                                                title="Naikkan urutan"
+                                                                aria-label="Naikkan urutan"
+                                                                disabled={idx === 0 || savingMisi || reorderingMisi}
+                                                                onClick={() => handleMoveMisi(idx, -1)}
+                                                                prefixIcon={<IconArrowUp size={15} />}
+                                                            />
+                                                            <CmsButton
+                                                                type="button"
+                                                                hierarchy="tertiary"
+                                                                tone="brand"
+                                                                size="icon-sm"
+                                                                title="Turunkan urutan"
+                                                                aria-label="Turunkan urutan"
+                                                                disabled={idx === daftarMisi.length - 1 || savingMisi || reorderingMisi}
+                                                                onClick={() => handleMoveMisi(idx, 1)}
+                                                                prefixIcon={<IconArrowDown size={15} />}
+                                                            />
+                                                            <CmsButton
+                                                                type="button"
+                                                                hierarchy="tertiary"
+                                                                tone="warning"
+                                                                size="icon-sm"
+                                                                title="Edit poin misi"
+                                                                aria-label="Edit poin misi"
+                                                                disabled={savingMisi}
+                                                                onClick={() => openEditMisi(idx)}
+                                                                prefixIcon={<IconEdit size={15} />}
+                                                            />
+                                                            <CmsButton
+                                                                type="button"
+                                                                hierarchy="tertiary"
+                                                                tone="danger"
+                                                                size="icon-sm"
+                                                                title="Hapus poin misi"
+                                                                aria-label="Hapus poin misi"
+                                                                disabled={savingMisi}
+                                                                onClick={() => setDeleteMisiIndex(idx)}
+                                                                prefixIcon={<IconTrash size={15} />}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
                             </div>
 
                             <div className="px-5 py-3.5 border-t border-stroke-card bg-surface-primary flex flex-wrap items-center justify-end gap-2.5">
@@ -734,128 +828,10 @@ export default function TentangSekolahIndex({ title, tentang }) {
                                     size="md"
                                     loading={visiForm.processing}
                                 >
-                                    {visiForm.processing ? 'Menyimpan...' : 'Simpan Visi'}
+                                    {visiForm.processing ? 'Menyimpan...' : 'Simpan Visi & Misi'}
                                 </CmsButton>
                             </div>
                         </form>
-                    </section>
-
-                    {/* CARD 4: DAFTAR POIN MISI SEKOLAH */}
-                    <section className="bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden">
-                        <div className="px-5 py-3.5 border-b border-stroke-card flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <h2 className="text-base font-bold text-content-primary">
-                                        Daftar Misi Sekolah
-                                    </h2>
-                                    <span className="text-xs px-2.5 py-0.5 rounded-full border border-brand-500/20 bg-brand-500/10 text-brand-600 font-semibold">
-                                        {daftarMisi.length} / {MAX_MISI}
-                                    </span>
-                                    {reorderingMisi && (
-                                        <span className="text-xs text-brand-600 font-medium">
-                                            Menyimpan urutan...
-                                        </span>
-                                    )}
-                                </div>
-                                <p className="text-xs text-content-secondary mt-0.5">
-                                    Kelola poin misi sekolah beserta urutan tampilnya. Perubahan langsung tersimpan.
-                                </p>
-                            </div>
-
-                            <CmsButton
-                                type="button"
-                                hierarchy="primary"
-                                size="md"
-                                prefixIcon={<IconPlus size={16} />}
-                                disabled={daftarMisi.length >= MAX_MISI || savingMisi}
-                                onClick={openCreateMisi}
-                            >
-                                Tambah Misi
-                            </CmsButton>
-                        </div>
-
-                        {daftarMisi.length === 0 ? (
-                            <div className="p-10 text-center flex flex-col items-center space-y-2.5">
-                                <p className="text-base font-semibold text-content-primary">
-                                    Belum ada poin misi
-                                </p>
-                                <p className="text-sm text-content-secondary max-w-md leading-relaxed">
-                                    Tambahkan poin misi sekolah agar pengunjung memahami langkah strategis sekolah.
-                                </p>
-                                <div className="pt-1">
-                                    <CmsButton
-                                        type="button"
-                                        hierarchy="secondary"
-                                        size="sm"
-                                        prefixIcon={<IconPlus size={14} className="text-brand-500" />}
-                                        onClick={openCreateMisi}
-                                    >
-                                        Tambah Misi Pertama
-                                    </CmsButton>
-                                </div>
-                            </div>
-                        ) : (
-                            <div className="divide-y divide-stroke-card">
-                                {daftarMisi.map((poin, idx) => (
-                                    <div
-                                        key={`${idx}-${poin.slice(0, 16)}`}
-                                        className="px-5 py-3.5 flex items-start justify-between gap-4 hover:bg-brand-50/50 transition-colors"
-                                    >
-                                        <div className="min-w-0 flex-1 flex items-start gap-2.5">
-                                            <span className="text-xs font-bold text-brand-500 mt-0.5 shrink-0">
-                                                #{idx + 1}
-                                            </span>
-                                            <p className="text-sm text-content-primary leading-relaxed">
-                                                {poin}
-                                            </p>
-                                        </div>
-
-                                        <div className="flex items-center gap-1 shrink-0">
-                                            <CmsButton
-                                                hierarchy="tertiary"
-                                                tone="brand"
-                                                size="icon-sm"
-                                                title="Naikkan urutan"
-                                                aria-label="Naikkan urutan"
-                                                disabled={idx === 0 || savingMisi || reorderingMisi}
-                                                onClick={() => handleMoveMisi(idx, -1)}
-                                                prefixIcon={<IconArrowUp size={15} />}
-                                            />
-                                            <CmsButton
-                                                hierarchy="tertiary"
-                                                tone="brand"
-                                                size="icon-sm"
-                                                title="Turunkan urutan"
-                                                aria-label="Turunkan urutan"
-                                                disabled={idx === daftarMisi.length - 1 || savingMisi || reorderingMisi}
-                                                onClick={() => handleMoveMisi(idx, 1)}
-                                                prefixIcon={<IconArrowDown size={15} />}
-                                            />
-                                            <CmsButton
-                                                hierarchy="tertiary"
-                                                tone="warning"
-                                                size="icon-sm"
-                                                title="Edit poin misi"
-                                                aria-label="Edit poin misi"
-                                                disabled={savingMisi}
-                                                onClick={() => openEditMisi(idx)}
-                                                prefixIcon={<IconEdit size={15} />}
-                                            />
-                                            <CmsButton
-                                                hierarchy="tertiary"
-                                                tone="danger"
-                                                size="icon-sm"
-                                                title="Hapus poin misi"
-                                                aria-label="Hapus poin misi"
-                                                disabled={savingMisi}
-                                                onClick={() => setDeleteMisiIndex(idx)}
-                                                prefixIcon={<IconTrash size={15} />}
-                                            />
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
                     </section>
 
                     {/* CARD 5: LEGALITAS & IZIN OPERASIONAL */}
@@ -875,30 +851,14 @@ export default function TentangSekolahIndex({ title, tentang }) {
                         <form onSubmit={handleSaveLegalitas} noValidate>
                             <div className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                                 <div className="lg:col-span-7 space-y-4">
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1.5">
-                                            <label htmlFor="judul_legalitas" className="block text-sm font-medium text-content-primary">
-                                                Judul Legalitas <span className="text-content-negative">*</span>
-                                            </label>
-                                            <span className="text-xs text-content-tertiary">
-                                                {legalitasForm.data.judul_legalitas.length}/200
-                                            </span>
-                                        </div>
-                                        <input
-                                            id="judul_legalitas"
-                                            type="text"
-                                            maxLength={200}
-                                            value={legalitasForm.data.judul_legalitas}
-                                            onChange={(e) => legalitasForm.setData('judul_legalitas', e.target.value)}
-                                            placeholder="Masukkan judul seksi legalitas sekolah..."
-                                            className={inputClass(Boolean(legalitasForm.errors.judul_legalitas))}
-                                        />
-                                        {legalitasForm.errors.judul_legalitas && (
-                                            <p className="mt-1 text-xs font-medium text-content-negative">
-                                                {legalitasForm.errors.judul_legalitas}
-                                            </p>
-                                        )}
-                                    </div>
+                                    <TitleHighlightInput
+                                        id="judul_legalitas"
+                                        label="Judul Legalitas"
+                                        value={legalitasForm.data.judul_legalitas}
+                                        onChange={(val) => legalitasForm.setData('judul_legalitas', val)}
+                                        error={legalitasForm.errors.judul_legalitas}
+                                        placeholder="Masukkan judul seksi legalitas sekolah..."
+                                    />
 
                                     <div>
                                         <div className="flex items-center justify-between mb-1.5">
@@ -1053,7 +1013,9 @@ export default function TentangSekolahIndex({ title, tentang }) {
                                         Profil Sekolah
                                     </span>
                                     <h3 className="text-xl sm:text-2xl font-bold text-content-primary leading-tight">
-                                        {profilForm.data.judul_halaman || 'Judul halaman belum diisi'}
+                                        {renderHeroTitle(
+                                            profilForm.data.judul_halaman || 'Judul halaman belum diisi'
+                                        )}
                                     </h3>
                                     <p className="text-sm text-content-secondary leading-relaxed whitespace-pre-line">
                                         {profilForm.data.sub_judul_halaman || 'Deskripsi pengenalan belum diisi.'}
@@ -1096,9 +1058,15 @@ export default function TentangSekolahIndex({ title, tentang }) {
                             </div>
 
                             {/* Preview Visi & Misi */}
-                            <div className={`p-6 sm:p-10 border-b border-stroke-card grid gap-6 ${
-                                previewDevice === 'mobile' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
-                            }`}>
+                            <div className="p-6 sm:p-10 border-b border-stroke-card space-y-6">
+                                <h3 className="text-lg sm:text-xl font-bold text-content-primary text-center">
+                                    {renderHeroTitle(
+                                        visiForm.data.judul_visi_misi || 'Visi & Misi Sekolah'
+                                    )}
+                                </h3>
+                                <div className={`grid gap-6 ${
+                                    previewDevice === 'mobile' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
+                                }`}>
                                 <div className={previewDevice === 'mobile' ? 'space-y-2' : 'md:col-span-5 space-y-2'}>
                                     <h4 className="text-base font-bold text-content-primary">Visi Sekolah</h4>
                                     <p className="text-sm text-content-secondary leading-relaxed">
@@ -1120,6 +1088,7 @@ export default function TentangSekolahIndex({ title, tentang }) {
                                             ))}
                                         </ul>
                                     )}
+                                </div>
                                 </div>
                             </div>
 
@@ -1149,7 +1118,9 @@ export default function TentangSekolahIndex({ title, tentang }) {
                                         Legalitas Resmi
                                     </span>
                                     <h4 className="text-base sm:text-lg font-bold text-content-primary">
-                                        {legalitasForm.data.judul_legalitas || 'Judul legalitas belum diisi'}
+                                        {renderHeroTitle(
+                                            legalitasForm.data.judul_legalitas || 'Judul legalitas belum diisi'
+                                        )}
                                     </h4>
                                     <p className="text-sm text-content-secondary leading-relaxed whitespace-pre-line">
                                         {legalitasForm.data.keterangan_legalitas || 'Keterangan legalitas belum diisi.'}

@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { IconBuilding, IconHistory } from '@tabler/icons-react';
+import { renderHeroTitle } from '@/Utils/textHighlight';
 
 /**
- * Sorot kata kunci tertentu pada judul halaman dengan warna #4F6DF5.
+ * Sorot kata dari tag {kata} CMS atau fallback kata kunci dengan warna #4F6DF5.
  */
 function renderHighlightedTitle(title, keywords = []) {
-    if (!title || keywords.length === 0) {
+    if (!title) return '';
+    if (/\{([^{}]+)\}/.test(title)) {
+        return renderHeroTitle(title, keywords, 'text-[#4F6DF5]');
+    }
+    if (keywords.length === 0) {
         return title;
     }
     const parts = title.split(new RegExp(`(${keywords.join('|')})`, 'g'));
@@ -48,6 +53,9 @@ export default function Sejarah({ sejarah, header }) {
               (item) => item && (item.tahun || item.judul || item.deskripsi)
           )
         : [];
+
+    const judulMilestoneTampil =
+        data.judul_milestone || 'Tonggak {Sejarah} Sekolah';
 
     return (
         <PublicLayout title="Sejarah Sekolah">
@@ -113,7 +121,7 @@ export default function Sejarah({ sejarah, header }) {
                                 Jejak Langkah
                             </span>
                             <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#1f1f1f] tracking-tight">
-                                Tonggak <span className="text-[#4F6DF5]">Sejarah</span> Sekolah
+                                {renderHighlightedTitle(judulMilestoneTampil, ['Sejarah'])}
                             </h2>
                         </div>
 

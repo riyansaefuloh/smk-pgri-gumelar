@@ -21,6 +21,7 @@ class Beranda extends Model
         'judul_hero',
         'subjudul_hero',
         'gambar_hero',
+        'judul_sambutan',
         'nama_kepala_sekolah',
         'foto_kepala_sekolah',
         'teks_sambutan',

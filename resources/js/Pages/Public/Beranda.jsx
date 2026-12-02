@@ -2,12 +2,17 @@ import React, { useState } from 'react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { Link } from '@inertiajs/react';
 import { IconArrowRight, IconSchool } from '@tabler/icons-react';
+import { renderHeroTitle } from '@/Utils/textHighlight';
 
 /**
- * Sorot kata kunci tertentu pada judul hero dengan warna pub-primary bila cocok.
+ * Sorot kata dari tag {kata} CMS atau fallback kata kunci dengan warna #4F6DF5.
  */
 function renderHighlightedTitle(title, keywords = []) {
-    if (!title || keywords.length === 0) {
+    if (!title) return '';
+    if (/\{([^{}]+)\}/.test(title)) {
+        return renderHeroTitle(title, keywords, 'text-[#4F6DF5]');
+    }
+    if (keywords.length === 0) {
         return title;
     }
     const parts = title.split(new RegExp(`(${keywords.join('|')})`, 'g'));
@@ -148,11 +153,12 @@ export default function Beranda({ beranda }) {
                                 <span className="font-badge inline-block text-xs text-[#4F6DF5]">
                                     Sambutan Kepala Sekolah
                                 </span>
-                                <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1f1f1f] tracking-tight leading-tight">
-                                    Sambutan{' '}
-                                    <span className="text-[#4F6DF5]">Kepala Sekolah</span>
-                                    <br />
-                                    SMK <span className="text-[#4F6DF5]">PGRI</span> Gumelar
+                                <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1f1f1f] tracking-tight leading-tight max-w-lg">
+                                    {renderHighlightedTitle(
+                                        dataBeranda.judul_sambutan ||
+                                            'Sambutan Kepala Sekolah SMK PGRI Gumelar',
+                                        ['Kepala', 'Sekolah', 'PGRI']
+                                    )}
                                 </h2>
                             </div>
 

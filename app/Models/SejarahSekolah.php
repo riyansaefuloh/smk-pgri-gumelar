@@ -22,6 +22,7 @@ class SejarahSekolah extends Model
         'subjudul_sejarah',
         'deskripsi_sejarah',
         'foto_sekolah',
+        'judul_milestone',
         'daftar_milestone',
     ];
 
