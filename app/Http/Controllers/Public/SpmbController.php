@@ -37,6 +37,36 @@ class SpmbController extends Controller
     }
 
     /**
+     * Unduh Berkas Brosur PDF Resmi dengan Nama File Asli / Rapi
+     */
+    public function unduhBrosur()
+    {
+        $halaman = SpmbHalaman::first();
+
+        if (!$halaman || !$halaman->file_brosur_pdf) {
+            return redirect()->route('spmb.index')->with('error', 'Berkas brosur PPDB belum tersedia.');
+        }
+
+        $relativePath = str_replace('/storage/', '', $halaman->file_brosur_pdf);
+        $fullPath = storage_path('app/public/' . $relativePath);
+
+        if (!file_exists($fullPath)) {
+            return redirect()->route('spmb.index')->with('error', 'File fisik brosur tidak ditemukan di server.');
+        }
+
+        // Tentukan nama file saat di-download agar sesuai nama aslinya
+        $downloadName = basename($fullPath);
+
+        if (!str_ends_with(strtolower($downloadName), '.pdf')) {
+            $downloadName .= '.pdf';
+        }
+
+        return response()->download($fullPath, $downloadName, [
+            'Content-Type' => 'application/pdf',
+        ]);
+    }
+
+    /**
      * Halaman Formulir Pendaftaran Bertahap (Stepper Form)
      */
     public function daftar()
@@ -46,7 +76,12 @@ class SpmbController extends Controller
             ->whereDate('tanggal_tutup', '>=', now())
             ->first();
 
-        // Jika tidak ada gelombang pendaftaran yang buka, arahkan kembali dengan pesan
+        // Jika tidak ada gelombang yang tanggalnya pas dengan hari ini, ambil gelombang aktif yang berstatus buka
+        if (!$gelombangAktif) {
+            $gelombangAktif = SpmbGelombang::where('status_gelombang_buka', true)->first();
+        }
+
+        // Jika benar-benar tidak ada gelombang pendaftaran yang buka, arahkan kembali dengan pesan
         if (!$gelombangAktif) {
             return redirect()->route('spmb.index')->with(
                 'error',
@@ -54,8 +89,11 @@ class SpmbController extends Controller
             );
         }
 
+        $programKeahlians = \App\Models\ProgramKeahlian::all();
+
         return Inertia::render('Public/Spmb/Daftar', [
-            'gelombang' => $gelombangAktif,
+            'gelombang'         => $gelombangAktif,
+            'program_keahlians' => $programKeahlians,
         ]);
     }
 
@@ -173,5 +211,27 @@ class SpmbController extends Controller
         $fileName = "Tanda-Bukti-SPMB-{$pendaftar->nomor_registrasi}.pdf";
 
         return $pdf->download($fileName);
+    }
+
+    /**
+     * Halaman Cek Status Pendaftaran SPMB
+     */
+    public function cekStatus(Request $request)
+    {
+        $keyword = trim((string) $request->input('q', ''));
+        $pendaftar = null;
+
+        if (!empty($keyword)) {
+            $pendaftar = SpmbPendaftar::with('spmbGelombang')
+                ->where('nomor_registrasi', $keyword)
+                ->orWhere('nisn_siswa', $keyword)
+                ->first();
+        }
+
+        return Inertia::render('Public/Spmb/CekStatus', [
+            'keyword'   => $keyword,
+            'pendaftar' => $pendaftar,
+            'searched'  => $request->has('q'),
+        ]);
     }
 }

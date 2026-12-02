@@ -59,6 +59,39 @@ export function stripHighlightTags(title) {
 }
 
 /**
+ * Render judul dengan pewarnaan otomatis berdasarkan daftar kata kunci
+ * (Menghapus sisa tag {} jika ada; dipakai untuk judul yang warnanya mengikuti tema kartu)
+ */
+export function renderKeywordTitle(
+    title,
+    defaultTitle = '',
+    keywords = [],
+    highlightClass = 'text-[#4F6BED]'
+) {
+    const raw = stripHighlightTags(title || defaultTitle || '');
+    if (!raw) return '';
+
+    const validKeywords = keywords.filter(Boolean);
+    if (validKeywords.length === 0) return raw;
+
+    const escaped = validKeywords
+        .slice()
+        .sort((a, b) => b.length - a.length)
+        .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const regex = new RegExp(`(${escaped.join('|')})`, 'gi');
+
+    return raw.split(regex).map((part, idx) =>
+        validKeywords.some((kw) => kw.toLowerCase() === part.toLowerCase()) ? (
+            <span key={idx} className={highlightClass}>
+                {part}
+            </span>
+        ) : (
+            <React.Fragment key={idx}>{part}</React.Fragment>
+        )
+    );
+}
+
+/**
  * Ekstraksi kata-kata dan status highlight dari teks mentah
  * Digunakan oleh komponen CMS (Word-Chip Click to Highlight)
  */

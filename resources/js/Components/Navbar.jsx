@@ -8,10 +8,8 @@ import {
     IconBuilding,
     IconCalendar,
     IconChevronDown,
-    IconClipboardList,
     IconDownload,
     IconFileText,
-    IconInfoCircle,
     IconMenu2,
     IconNotebook,
     IconPalette,
@@ -60,13 +58,7 @@ export default function Navbar({ transparent = false }) {
                 { label: 'Sarana & Prasarana', href: '/profil/sarpras', desc: 'Fasilitas bengkel dan belajar', icon: IconBuilding },
             ],
         },
-        {
-            label: 'SPMB',
-            dropdown: [
-                { label: 'Informasi SPMB', href: '/spmb', desc: 'Alur, syarat, dan jadwal gelombang', icon: IconInfoCircle },
-                { label: 'Formulir Pendaftaran', href: '/spmb#daftar', desc: 'Daftar calon siswa baru online', icon: IconClipboardList },
-            ],
-        },
+        { label: 'SPMB', href: '/spmb' },
         {
             label: 'Akademik',
             dropdown: [
@@ -333,7 +325,7 @@ export default function Navbar({ transparent = false }) {
 
                     <div className="mt-5 pt-4 border-t border-stroke-card flex flex-col gap-2">
                         <Link
-                            href="/spmb"
+                            href="/spmb/daftar"
                             onClick={() => setMobileMenuOpen(false)}
                             className="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-pub-primary hover:bg-pub-hover text-white font-medium rounded-full shadow-md text-sm"
                         >

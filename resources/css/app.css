@@ -34,6 +34,19 @@
   background: #a3a3a3; /* IDDS Neutral-400 */
 }
 
+/* Sembunyikan native scrollbar di Website Publik agar tampilan 100% full layar */
+html.public-hide-scrollbar,
+html.public-hide-scrollbar body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html.public-hide-scrollbar::-webkit-scrollbar,
+html.public-hide-scrollbar body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* ═══════════════════════════════════════════════════════════════════
    IDDS Form Controls Refinements
    - White bg, 6px radius, High-Affordance #d0d5dd stroke

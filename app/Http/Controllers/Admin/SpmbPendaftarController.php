@@ -115,8 +115,43 @@ class SpmbPendaftarController extends Controller
         $gelombangId = $request->input('gelombang_id');
         $status = $request->input('status');
 
+        $parts = ['Rekap_Pendaftar_SPMB'];
+
+        // Tambahkan nama gelombang jika difilter
+        if ($gelombangId) {
+            $gelombang = SpmbGelombang::find($gelombangId);
+            if ($gelombang && !empty($gelombang->nama_gelombang)) {
+                $cleanGelombang = preg_replace('/[^A-Za-z0-9]+/', '_', trim($gelombang->nama_gelombang));
+                $parts[] = trim($cleanGelombang, '_');
+            }
+        }
+
+        // Tambahkan label status jika difilter
+        if ($status) {
+            $statusLabels = [
+                'menunggu_verifikasi' => 'Menunggu_Verifikasi',
+                'berkas_lengkap'      => 'Berkas_Lengkap',
+                'diterima'            => 'Diterima',
+                'perlu_perbaikan'     => 'Perlu_Perbaikan',
+                'ditolak'             => 'Ditolak',
+            ];
+            $statusLabel = $statusLabels[$status] ?? preg_replace('/[^A-Za-z0-9]+/', '_', trim($status));
+            $parts[] = trim($statusLabel, '_');
+        }
+
+        // Tambahkan ringkasan kata kunci pencarian jika ada
+        if ($search !== '') {
+            $cleanSearch = preg_replace('/[^A-Za-z0-9]+/', '_', $search);
+            $cleanSearch = trim($cleanSearch, '_');
+            if ($cleanSearch !== '') {
+                $parts[] = 'Cari_' . substr($cleanSearch, 0, 20);
+            }
+        }
+
         $timestamp = now()->format('Ymd_His');
-        $fileName = "Rekap_Pendaftar_SPMB_{$timestamp}.xlsx";
+        $parts[] = $timestamp;
+
+        $fileName = implode('_', $parts) . '.xlsx';
 
         return Excel::download(
             new SpmbPendaftarExport($search, $gelombangId, $status),

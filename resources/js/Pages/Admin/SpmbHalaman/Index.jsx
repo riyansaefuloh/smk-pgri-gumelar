@@ -20,34 +20,230 @@ import {
     IconPencil,
     IconPhoto,
     IconPlus,
+    IconSparkles,
     IconTrash,
     IconUpload,
     IconX,
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import {
+    buildRawTitleFromWords,
+    parseTitleHighlights,
+    renderHeroTitle,
+    renderKeywordTitle,
+    stripHighlightTags,
+} from '@/Utils/textHighlight';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
-function renderStyledTitle(text, defaultFullText, highlightWords = [], highlightClass = 'text-blue-600') {
+function renderStyledTitle(text, defaultFullText, _highlightWords = [], highlightClass = 'text-blue-600') {
     const raw = text || defaultFullText;
     if (!raw) return '';
-    if (!highlightWords || highlightWords.length === 0) return raw;
-    const pattern = highlightWords.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-    const regex = new RegExp(`(${pattern})`, 'gi');
-    const parts = raw.split(regex);
-    return parts.map((part, i) => {
-        const isMatch = highlightWords.some((w) => w.toLowerCase() === part.toLowerCase());
-        return isMatch ? (
-            <span key={i} className={highlightClass}>
-                {part}
-            </span>
-        ) : (
-            part
+    return renderHeroTitle(raw, [], highlightClass);
+}
+
+const inputClass = (hasError) =>
+    `w-full h-10 px-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${
+        hasError
+            ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
+            : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
+    }`;
+
+const textareaClass = (hasError) =>
+    `w-full p-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${
+        hasError
+            ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
+            : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
+    }`;
+
+/**
+ * Input Judul dengan pemilih warna aksen biru per kata & pratinjau langsung
+ * (Selaras dengan komponen HeaderSectionCard di Academic Hub)
+ */
+function WordHighlightField({
+    label,
+    required = false,
+    maxLength = 255,
+    value = '',
+    onChange,
+    placeholder = '',
+    error = '',
+    subjudulPreview = '',
+    darkPreview = false,
+    highlightClass = 'text-[#4F6BED]',
+}) {
+    const initialParsed = useMemo(() => parseTitleHighlights(value || ''), []);
+    const [cleanTitle, setCleanTitle] = useState(initialParsed.cleanText);
+    const [wordsList, setWordsList] = useState(initialParsed.words);
+    const lastEmittedRef = useRef(value || '');
+
+    useEffect(() => {
+        if ((value || '') !== lastEmittedRef.current) {
+            const parsed = parseTitleHighlights(value || '');
+            setCleanTitle(parsed.cleanText);
+            setWordsList(parsed.words);
+            lastEmittedRef.current = value || '';
+        }
+    }, [value]);
+
+    const handleTitleChange = (e) => {
+        const newText = e.target.value;
+        setCleanTitle(newText);
+
+        const rawTokens = newText.trim().split(/\s+/).filter(Boolean);
+        const newWords = rawTokens.map((w, idx) => {
+            const matchedPrev = wordsList.find(
+                (prev) => prev.text.toLowerCase() === w.toLowerCase()
+            );
+            return {
+                id: idx,
+                text: w,
+                isHighlighted: matchedPrev ? matchedPrev.isHighlighted : false,
+            };
+        });
+
+        setWordsList(newWords);
+        const rawTitle = buildRawTitleFromWords(newWords) || newText;
+        lastEmittedRef.current = rawTitle;
+        onChange(rawTitle);
+    };
+
+    const handleToggleWord = (idx) => {
+        const updated = wordsList.map((w, i) =>
+            i === idx ? { ...w, isHighlighted: !w.isHighlighted } : w
         );
-    });
+        setWordsList(updated);
+        const rawTitle = buildRawTitleFromWords(updated) || cleanTitle;
+        lastEmittedRef.current = rawTitle;
+        onChange(rawTitle);
+    };
+
+    const handleResetHighlights = () => {
+        const updated = wordsList.map((w) => ({ ...w, isHighlighted: false }));
+        setWordsList(updated);
+        lastEmittedRef.current = cleanTitle;
+        onChange(cleanTitle);
+    };
+
+    const hasAnyHighlight = wordsList.some((w) => w.isHighlighted);
+
+    return (
+        <div>
+            <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-sm font-medium text-content-primary">
+                    {label} {required && <span className="text-content-negative">*</span>}
+                </label>
+                <span className="text-xs text-content-tertiary">
+                    {cleanTitle.length}/{maxLength}
+                </span>
+            </div>
+
+            <input
+                type="text"
+                maxLength={maxLength}
+                value={cleanTitle}
+                onChange={handleTitleChange}
+                placeholder={placeholder}
+                className={inputClass(Boolean(error))}
+            />
+
+            {error && (
+                <p className="mt-1 text-xs font-medium text-content-negative">{error}</p>
+            )}
+
+            {wordsList.length > 0 && (
+                <div className="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-content-primary">
+                            <IconSparkles size={15} className="text-[#4F6BED]" />
+                            <span>Pilih Kata untuk Aksen Biru:</span>
+                            <span className="text-[11px] font-normal text-content-tertiary">
+                                (Klik kata untuk mengaktifkan/mematikan)
+                            </span>
+                        </div>
+                        {hasAnyHighlight && (
+                            <button
+                                type="button"
+                                onClick={handleResetHighlights}
+                                className="text-[11px] font-medium text-content-tertiary hover:text-content-primary hover:underline cursor-pointer"
+                            >
+                                Reset Hitam Semua
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                        {wordsList.map((word, idx) => (
+                            <button
+                                key={idx}
+                                type="button"
+                                onClick={() => handleToggleWord(idx)}
+                                className={`px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
+                                    word.isHighlighted
+                                        ? 'bg-[#EEF2FF] text-[#4F6BED] border border-[#4F6BED]/60 font-semibold shadow-xs ring-2 ring-[#4F6BED]/10'
+                                        : 'bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-200/90 shadow-xs hover:border-slate-300 font-normal'
+                                }`}
+                            >
+                                {word.isHighlighted && (
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#4F6BED] shrink-0" />
+                                )}
+                                <span>{word.text}</span>
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="pt-2.5 border-t border-slate-200/60 space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
+                            <span className="flex items-center gap-1.5">
+                                <IconEye size={13} className="text-[#4F6BED]" />
+                                <span>Pratinjau Tampilan di Website Publik:</span>
+                            </span>
+                            <span className="text-[10px] text-slate-400 font-mono uppercase tracking-wider">
+                                Simulasi Kanvas
+                            </span>
+                        </div>
+
+                        <div
+                            className={`p-3.5 rounded-xl border shadow-xs ${
+                                darkPreview
+                                    ? 'bg-slate-900 border-slate-800'
+                                    : 'bg-white border-slate-200'
+                            }`}
+                        >
+                            <div
+                                className={`text-base sm:text-lg font-bold font-heading leading-snug tracking-tight ${
+                                    darkPreview ? 'text-white' : 'text-[#252525]'
+                                }`}
+                            >
+                                {wordsList.map((w, idx) => (
+                                    <React.Fragment key={idx}>
+                                        {idx > 0 && ' '}
+                                        {w.isHighlighted ? (
+                                            <span className={highlightClass}>{w.text}</span>
+                                        ) : (
+                                            <span>{w.text}</span>
+                                        )}
+                                    </React.Fragment>
+                                ))}
+                            </div>
+                            {subjudulPreview && (
+                                <p
+                                    className={`text-xs mt-1.5 leading-relaxed font-body line-clamp-2 ${
+                                        darkPreview ? 'text-slate-300' : 'text-[rgba(37,37,37,0.7)]'
+                                    }`}
+                                >
+                                    {subjudulPreview}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
 }
 
 const DEFAULT_PREVIEW_BIAYA = [
@@ -318,18 +514,17 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
         );
     }, [alurForm.data, halaman, initialAlur]);
 
-    // 4. Form Seksi 4: Banner Ajakan Bawah (CTA)
+    // Form Seksi: Banner Ajakan / Kartu Gelombang
     const bannerForm = useForm({
-        judul_banner_bawah_spmb: halaman?.judul_banner_bawah_spmb || '',
+        judul_banner_bawah_spmb: stripHighlightTags(halaman?.judul_banner_bawah_spmb || ''),
         subjudul_banner_bawah_spmb: halaman?.subjudul_banner_bawah_spmb || '',
-        gambar_banner_bawah_spmb: null,
     });
 
     const isBannerDirty = useMemo(() => {
         return (
-            bannerForm.data.judul_banner_bawah_spmb !== (halaman?.judul_banner_bawah_spmb || '') ||
-            bannerForm.data.subjudul_banner_bawah_spmb !== (halaman?.subjudul_banner_bawah_spmb || '') ||
-            Boolean(bannerForm.data.gambar_banner_bawah_spmb)
+            bannerForm.data.judul_banner_bawah_spmb !==
+                stripHighlightTags(halaman?.judul_banner_bawah_spmb || '') ||
+            bannerForm.data.subjudul_banner_bawah_spmb !== (halaman?.subjudul_banner_bawah_spmb || '')
         );
     }, [bannerForm.data, halaman]);
 
@@ -343,13 +538,6 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
         }
         return halaman?.gambar_hero_spmb || '';
     }, [heroForm.data.gambar_hero_spmb, halaman?.gambar_hero_spmb]);
-
-    const bannerPreviewUrl = useMemo(() => {
-        if (bannerForm.data.gambar_banner_bawah_spmb instanceof File) {
-            return URL.createObjectURL(bannerForm.data.gambar_banner_bawah_spmb);
-        }
-        return halaman?.gambar_banner_bawah_spmb || '';
-    }, [bannerForm.data.gambar_banner_bawah_spmb, halaman?.gambar_banner_bawah_spmb]);
 
     const hasUnsavedChanges = isHeroDirty || isBiayaDirty || isAlurDirty || isBannerDirty;
 
@@ -505,24 +693,16 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
     const handleSaveBanner = (e) => {
         e.preventDefault();
         bannerForm.post('/admin/spmb-halaman/banner', {
-            forceFormData: true,
             preserveScroll: true,
             preserveState: true,
-            onSuccess: () => {
-                bannerForm.setData((prev) => ({
-                    ...prev,
-                    gambar_banner_bawah_spmb: null,
-                }));
-            },
         });
     };
 
     const handleResetBanner = () => {
         bannerForm.clearErrors();
         bannerForm.setData({
-            judul_banner_bawah_spmb: halaman?.judul_banner_bawah_spmb || '',
+            judul_banner_bawah_spmb: stripHighlightTags(halaman?.judul_banner_bawah_spmb || ''),
             subjudul_banner_bawah_spmb: halaman?.subjudul_banner_bawah_spmb || '',
-            gambar_banner_bawah_spmb: null,
         });
     };
 
@@ -642,20 +822,6 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
         setDeleteConfirm(null);
     };
 
-    const inputClass = (hasError) =>
-        `w-full h-10 px-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${
-            hasError
-                ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
-                : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
-        }`;
-
-    const textareaClass = (hasError) =>
-        `w-full p-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${
-            hasError
-                ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
-                : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
-        }`;
-
     return (
         <AdminLayout
             title={title}
@@ -705,7 +871,7 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
                                 <h2 className="text-base font-bold text-content-primary">
-                                    1. Hero Utama & Brosur PDF SPMB
+                                    Hero Utama & Brosur PDF SPMB
                                 </h2>
                                 {!openHero && isHeroDirty && (
                                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-warning-100 border border-warning-500/30 text-xs font-medium text-content-warning">
@@ -728,29 +894,16 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                                 {/* Kolom Kiri: Form Judul, Subjudul, & Brosur PDF */}
                                 <div className="lg:col-span-8 flex flex-col justify-between space-y-4">
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1.5">
-                                            <label className="text-sm font-medium text-content-primary">
-                                                Judul Hero SPMB <span className="text-content-negative">*</span>
-                                            </label>
-                                            <span className="text-xs text-content-tertiary">
-                                                {heroForm.data.judul_hero_spmb.length}/255
-                                            </span>
-                                        </div>
-                                        <input
-                                            type="text"
-                                            maxLength={255}
-                                            value={heroForm.data.judul_hero_spmb}
-                                            onChange={(e) => heroForm.setData('judul_hero_spmb', e.target.value)}
-                                            placeholder="Contoh: Penerimaan Peserta Didik Baru (PPDB) SMK PGRI Gumelar"
-                                            className={inputClass(Boolean(heroForm.errors.judul_hero_spmb))}
-                                        />
-                                        {heroForm.errors.judul_hero_spmb && (
-                                            <p className="mt-1 text-xs font-medium text-content-negative">
-                                                {heroForm.errors.judul_hero_spmb}
-                                            </p>
-                                        )}
-                                    </div>
+                                    <WordHighlightField
+                                        label="Judul Hero SPMB"
+                                        required
+                                        maxLength={255}
+                                        value={heroForm.data.judul_hero_spmb}
+                                        onChange={(val) => heroForm.setData('judul_hero_spmb', val)}
+                                        placeholder="Contoh: Wujudkan Masa Depanmu Bersama SMK PGRI Gumelar"
+                                        error={heroForm.errors.judul_hero_spmb}
+                                        subjudulPreview={heroForm.data.subjudul_hero_spmb}
+                                    />
 
                                     <div className="flex-1 flex flex-col">
                                         <div className="flex items-center justify-between mb-1.5">
@@ -828,16 +981,20 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                                             </div>
 
                                             {halaman?.file_brosur_pdf && !heroForm.data.file_brosur_pdf && (
-                                                <a
-                                                    href={halaman.file_brosur_pdf}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    onClick={(e) => e.stopPropagation()}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border border-brand-500/20 bg-brand-500/10 text-brand-600 font-medium hover:bg-brand-500/15 transition shrink-0"
-                                                >
-                                                    <span>Lihat Brosur Saat Ini</span>
-                                                    <IconExternalLink size={13} />
-                                                </a>
+                                                <div className="flex flex-col items-end gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                                                    <a
+                                                        href="/spmb/unduh-brosur"
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border border-brand-500/20 bg-brand-500/10 text-brand-600 font-medium hover:bg-brand-500/15 transition"
+                                                    >
+                                                        <span>Lihat / Unduh Brosur</span>
+                                                        <IconExternalLink size={13} />
+                                                    </a>
+                                                    <span className="text-[11px] text-content-tertiary truncate max-w-[200px]" title={halaman.file_brosur_pdf}>
+                                                        {halaman.file_brosur_pdf.split('/').pop()}
+                                                    </span>
+                                                </div>
                                             )}
                                         </div>
                                         {(pdfClientError || heroForm.errors.file_brosur_pdf) && (
@@ -913,7 +1070,7 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
                                 <h2 className="text-base font-bold text-content-primary">
-                                    2. Informasi & Rincian Biaya Pendidikan
+                                    Informasi & Rincian Biaya Pendidikan
                                 </h2>
                                 {!openBiaya && isBiayaDirty && (
                                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-warning-100 border border-warning-500/30 text-xs font-medium text-content-warning">
@@ -933,32 +1090,19 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
 
                     {openBiaya && (
                         <div className="p-5 border-t border-stroke-card space-y-5">
-                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                                <div className="lg:col-span-5">
-                                    <div className="flex items-center justify-between mb-1.5">
-                                        <label className="block text-sm font-medium text-content-primary">
-                                            Judul Seksi Biaya <span className="text-content-negative">*</span>
-                                        </label>
-                                        <span className="text-xs text-content-tertiary">
-                                            {biayaForm.data.judul_biaya.length}/255
-                                        </span>
-                                    </div>
-                                    <input
-                                        type="text"
-                                        maxLength={255}
-                                        value={biayaForm.data.judul_biaya}
-                                        onChange={(e) => biayaForm.setData('judul_biaya', e.target.value)}
-                                        placeholder="Contoh: Informasi Biaya Pendidikan"
-                                        className={inputClass(Boolean(biayaForm.errors.judul_biaya))}
-                                    />
-                                    {biayaForm.errors.judul_biaya && (
-                                        <p className="mt-1 text-xs font-medium text-content-negative">
-                                            {biayaForm.errors.judul_biaya}
-                                        </p>
-                                    )}
-                                </div>
+                            <div className="space-y-4">
+                                <WordHighlightField
+                                    label="Judul Seksi Biaya"
+                                    required
+                                    maxLength={255}
+                                    value={biayaForm.data.judul_biaya}
+                                    onChange={(val) => biayaForm.setData('judul_biaya', val)}
+                                    placeholder="Contoh: Informasi Biaya Pendidikan"
+                                    error={biayaForm.errors.judul_biaya}
+                                    subjudulPreview={biayaForm.data.subjudul_biaya}
+                                />
 
-                                <div className="lg:col-span-7">
+                                <div>
                                     <div className="flex items-center justify-between mb-1.5">
                                         <label className="block text-sm font-medium text-content-primary">
                                             Subjudul Seksi Biaya <span className="text-content-negative">*</span>
@@ -1115,7 +1259,7 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
                                 <h2 className="text-base font-bold text-content-primary">
-                                    3. Tahapan Alur Pendaftaran
+                                    Tahapan Alur Pendaftaran
                                 </h2>
                                 {!openAlur && isAlurDirty && (
                                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-warning-100 border border-warning-500/30 text-xs font-medium text-content-warning">
@@ -1135,36 +1279,19 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
 
                     {openAlur && (
                         <div className="p-5 border-t border-stroke-card space-y-5">
-                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                                <div className="lg:col-span-5">
-                                    <div className="flex items-center justify-between mb-1.5">
-                                        <label className="block text-sm font-medium text-content-primary">
-                                            Judul Seksi Alur <span className="text-content-negative">*</span>
-                                        </label>
-                                        <span className="text-xs text-content-tertiary">
-                                            {alurForm.data.judul_alur_pendaftaran.length}/255
-                                        </span>
-                                    </div>
-                                    <input
-                                        type="text"
-                                        maxLength={255}
-                                        value={alurForm.data.judul_alur_pendaftaran}
-                                        onChange={(e) =>
-                                            alurForm.setData('judul_alur_pendaftaran', e.target.value)
-                                        }
-                                        placeholder="Contoh: Alur & Tahapan Pendaftaran"
-                                        className={inputClass(
-                                            Boolean(alurForm.errors.judul_alur_pendaftaran)
-                                        )}
-                                    />
-                                    {alurForm.errors.judul_alur_pendaftaran && (
-                                        <p className="mt-1 text-xs font-medium text-content-negative">
-                                            {alurForm.errors.judul_alur_pendaftaran}
-                                        </p>
-                                    )}
-                                </div>
+                            <div className="space-y-4">
+                                <WordHighlightField
+                                    label="Judul Seksi Alur"
+                                    required
+                                    maxLength={255}
+                                    value={alurForm.data.judul_alur_pendaftaran}
+                                    onChange={(val) => alurForm.setData('judul_alur_pendaftaran', val)}
+                                    placeholder="Contoh: Alur & Tahapan Pendaftaran"
+                                    error={alurForm.errors.judul_alur_pendaftaran}
+                                    subjudulPreview={alurForm.data.subjudul_alur_pendaftaran}
+                                />
 
-                                <div className="lg:col-span-7">
+                                <div>
                                     <div className="flex items-center justify-between mb-1.5">
                                         <label className="block text-sm font-medium text-content-primary">
                                             Subjudul Seksi Alur{' '}
@@ -1351,7 +1478,7 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
                                 <h2 className="text-base font-bold text-content-primary">
-                                    4. Banner Ajakan Bawah (CTA)
+                                    Banner Ajakan &amp; Kartu Gelombang (CTA)
                                 </h2>
                                 {!openBanner && isBannerDirty && (
                                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-warning-100 border border-warning-500/30 text-xs font-medium text-content-warning">
@@ -1361,7 +1488,7 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                                 )}
                             </div>
                             <p className="text-xs text-content-secondary mt-0.5">
-                                Kartu ajakan mendaftar di bagian bawah halaman SPMB sebelum footer.
+                                Judul dan teks ajakan di sebelah kiri kartu gelombang pendaftaran pada halaman SPMB.
                             </p>
                         </div>
                         <span className="text-content-tertiary shrink-0">
@@ -1371,81 +1498,65 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
 
                     {openBanner && (
                         <div className="p-5 border-t border-stroke-card">
-                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                                {/* Kolom Kiri: Form Judul & Subjudul Banner */}
-                                <div className="lg:col-span-8 flex flex-col justify-between space-y-4">
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1.5">
-                                            <label className="block text-sm font-medium text-content-primary">
-                                                Judul Banner Bawah <span className="text-content-negative">*</span>
-                                            </label>
-                                            <span className="text-xs text-content-tertiary">
-                                                {bannerForm.data.judul_banner_bawah_spmb.length}/255
-                                            </span>
-                                        </div>
-                                        <input
-                                            type="text"
-                                            maxLength={255}
-                                            value={bannerForm.data.judul_banner_bawah_spmb}
-                                            onChange={(e) =>
-                                                bannerForm.setData('judul_banner_bawah_spmb', e.target.value)
-                                            }
-                                            placeholder="Contoh: Bergabunglah Bersama SMK PGRI Gumelar!"
-                                            className={inputClass(
-                                                Boolean(bannerForm.errors.judul_banner_bawah_spmb)
-                                            )}
-                                        />
-                                        {bannerForm.errors.judul_banner_bawah_spmb && (
-                                            <p className="mt-1 text-xs font-medium text-content-negative">
-                                                {bannerForm.errors.judul_banner_bawah_spmb}
-                                            </p>
-                                        )}
+                            <div className="space-y-4">
+                                {/* Form Judul & Subjudul Banner (Penuh tanpa upload foto) */}
+                                <div>
+                                    <div className="flex items-center justify-between mb-1.5">
+                                        <label className="block text-sm font-medium text-content-primary">
+                                            Judul Ajakan <span className="text-content-negative">*</span>
+                                        </label>
+                                        <span className="text-xs text-content-tertiary">
+                                            {bannerForm.data.judul_banner_bawah_spmb.length}/255
+                                        </span>
                                     </div>
-
-                                    <div className="flex-1 flex flex-col">
-                                        <div className="flex items-center justify-between mb-1.5">
-                                            <label className="block text-sm font-medium text-content-primary">
-                                                Subjudul Banner Bawah{' '}
-                                                <span className="text-content-negative">*</span>
-                                            </label>
-                                            <span className="text-xs text-content-tertiary">
-                                                {bannerForm.data.subjudul_banner_bawah_spmb.length} karakter
-                                            </span>
-                                        </div>
-                                        <textarea
-                                            rows={3}
-                                            value={bannerForm.data.subjudul_banner_bawah_spmb}
-                                            onChange={(e) =>
-                                                bannerForm.setData('subjudul_banner_bawah_spmb', e.target.value)
-                                            }
-                                            placeholder="Contoh: Raih masa depan cerah dengan pendidikan vokasi terbaik dan siap kerja..."
-                                            className={textareaClass(
-                                                Boolean(bannerForm.errors.subjudul_banner_bawah_spmb)
-                                            )}
-                                        />
-                                        <p className="mt-1 text-xs text-content-tertiary">
-                                            Ideal 100–200 karakter untuk teks ajakan penutup.
+                                    <input
+                                        type="text"
+                                        maxLength={255}
+                                        value={bannerForm.data.judul_banner_bawah_spmb}
+                                        onChange={(e) =>
+                                            bannerForm.setData('judul_banner_bawah_spmb', e.target.value)
+                                        }
+                                        placeholder="Contoh: Masa Depan Cerah Dimulai dari Sini!"
+                                        className={inputClass(
+                                            Boolean(bannerForm.errors.judul_banner_bawah_spmb)
+                                        )}
+                                    />
+                                    {bannerForm.errors.judul_banner_bawah_spmb && (
+                                        <p className="mt-1 text-xs font-medium text-content-negative">
+                                            {bannerForm.errors.judul_banner_bawah_spmb}
                                         </p>
-                                        {bannerForm.errors.subjudul_banner_bawah_spmb && (
-                                            <p className="mt-1 text-xs font-medium text-content-negative">
-                                                {bannerForm.errors.subjudul_banner_bawah_spmb}
-                                            </p>
-                                        )}
-                                    </div>
+                                    )}
                                 </div>
 
-                                {/* Kolom Kanan: Foto / Banner Bawah */}
-                                <div className="lg:col-span-4 flex flex-col">
-                                    <CompactImageUpload
-                                        label="Gambar Latar Banner Bawah (Lanskap 16:9)"
-                                        helperNote="Rasio lanskap 16:9 · JPG, PNG, WebP · Maks. 3 MB"
-                                        currentUrl={halaman?.gambar_banner_bawah_spmb}
-                                        file={bannerForm.data.gambar_banner_bawah_spmb}
-                                        error={bannerForm.errors.gambar_banner_bawah_spmb}
-                                        onFileSelect={(picked) =>
-                                            bannerForm.setData('gambar_banner_bawah_spmb', picked)
+                                <div>
+                                    <div className="flex items-center justify-between mb-1.5">
+                                        <label className="block text-sm font-medium text-content-primary">
+                                            Subjudul / Deskripsi Ajakan{' '}
+                                            <span className="text-content-negative">*</span>
+                                        </label>
+                                        <span className="text-xs text-content-tertiary">
+                                            {bannerForm.data.subjudul_banner_bawah_spmb.length} karakter
+                                        </span>
+                                    </div>
+                                    <textarea
+                                        rows={3}
+                                        value={bannerForm.data.subjudul_banner_bawah_spmb}
+                                        onChange={(e) =>
+                                            bannerForm.setData('subjudul_banner_bawah_spmb', e.target.value)
                                         }
+                                        placeholder="Contoh: Bergabunglah dengan SMK PGRI Gumelar, kembangkan keterampilanmu, dan persiapkan diri untuk meraih masa depan yang kamu impikan."
+                                        className={textareaClass(
+                                            Boolean(bannerForm.errors.subjudul_banner_bawah_spmb)
+                                        )}
                                     />
+                                    <p className="mt-1 text-xs text-content-tertiary">
+                                        Ideal 100–200 karakter untuk teks ajakan kartu gelombang.
+                                    </p>
+                                    {bannerForm.errors.subjudul_banner_bawah_spmb && (
+                                        <p className="mt-1 text-xs font-medium text-content-negative">
+                                            {bannerForm.errors.subjudul_banner_bawah_spmb}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -1561,7 +1672,7 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                     {/* Kanvas Pratinjau */}
                     <div className="bg-surface-secondary border border-stroke-card rounded-xl p-2 sm:p-6 flex justify-center">
                         <div
-                            className={`w-full bg-white border border-stroke-card rounded-2xl shadow-xl overflow-hidden transition-all duration-200 text-slate-800 ${
+                            className={`w-full bg-white border border-stroke-card rounded-2xl shadow-xl overflow-hidden transition-all duration-200 font-body text-slate-800 ${
                                 previewDevice === 'mobile' ? 'max-w-[390px]' : ''
                             }`}
                         >
@@ -1630,16 +1741,16 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
 
                                 {/* Hero Main Content */}
                                 <div className="relative z-10 px-5 sm:px-10 py-16 sm:py-20 text-center max-w-2xl mx-auto space-y-4 my-auto">
-                                    <h1 className="text-2xl sm:text-4xl lg:text-[40px] font-black tracking-tight leading-tight text-white">
+                                    <h1 className="font-heading text-2xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.18] text-white">
                                         {renderStyledTitle(
                                             heroForm.data.judul_hero_spmb,
-                                            'Wujudkan Masa Depanmu Bersama SMK PGRI Gumelar',
+                                            'Wujudkan {Masa} {Depanmu} Bersama SMK PGRI Gumelar',
                                             ['Masa Depanmu', 'Masa Depan'],
-                                            'text-blue-500'
+                                            'text-[#4F6DF5]'
                                         )}
                                     </h1>
 
-                                    <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed max-w-xl mx-auto whitespace-pre-line">
+                                    <p className="font-body text-xs sm:text-sm text-white/95 leading-relaxed max-w-xl mx-auto whitespace-pre-line">
                                         {heroForm.data.subjudul_hero_spmb ||
                                             'Saatnya mengembangkan potensi, mengasah keterampilan, dan mempersiapkan diri menghadapi dunia kerja. Bergabunglah bersama SMK PGRI Gumelar dan mulai perjalananmu menuju masa depan yang lebih baik.'}
                                     </p>
@@ -1652,10 +1763,14 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                                             </span>
                                         </span>
 
-                                        <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-900/60 hover:bg-slate-900/80 text-white border border-white/20 backdrop-blur-xs">
+                                        <a
+                                            href={heroPreviewPdf || '/spmb/unduh-brosur'}
+                                            download={heroForm.data.file_brosur_pdf?.name || (halaman?.file_brosur_pdf ? halaman.file_brosur_pdf.split('/').pop() : undefined)}
+                                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-900/60 hover:bg-slate-900/80 text-white border border-white/20 backdrop-blur-xs"
+                                        >
                                             <IconDownload size={14} className="text-slate-300" />
                                             <span>Unduh Brosur</span>
-                                        </span>
+                                        </a>
                                     </div>
                                 </div>
 
@@ -1664,27 +1779,27 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
 
                             {/* 2. SEKSI BIAYA PENDIDIKAN (TABEL PUTIH CARD + INFO BOX) */}
                             <div className="px-5 sm:px-12 py-16 sm:py-20 bg-white text-center">
-                                <div className="max-w-2xl mx-auto space-y-2">
-                                    <h2 className="text-xl sm:text-3xl font-black tracking-tight text-slate-900">
+                                <div className="max-w-2xl mx-auto space-y-2.5">
+                                    <h2 className="font-heading text-xl sm:text-3xl font-bold tracking-tight text-[#252525] leading-tight">
                                         {renderStyledTitle(
                                             biayaForm.data.judul_biaya,
-                                            'Informasi Biaya Pendidikan yang Transparan',
+                                            'Informasi {Biaya} Pendidikan yang {Transparan}',
                                             ['Biaya', 'Transparan'],
-                                            'text-blue-600'
+                                            'text-[#4F6BED]'
                                         )}
                                     </h2>
-                                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    <p className="font-body text-xs sm:text-sm text-[rgba(37,37,37,0.7)] leading-relaxed">
                                         {biayaForm.data.subjudul_biaya ||
                                             'Berikut adalah rincian biaya yang perlu disiapkan untuk mengikuti pendidikan di SMK PGRI Gumelar. Informasi ini membantu kamu dan orang tua dalam mempersiapkan kebutuhan pendidikan dengan lebih baik.'}
                                     </p>
                                 </div>
 
-                                <div className="mt-10 max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6 text-left">
+                                <div className="mt-10 max-w-3xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-8 text-left">
                                     <div className="overflow-x-auto rounded-xl">
                                         <table className="w-full text-xs">
                                             <thead>
-                                                <tr className="bg-blue-50/75 text-blue-950 font-bold">
-                                                    <th className="w-12 px-3 sm:px-4 py-3 text-center rounded-l-lg">
+                                                <tr className="bg-[#EEF2FF] text-blue-600 font-bold">
+                                                    <th className="w-12 px-3 sm:px-4 py-3 text-center rounded-l-xl">
                                                         No
                                                     </th>
                                                     <th className="px-3 sm:px-4 py-3 text-left">
@@ -1693,7 +1808,7 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                                                     <th className="px-3 sm:px-4 py-3 text-left">
                                                         Keterangan
                                                     </th>
-                                                    <th className="w-28 sm:w-36 px-3 sm:px-4 py-3 text-left rounded-r-lg">
+                                                    <th className="w-28 sm:w-36 px-3 sm:px-4 py-3 text-left rounded-r-xl">
                                                         Nominal
                                                     </th>
                                                 </tr>
@@ -1707,10 +1822,10 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                                                         <td className="px-3 sm:px-4 py-3.5 text-center text-slate-500 font-medium">
                                                             {idx + 1}
                                                         </td>
-                                                        <td className="px-3 sm:px-4 py-3.5 font-semibold text-slate-800">
+                                                        <td className="px-3 sm:px-4 py-3.5 font-normal text-slate-800">
                                                             {item.komponen_biaya}
                                                         </td>
-                                                        <td className="px-3 sm:px-4 py-3.5 text-slate-600">
+                                                        <td className="px-3 sm:px-4 py-3.5 text-slate-600 font-normal">
                                                             {item.keterangan || '-'}
                                                         </td>
                                                         <td className="px-3 sm:px-4 py-3.5 font-bold text-slate-900">
@@ -1723,16 +1838,15 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                                     </div>
 
                                     {/* Info Note Box */}
-                                    <div className="mt-5 rounded-xl bg-blue-50/70 border border-blue-100/90 p-4 flex items-start gap-3">
-                                        <IconInfoCircle
-                                            size={20}
-                                            className="text-blue-600 shrink-0 mt-0.5"
-                                        />
+                                    <div className="mt-6 rounded-2xl bg-[#EEF2FF] p-4 sm:p-5 flex items-center gap-4 text-left">
+                                        <span className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+                                            i
+                                        </span>
                                         <div>
-                                            <p className="text-xs font-bold text-blue-950">
+                                            <p className="text-xs sm:text-sm font-bold text-blue-600">
                                                 Nominal biaya dapat berubah sesuai dengan kebijakan sekolah.
                                             </p>
-                                            <p className="text-[11px] text-blue-800/80 mt-0.5 leading-relaxed">
+                                            <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed">
                                                 Untuk informasi terbaru dan lebih detail, silakan unduh brosur PPDB atau hubungi panitia PPDB.
                                             </p>
                                         </div>
@@ -1742,16 +1856,16 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
 
                             {/* 3. SEKSI ALUR PENDAFTARAN (ZIG-ZAG TIMELINE STEPPER) */}
                             <div className="px-5 sm:px-12 py-16 sm:py-20 bg-white text-center border-t border-slate-100">
-                                <div className="max-w-2xl mx-auto space-y-2">
-                                    <h2 className="text-xl sm:text-3xl font-black tracking-tight text-slate-900">
+                                <div className="max-w-2xl mx-auto space-y-2.5">
+                                    <h2 className="font-heading text-xl sm:text-3xl font-bold tracking-tight text-[#252525] leading-tight">
                                         {renderStyledTitle(
                                             alurForm.data.judul_alur_pendaftaran,
-                                            'Langkah Mudah Mendaftar di SMK PGRI Gumelar',
+                                            'Langkah {Mudah} {Mendaftar} di SMK PGRI Gumelar',
                                             ['Mudah Mendaftar', 'Langkah'],
-                                            'text-blue-600'
+                                            'text-[#4F6BED]'
                                         )}
                                     </h2>
-                                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    <p className="font-body text-xs sm:text-sm text-[rgba(37,37,37,0.7)] leading-relaxed">
                                         {alurForm.data.subjudul_alur_pendaftaran ||
                                             'Ikuti tahapan berikut untuk menyelesaikan proses pendaftaran secara online. Pastikan kamu menyiapkan dokumen yang diperlukan agar proses pendaftaran berjalan lancar.'}
                                     </p>
@@ -1760,17 +1874,17 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                                 <div className="mt-14 max-w-2xl mx-auto relative">
                                     {/* Garis vertikal timeline */}
                                     <div
-                                        className={`absolute top-4 bottom-4 w-0.5 bg-blue-100 ${
+                                        className={`absolute top-4 bottom-4 w-0.5 bg-blue-300 ${
                                             previewDevice === 'mobile'
                                                 ? 'left-4'
                                                 : 'left-1/2 -translate-x-1/2'
                                         }`}
                                     />
 
-                                    <div className="space-y-8 sm:space-y-10 relative">
+                                    <div className="space-y-8 sm:space-y-12 relative">
                                         {previewAlurList.map((item, idx) => {
                                             const stepNum = String(item.langkah || idx + 1).padStart(2, '0');
-                                            const isEven = idx % 2 === 0; // step 1, 3, 5 -> Right
+                                            const isRight = idx % 2 === 0;
                                             const isDesktop = previewDevice === 'desktop';
 
                                             if (!isDesktop) {
@@ -1779,14 +1893,15 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                                                         key={idx}
                                                         className="relative flex items-start pl-11 text-left"
                                                     >
-                                                        <div className="absolute left-0 top-0.5 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow-sm z-10">
+                                                        <div className="absolute left-4 top-4 w-4 h-0.5 bg-blue-300" />
+                                                        <div className="absolute left-2 top-1.5 w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-[11px] font-bold shadow-xs z-10">
                                                             {stepNum}
                                                         </div>
-                                                        <div>
-                                                            <h4 className="text-xs sm:text-sm font-bold text-slate-900">
+                                                        <div className="pl-3">
+                                                            <h4 className="font-heading text-xs sm:text-sm font-bold text-[#252525]">
                                                                 {item.judul}
                                                             </h4>
-                                                            <p className="text-[11px] sm:text-xs text-slate-500 leading-relaxed mt-1">
+                                                            <p className="font-body text-[11px] sm:text-xs text-[rgba(37,37,37,0.7)] leading-relaxed mt-1">
                                                                 {item.deskripsi}
                                                             </p>
                                                         </div>
@@ -1794,50 +1909,53 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                                                 );
                                             }
 
-                                            // Desktop: Alternating zigzag
+                                            // Desktop: Alternating with horizontal circuit branch
                                             return (
                                                 <div
                                                     key={idx}
                                                     className="relative flex items-center justify-between"
                                                 >
-                                                    {/* Left side */}
-                                                    <div
-                                                        className={`w-1/2 ${
-                                                            isEven ? 'pr-8' : 'pr-8 text-right'
-                                                        }`}
-                                                    >
-                                                        {!isEven && (
-                                                            <div>
-                                                                <h4 className="text-xs sm:text-sm font-bold text-slate-900">
-                                                                    {item.judul}
-                                                                </h4>
-                                                                <p className="text-[11px] sm:text-xs text-slate-500 leading-relaxed mt-1">
-                                                                    {item.deskripsi}
-                                                                </p>
-                                                            </div>
+                                                    {/* Sisi Kiri */}
+                                                    <div className="w-1/2 flex items-center justify-end pr-0">
+                                                        {!isRight ? (
+                                                            <>
+                                                                <div className="text-right pr-4">
+                                                                    <h4 className="font-heading text-xs sm:text-sm font-bold text-[#252525]">
+                                                                        {item.judul}
+                                                                    </h4>
+                                                                    <p className="font-body text-[11px] sm:text-xs text-[rgba(37,37,37,0.7)] leading-relaxed mt-1 max-w-sm ml-auto">
+                                                                        {item.deskripsi}
+                                                                    </p>
+                                                                </div>
+                                                                <div className="w-8 h-8 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs z-10">
+                                                                    {stepNum}
+                                                                </div>
+                                                                <div className="w-8 h-0.5 bg-blue-300 shrink-0" />
+                                                            </>
+                                                        ) : (
+                                                            <div className="w-full" />
                                                         )}
                                                     </div>
 
-                                                    {/* Center Badge */}
-                                                    <div className="absolute left-1/2 -translate-x-1/2 z-10 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow-sm">
-                                                        {stepNum}
-                                                    </div>
-
-                                                    {/* Right side */}
-                                                    <div
-                                                        className={`w-1/2 ${
-                                                            isEven ? 'pl-8 text-left' : 'pl-8'
-                                                        }`}
-                                                    >
-                                                        {isEven && (
-                                                            <div>
-                                                                <h4 className="text-xs sm:text-sm font-bold text-slate-900">
-                                                                    {item.judul}
-                                                                </h4>
-                                                                <p className="text-[11px] sm:text-xs text-slate-500 leading-relaxed mt-1">
-                                                                    {item.deskripsi}
-                                                                </p>
-                                                            </div>
+                                                    {/* Sisi Kanan */}
+                                                    <div className="w-1/2 flex items-center justify-start pl-0">
+                                                        {isRight ? (
+                                                            <>
+                                                                <div className="w-8 h-0.5 bg-blue-300 shrink-0" />
+                                                                <div className="w-8 h-8 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs z-10">
+                                                                    {stepNum}
+                                                                </div>
+                                                                <div className="text-left pl-4">
+                                                                    <h4 className="font-heading text-xs sm:text-sm font-bold text-[#252525]">
+                                                                        {item.judul}
+                                                                    </h4>
+                                                                    <p className="font-body text-[11px] sm:text-xs text-[rgba(37,37,37,0.7)] leading-relaxed mt-1 max-w-sm">
+                                                                        {item.deskripsi}
+                                                                    </p>
+                                                                </div>
+                                                            </>
+                                                        ) : (
+                                                            <div className="w-full" />
                                                         )}
                                                     </div>
                                                 </div>
@@ -1847,43 +1965,45 @@ export default function Halaman({ title = 'Pengaturan Halaman SPMB', halaman }) 
                                 </div>
                             </div>
 
-                            {/* 4. SEKSI BANNER BAWAH (CTA CARD WITH ROUNDED CORNERS & MARGIN) */}
+                            {/* SEKSI KARTU GELOMBANG & AJAKAN (TANPA FOTO LATAR) */}
                             <div className="px-4 sm:px-8 pb-12 pt-4 bg-white">
-                                <div className="relative rounded-3xl overflow-hidden shadow-xl min-h-[260px] sm:min-h-[300px] flex items-center justify-center text-center p-6 sm:p-12 text-white">
-                                    <img
-                                        src={
-                                            bannerPreviewUrl ||
-                                            heroPreviewUrl ||
-                                            'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1200&auto=format&fit=crop'
-                                        }
-                                        alt="Banner Bawah SPMB"
-                                        className="absolute inset-0 w-full h-full object-cover object-center"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/70 to-slate-900/60 backdrop-blur-[0.5px]" />
-
-                                    <div className="relative z-10 max-w-xl mx-auto space-y-3">
-                                        <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
-                                            {renderStyledTitle(
-                                                bannerForm.data.judul_banner_bawah_spmb,
-                                                'Masa Depan Cerah Dimulai dari Sini!',
-                                                ['Cerah', 'Masa Depan'],
-                                                'text-cyan-400'
-                                            )}
-                                        </h2>
-                                        <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed max-w-md mx-auto whitespace-pre-line">
-                                            {bannerForm.data.subjudul_banner_bawah_spmb ||
-                                                'Bergabunglah dengan SMK PGRI Gumelar, kembangkan keterampilanmu, dan persiapkan diri untuk meraih masa depan yang kamu impikan.'}
-                                        </p>
-                                        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-3">
-                                            <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-md">
-                                                <span>Daftar Sekarang</span>
-                                                <span className="w-3.5 h-3.5 rounded-full bg-white/25 flex items-center justify-center">
-                                                    <IconArrowRight size={10} />
+                                <div className="rounded-3xl bg-[#F8FAFC] border border-slate-200/80 p-6 sm:p-8">
+                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                                        <div className="lg:col-span-6 space-y-3 text-left">
+                                            <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-[#252525] leading-tight">
+                                                {renderKeywordTitle(
+                                                    bannerForm.data.judul_banner_bawah_spmb,
+                                                    'Masa Depan Cerah Dimulai dari Sini!',
+                                                    ['Cerah', 'Masa Depan'],
+                                                    'text-[#4F6DF5]'
+                                                )}
+                                            </h2>
+                                            <p className="font-body text-xs sm:text-sm text-[rgba(37,37,37,0.7)] leading-relaxed whitespace-pre-line">
+                                                {bannerForm.data.subjudul_banner_bawah_spmb ||
+                                                    'Bergabunglah dengan SMK PGRI Gumelar, kembangkan keterampilanmu, dan persiapkan diri untuk meraih masa depan yang kamu impikan.'}
+                                            </p>
+                                            <div className="pt-1">
+                                                <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white shadow-sm">
+                                                    <IconDownload size={14} />
+                                                    <span>Unduh Brosur</span>
                                                 </span>
-                                            </span>
-                                            <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium bg-slate-900/60 text-white border border-white/20 backdrop-blur-xs">
-                                                <span>Status Pendaftaran</span>
-                                            </span>
+                                            </div>
+                                        </div>
+
+                                        <div className="lg:col-span-6">
+                                            <div className="rounded-2xl bg-gradient-to-br from-blue-600 to-blue-700 p-5 text-white text-left space-y-3 shadow-md">
+                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 border border-white/25">
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-300" />
+                                                    <span>Gelombang Sedang Dibuka</span>
+                                                </span>
+                                                <div>
+                                                    <p className="font-heading text-lg font-bold leading-tight">Gelombang Aktif</p>
+                                                    <p className="font-body text-[11px] text-blue-100">Tahun Ajaran Aktif</p>
+                                                </div>
+                                                <div className="rounded-xl bg-white/15 border border-white/20 p-2.5 text-[11px] text-blue-50">
+                                                    Menampilkan jadwal &amp; sisa hari gelombang pendaftaran secara otomatis.
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

@@ -32,28 +32,28 @@ import CmsButton from '@/Components/Admin/CmsButton';
 const STATUS_CONFIG = {
     menunggu_verifikasi: {
         label: 'Menunggu Verifikasi',
-        badgeClass: 'border-stroke-card bg-surface-secondary text-content-primary font-medium',
+        badgeClass: 'border-amber-200 bg-amber-50 text-amber-800 font-medium',
         dotClass: 'bg-amber-500',
     },
     berkas_lengkap: {
         label: 'Berkas Lengkap',
-        badgeClass: 'border-stroke-card bg-surface-secondary text-content-primary font-medium',
+        badgeClass: 'border-blue-200 bg-blue-50 text-blue-800 font-medium',
         dotClass: 'bg-blue-500',
     },
     diterima: {
         label: 'Diterima',
-        badgeClass: 'border-stroke-card bg-surface-secondary text-content-primary font-medium',
+        badgeClass: 'border-emerald-200 bg-emerald-50 text-emerald-800 font-medium',
         dotClass: 'bg-emerald-500',
     },
     perlu_perbaikan: {
         label: 'Perlu Perbaikan',
-        badgeClass: 'border-stroke-card bg-surface-secondary text-content-primary font-medium',
-        dotClass: 'bg-amber-600',
+        badgeClass: 'border-orange-200 bg-orange-50 text-orange-800 font-medium',
+        dotClass: 'bg-orange-500',
     },
     ditolak: {
         label: 'Ditolak',
-        badgeClass: 'border-stroke-card bg-surface-secondary text-content-primary font-medium',
-        dotClass: 'bg-neutral-400',
+        badgeClass: 'border-rose-200 bg-rose-50 text-rose-800 font-medium',
+        dotClass: 'bg-rose-500',
     },
 };
 
@@ -506,12 +506,119 @@ export default function Pendaftar({
                             )}
                         </form>
 
-                        {/* Filter Gelombang & Reset */}
-                        <div className="flex flex-wrap items-center gap-2.5">
+                        {/* Tombol Export Excel di baris atas */}
+                        <div className="shrink-0">
+                            <a
+                                href={exportUrl}
+                                className="inline-flex items-center gap-2 h-10 px-4 rounded-md bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-semibold shadow-xs transition"
+                                title="Export Rekap Data Siswa Pendaftar ke Excel (.xlsx)"
+                            >
+                                <IconFileSpreadsheet size={17} className="text-white" />
+                                <span>Export Excel</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    {/* Chip Filter Status & Filter Gelombang di baris bawah */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-stroke-card">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-medium text-content-tertiary mr-1">
+                                Status:
+                            </span>
+
+                            {/* Semua */}
+                            <button
+                                type="button"
+                                onClick={() => handleStatusFilterChange('')}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition border ${
+                                    !selectedStatus
+                                        ? 'border-slate-900 bg-slate-900 text-white font-semibold shadow-xs'
+                                        : 'border-stroke-card bg-surface-primary text-content-secondary hover:bg-surface-secondary hover:text-content-primary font-medium'
+                                }`}
+                            >
+                                <span>Semua ({stats?.total || 0})</span>
+                            </button>
+
+                            {/* Menunggu Verifikasi */}
+                            <button
+                                type="button"
+                                onClick={() => handleStatusFilterChange('menunggu_verifikasi')}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition border ${
+                                    selectedStatus === 'menunggu_verifikasi'
+                                        ? 'border-amber-500 bg-amber-500 text-white font-semibold shadow-xs'
+                                        : 'border-amber-200/80 bg-amber-50/60 text-amber-900 hover:bg-amber-100/70 font-medium'
+                                }`}
+                            >
+                                <span className={`w-1.5 h-1.5 rounded-full ${selectedStatus === 'menunggu_verifikasi' ? 'bg-white' : 'bg-amber-500'}`} />
+                                <span>Menunggu ({stats?.menunggu_verifikasi || 0})</span>
+                            </button>
+
+                            {/* Berkas Lengkap */}
+                            <button
+                                type="button"
+                                onClick={() => handleStatusFilterChange('berkas_lengkap')}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition border ${
+                                    selectedStatus === 'berkas_lengkap'
+                                        ? 'border-blue-600 bg-blue-600 text-white font-semibold shadow-xs'
+                                        : 'border-blue-200/80 bg-blue-50/60 text-blue-900 hover:bg-blue-100/70 font-medium'
+                                }`}
+                            >
+                                <span className={`w-1.5 h-1.5 rounded-full ${selectedStatus === 'berkas_lengkap' ? 'bg-white' : 'bg-blue-500'}`} />
+                                <span>Berkas Lengkap ({stats?.berkas_lengkap || 0})</span>
+                            </button>
+
+                            {/* Diterima */}
+                            <button
+                                type="button"
+                                onClick={() => handleStatusFilterChange('diterima')}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition border ${
+                                    selectedStatus === 'diterima'
+                                        ? 'border-emerald-600 bg-emerald-600 text-white font-semibold shadow-xs'
+                                        : 'border-emerald-200/80 bg-emerald-50/60 text-emerald-900 hover:bg-emerald-100/70 font-medium'
+                                }`}
+                            >
+                                <span className={`w-1.5 h-1.5 rounded-full ${selectedStatus === 'diterima' ? 'bg-white' : 'bg-emerald-500'}`} />
+                                <span>Diterima ({stats?.diterima || 0})</span>
+                            </button>
+
+                            {/* Perlu Perbaikan */}
+                            <button
+                                type="button"
+                                onClick={() => handleStatusFilterChange('perlu_perbaikan')}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition border ${
+                                    selectedStatus === 'perlu_perbaikan'
+                                        ? 'border-orange-500 bg-orange-500 text-white font-semibold shadow-xs'
+                                        : 'border-orange-200/80 bg-orange-50/60 text-orange-900 hover:bg-orange-100/70 font-medium'
+                                }`}
+                            >
+                                <span className={`w-1.5 h-1.5 rounded-full ${selectedStatus === 'perlu_perbaikan' ? 'bg-white' : 'bg-orange-500'}`} />
+                                <span>Perlu Perbaikan ({stats?.perlu_perbaikan || 0})</span>
+                            </button>
+
+                            {/* Ditolak */}
+                            <button
+                                type="button"
+                                onClick={() => handleStatusFilterChange('ditolak')}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition border ${
+                                    selectedStatus === 'ditolak'
+                                        ? 'border-rose-600 bg-rose-600 text-white font-semibold shadow-xs'
+                                        : 'border-rose-200/80 bg-rose-50/60 text-rose-900 hover:bg-rose-100/70 font-medium'
+                                }`}
+                            >
+                                <span className={`w-1.5 h-1.5 rounded-full ${selectedStatus === 'ditolak' ? 'bg-white' : 'bg-rose-500'}`} />
+                                <span>Ditolak ({stats?.ditolak || 0})</span>
+                            </button>
+                        </div>
+
+                        {/* Filter Gelombang & Reset Filter di baris bawah */}
+                        <div className="shrink-0 self-start sm:self-auto flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-medium text-content-tertiary hidden sm:inline">
+                                Gelombang:
+                            </span>
                             <select
                                 value={selectedGelombang}
                                 onChange={(e) => handleGelombangChange(e.target.value)}
-                                className="h-10 px-3 text-sm rounded-md border border-stroke-input bg-surface-primary text-content-primary shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
+                                className="h-8.5 px-3 text-xs rounded-md border border-stroke-input bg-surface-primary text-content-primary shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
                             >
                                 <option value="">Semua Gelombang</option>
                                 {gelombangs.map((g) => (
@@ -526,104 +633,12 @@ export default function Pendaftar({
                                     type="button"
                                     hierarchy="tertiary"
                                     size="sm"
-                                    prefixIcon={<IconRefresh size={14} />}
+                                    prefixIcon={<IconRefresh size={13} />}
                                     onClick={handleResetAllFilters}
                                 >
                                     Reset Filter
                                 </CmsButton>
                             )}
-                        </div>
-                    </div>
-
-                    {/* Chip Filter Status & Tombol Export Excel */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-stroke-card">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-medium text-content-tertiary mr-1">
-                                Status:
-                            </span>
-                            <button
-                                type="button"
-                                onClick={() => handleStatusFilterChange('')}
-                                className={`px-3 py-1 rounded-full text-xs transition border ${
-                                    !selectedStatus
-                                        ? 'border-content-primary bg-content-primary text-surface-primary font-semibold shadow-xs'
-                                        : 'border-stroke-card bg-surface-primary text-content-secondary hover:bg-surface-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                Semua ({stats?.total || 0})
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => handleStatusFilterChange('menunggu_verifikasi')}
-                                className={`px-3 py-1 rounded-full text-xs transition border ${
-                                    selectedStatus === 'menunggu_verifikasi'
-                                        ? 'border-content-primary bg-content-primary text-surface-primary font-semibold shadow-xs'
-                                        : 'border-stroke-card bg-surface-primary text-content-secondary hover:bg-surface-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                Menunggu ({stats?.menunggu_verifikasi || 0})
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => handleStatusFilterChange('berkas_lengkap')}
-                                className={`px-3 py-1 rounded-full text-xs transition border ${
-                                    selectedStatus === 'berkas_lengkap'
-                                        ? 'border-content-primary bg-content-primary text-surface-primary font-semibold shadow-xs'
-                                        : 'border-stroke-card bg-surface-primary text-content-secondary hover:bg-surface-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                Berkas Lengkap ({stats?.berkas_lengkap || 0})
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => handleStatusFilterChange('diterima')}
-                                className={`px-3 py-1 rounded-full text-xs transition border ${
-                                    selectedStatus === 'diterima'
-                                        ? 'border-content-primary bg-content-primary text-surface-primary font-semibold shadow-xs'
-                                        : 'border-stroke-card bg-surface-primary text-content-secondary hover:bg-surface-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                Diterima ({stats?.diterima || 0})
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => handleStatusFilterChange('perlu_perbaikan')}
-                                className={`px-3 py-1 rounded-full text-xs transition border ${
-                                    selectedStatus === 'perlu_perbaikan'
-                                        ? 'border-content-primary bg-content-primary text-surface-primary font-semibold shadow-xs'
-                                        : 'border-stroke-card bg-surface-primary text-content-secondary hover:bg-surface-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                Perlu Perbaikan ({stats?.perlu_perbaikan || 0})
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => handleStatusFilterChange('ditolak')}
-                                className={`px-3 py-1 rounded-full text-xs transition border ${
-                                    selectedStatus === 'ditolak'
-                                        ? 'border-content-primary bg-content-primary text-surface-primary font-semibold shadow-xs'
-                                        : 'border-stroke-card bg-surface-primary text-content-secondary hover:bg-surface-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                Ditolak ({stats?.ditolak || 0})
-                            </button>
-                        </div>
-
-                        {/* Tombol Export Excel di pojok kanan status (Tombol Hijau, Teks & Ikon Putih) */}
-                        <div className="shrink-0 self-start sm:self-auto">
-                            <a
-                                href={exportUrl}
-                                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-semibold shadow-xs transition"
-                                title="Export Rekap Data Siswa Pendaftar ke Excel (.xlsx)"
-                            >
-                                <IconFileSpreadsheet size={15} className="text-white" />
-                                <span>Export Excel</span>
-                            </a>
                         </div>
                     </div>
                 </div>
