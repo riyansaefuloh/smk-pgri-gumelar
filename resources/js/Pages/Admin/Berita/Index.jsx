@@ -17,6 +17,7 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import CmsSelect from '@/Components/Admin/CmsSelect';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
 import TailwindPagination from '@/Components/Admin/TailwindPagination';
 import CategoryManagerDrawer from '@/Components/Admin/CategoryManagerDrawer';
@@ -295,19 +296,20 @@ export default function BeritaIndex({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                            <select
+                            <CmsSelect
                                 value={kategoriFilter}
-                                onChange={(e) => setKategoriFilter(e.target.value)}
-                                aria-label="Filter kategori berita"
-                                className="flex-1 sm:w-52 h-10 px-3 text-sm rounded-md border border-stroke-input bg-surface-primary text-content-primary shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-                            >
-                                <option value="">Semua Kategori</option>
-                                {kategoris.map((kat) => (
-                                    <option key={kat.id} value={String(kat.id)}>
-                                        {kat.nama_kategori} ({kat.beritas_count})
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setKategoriFilter}
+                                ariaLabel="Filter kategori berita"
+                                menuAlign="right"
+                                className="flex-1 sm:w-56"
+                                options={[
+                                    { value: '', label: 'Semua Kategori' },
+                                    ...kategoris.map((kat) => ({
+                                        value: String(kat.id),
+                                        label: `${kat.nama_kategori} (${kat.beritas_count})`,
+                                    })),
+                                ]}
+                            />
 
                             {hasActiveFilters && (
                                 <CmsButton

@@ -16,6 +16,7 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import CmsSelect from '@/Components/Admin/CmsSelect';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
 import ImageDropzoneField from '@/Components/Admin/ImageDropzoneField';
 import TailwindPagination from '@/Components/Admin/TailwindPagination';
@@ -284,16 +285,18 @@ export default function MapelPilihanIndex({ title, mapels, header, filters = {} 
                             />
                         </div>
 
-                        <select
+                        <CmsSelect
                             value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value)}
-                            aria-label="Filter status tayang"
-                            className="h-10 pl-3 pr-8 text-sm bg-surface-primary text-content-primary border border-stroke-input rounded-md shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-                        >
-                            <option value="semua">Semua Status</option>
-                            <option value="aktif">Aktif</option>
-                            <option value="nonaktif">Nonaktif</option>
-                        </select>
+                            onChange={setStatusFilter}
+                            ariaLabel="Filter status tayang"
+                            menuAlign="right"
+                            className="w-full sm:w-44"
+                            options={[
+                                { value: 'semua', label: 'Semua Status' },
+                                { value: 'aktif', label: 'Aktif' },
+                                { value: 'nonaktif', label: 'Nonaktif' },
+                            ]}
+                        />
 
                         {hasActiveFilters && (
                             <CmsButton

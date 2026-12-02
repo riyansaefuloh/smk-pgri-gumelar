@@ -5,7 +5,9 @@ use App\Http\Controllers\Admin\BeritaController;
 use App\Http\Controllers\Admin\GuruController;
 use App\Http\Controllers\Admin\KalenderAkademikController;
 use App\Http\Controllers\Admin\KesiswaanController;
+use App\Http\Controllers\Admin\LowonganKerjaController;
 use App\Http\Controllers\Admin\MapelPilihanController;
+use App\Http\Controllers\Admin\MitraDudiController;
 use App\Http\Controllers\Admin\ProgramKeahlianController;
 use App\Http\Controllers\Admin\SarprasController;
 use App\Http\Controllers\Admin\SejarahSekolahController;
@@ -164,17 +166,18 @@ Route::patch('/tefa-karya/{karya}/toggle', [TefaKaryaController::class, 'toggleS
 Route::get('/kategori-karya', fn() => redirect()->route('admin.tefa-karya'));
 
 // 7. Job Center & BKK
-Route::get('/mitra-dudi', fn() => Inertia::render('Admin/ModuleScaffold', [
-    'title'       => 'Mitra Industri (DUDI)',
-    'category'    => '7. Job Center & BKK',
-    'description' => 'Kelola daftar kemitraan industri dunia usaha dan dunia kerja (DUDI).',
-]))->name('mitra-dudi');
+Route::get('/mitra-dudi', [MitraDudiController::class, 'index'])->name('mitra-dudi');
+Route::put('/mitra-dudi/header', [MitraDudiController::class, 'updateHeader'])->name('mitra-dudi.header.update');
+Route::post('/mitra-dudi', [MitraDudiController::class, 'store'])->name('mitra-dudi.store');
+Route::put('/mitra-dudi/{mitra}', [MitraDudiController::class, 'update'])->name('mitra-dudi.update');
+Route::delete('/mitra-dudi/{mitra}', [MitraDudiController::class, 'destroy'])->name('mitra-dudi.destroy');
 
-Route::get('/lowongan-kerja', fn() => Inertia::render('Admin/ModuleScaffold', [
-    'title'       => 'Papan Lowongan Kerja',
-    'category'    => '7. Job Center & BKK',
-    'description' => 'Kelola informasi lowongan kerja BKK terverifikasi untuk siswa tingkat akhir & alumni.',
-]))->name('lowongan-kerja');
+Route::get('/lowongan-kerja', [LowonganKerjaController::class, 'index'])->name('lowongan-kerja');
+Route::put('/lowongan-kerja/header', [LowonganKerjaController::class, 'updateHeader'])->name('lowongan-kerja.header.update');
+Route::post('/lowongan-kerja', [LowonganKerjaController::class, 'store'])->name('lowongan-kerja.store');
+Route::put('/lowongan-kerja/{lowongan}', [LowonganKerjaController::class, 'update'])->name('lowongan-kerja.update');
+Route::patch('/lowongan-kerja/{lowongan}/toggle', [LowonganKerjaController::class, 'toggleStatus'])->name('lowongan-kerja.toggle');
+Route::delete('/lowongan-kerja/{lowongan}', [LowonganKerjaController::class, 'destroy'])->name('lowongan-kerja.destroy');
 
 // 8. Tracer Study
 Route::get('/kode-alumni', fn() => Inertia::render('Admin/ModuleScaffold', [

@@ -18,6 +18,7 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import CmsSelect from '@/Components/Admin/CmsSelect';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
 import ImageDropzoneField from '@/Components/Admin/ImageDropzoneField';
 import TailwindPagination from '@/Components/Admin/TailwindPagination';
@@ -419,16 +420,18 @@ export default function KesiswaanIndex({
                             />
                         </div>
 
-                        <select
+                        <CmsSelect
                             value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value)}
-                            aria-label="Filter status kegiatan"
-                            className="h-10 pl-3 pr-8 text-sm bg-surface-primary text-content-primary border border-stroke-input rounded-md shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-                        >
-                            <option value="semua">Semua Status</option>
-                            <option value="aktif">Aktif</option>
-                            <option value="nonaktif">Nonaktif</option>
-                        </select>
+                            onChange={setStatusFilter}
+                            ariaLabel="Filter status kegiatan"
+                            menuAlign="right"
+                            className="w-full sm:w-44"
+                            options={[
+                                { value: 'semua', label: 'Semua Status' },
+                                { value: 'aktif', label: 'Aktif' },
+                                { value: 'nonaktif', label: 'Nonaktif' },
+                            ]}
+                        />
 
                         {hasActiveFilters && (
                             <CmsButton
@@ -725,24 +728,21 @@ export default function KesiswaanIndex({
                                             </div>
                                         )}
 
-                                        <select
+                                        <CmsSelect
                                             id="kategori_kesiswaan_id"
                                             value={form.data.kategori_kesiswaan_id}
                                             disabled={kategoris.length === 0}
-                                            onChange={(e) => form.setData('kategori_kesiswaan_id', e.target.value)}
-                                            className={`w-full h-10 px-3 text-sm rounded-md border bg-surface-primary text-content-primary disabled:bg-surface-secondary disabled:text-content-disabled shadow-xs transition focus:outline-none ${
-                                                form.errors.kategori_kesiswaan_id
-                                                    ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
-                                                    : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
-                                            }`}
-                                        >
-                                            <option value="">Pilih kategori...</option>
-                                            {kategoris.map((kat) => (
-                                                <option key={kat.id} value={String(kat.id)}>
-                                                    {kat.nama_kategori}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            hasError={Boolean(form.errors.kategori_kesiswaan_id)}
+                                            placeholder="Pilih kategori..."
+                                            onChange={(val) => form.setData('kategori_kesiswaan_id', val)}
+                                            options={[
+                                                { value: '', label: 'Pilih kategori...' },
+                                                ...kategoris.map((kat) => ({
+                                                    value: String(kat.id),
+                                                    label: kat.nama_kategori,
+                                                })),
+                                            ]}
+                                        />
                                         {form.errors.kategori_kesiswaan_id && (
                                             <p className="text-xs text-content-negative mt-1">
                                                 {form.errors.kategori_kesiswaan_id}

@@ -14,6 +14,7 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import CmsDatePicker from '@/Components/Admin/CmsDatePicker';
 
 const FILTER_CHIP_BASE =
     'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border border-brand-500/20 bg-brand-500/10 text-brand-600 font-medium hover:bg-brand-500/15 transition';
@@ -538,15 +539,11 @@ export default function Gelombang({ title = 'Jadwal Gelombang', gelombangs = [] 
                                             Tanggal Buka{' '}
                                             <span className="text-content-negative">*</span>
                                         </label>
-                                        <input
-                                            type="date"
+                                        <CmsDatePicker
                                             value={form.data.tanggal_buka}
-                                            onChange={(e) =>
-                                                form.setData('tanggal_buka', e.target.value)
-                                            }
-                                            className={inputClass(
-                                                Boolean(form.errors.tanggal_buka)
-                                            )}
+                                            hasError={Boolean(form.errors.tanggal_buka)}
+                                            placeholder="Pilih tanggal buka..."
+                                            onChange={(val) => form.setData('tanggal_buka', val)}
                                         />
                                         {form.errors.tanggal_buka && (
                                             <p className="mt-1 text-xs font-medium text-content-negative">
@@ -560,15 +557,11 @@ export default function Gelombang({ title = 'Jadwal Gelombang', gelombangs = [] 
                                             Tanggal Tutup{' '}
                                             <span className="text-content-negative">*</span>
                                         </label>
-                                        <input
-                                            type="date"
+                                        <CmsDatePicker
                                             value={form.data.tanggal_tutup}
-                                            onChange={(e) =>
-                                                form.setData('tanggal_tutup', e.target.value)
-                                            }
-                                            className={inputClass(
-                                                Boolean(form.errors.tanggal_tutup)
-                                            )}
+                                            hasError={Boolean(form.errors.tanggal_tutup)}
+                                            placeholder="Pilih tanggal tutup..."
+                                            onChange={(val) => form.setData('tanggal_tutup', val)}
                                         />
                                         {form.errors.tanggal_tutup && (
                                             <p className="mt-1 text-xs font-medium text-content-negative">

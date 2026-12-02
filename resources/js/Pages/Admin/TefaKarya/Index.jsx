@@ -22,6 +22,7 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import CmsSelect from '@/Components/Admin/CmsSelect';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
 import EmptyState from '@/Components/EmptyState';
 
@@ -800,19 +801,20 @@ export default function TefaKaryaIndex({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                            <select
+                            <CmsSelect
                                 value={kategoriFilter}
-                                onChange={(e) => setKategoriFilter(e.target.value)}
-                                aria-label="Filter kategori karya"
-                                className="flex-1 sm:w-52 h-10 px-3 text-sm rounded-md border border-stroke-input bg-surface-primary text-content-primary shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-                            >
-                                <option value="">Semua Kategori</option>
-                                {kategoris.map((kat) => (
-                                    <option key={kat.id} value={String(kat.id)}>
-                                        {kat.nama_kategori} ({kat.tefa_karyas_count})
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setKategoriFilter}
+                                ariaLabel="Filter kategori karya"
+                                menuAlign="right"
+                                className="flex-1 sm:w-56"
+                                options={[
+                                    { value: '', label: 'Semua Kategori' },
+                                    ...kategoris.map((kat) => ({
+                                        value: String(kat.id),
+                                        label: `${kat.nama_kategori} (${kat.tefa_karyas_count})`,
+                                    })),
+                                ]}
+                            />
 
                             {hasActiveFilters && (
                                 <CmsButton
@@ -1210,23 +1212,21 @@ export default function TefaKaryaIndex({
                                                 {quickAddKategoriOpen ? 'Tutup' : '+ Kategori baru'}
                                             </button>
                                         </div>
-                                        <select
+                                        <CmsSelect
                                             id="kategori_karya_id"
                                             value={karyaForm.data.kategori_karya_id}
                                             disabled={kategoris.length === 0}
-                                            onChange={(e) => karyaForm.setData('kategori_karya_id', e.target.value)}
-                                            className={`w-full h-10 px-3 text-sm rounded-md border bg-surface-primary text-content-primary disabled:bg-surface-secondary disabled:text-content-disabled shadow-xs transition focus:outline-none ${karyaForm.errors.kategori_karya_id
-                                                ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
-                                                : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
-                                                }`}
-                                        >
-                                            <option value="">Pilih kategori...</option>
-                                            {kategoris.map((kat) => (
-                                                <option key={kat.id} value={String(kat.id)}>
-                                                    {kat.nama_kategori}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            hasError={Boolean(karyaForm.errors.kategori_karya_id)}
+                                            placeholder="Pilih kategori..."
+                                            onChange={(val) => karyaForm.setData('kategori_karya_id', val)}
+                                            options={[
+                                                { value: '', label: 'Pilih kategori...' },
+                                                ...kategoris.map((kat) => ({
+                                                    value: String(kat.id),
+                                                    label: kat.nama_kategori,
+                                                })),
+                                            ]}
+                                        />
                                         {karyaForm.errors.kategori_karya_id && (
                                             <p className="mt-1 text-xs font-medium text-content-negative">
                                                 {karyaForm.errors.kategori_karya_id}

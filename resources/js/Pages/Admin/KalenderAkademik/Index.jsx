@@ -16,6 +16,8 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import CmsDatePicker from '@/Components/Admin/CmsDatePicker';
+import CmsSelect from '@/Components/Admin/CmsSelect';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
 import TailwindPagination from '@/Components/Admin/TailwindPagination';
 import CategoryManagerDrawer from '@/Components/Admin/CategoryManagerDrawer';
@@ -390,19 +392,20 @@ export default function KalenderAkademikIndex({
                             />
                         </div>
 
-                        <select
+                        <CmsSelect
                             value={kategoriFilter}
-                            onChange={(e) => setKategoriFilter(e.target.value)}
-                            aria-label="Filter kategori kegiatan"
-                            className="h-10 pl-3 pr-8 text-sm bg-surface-primary text-content-primary border border-stroke-input rounded-md shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-                        >
-                            <option value="">Semua Kategori</option>
-                            {kategoris.map((kat) => (
-                                <option key={kat.id} value={kat.id}>
-                                    {kat.nama_kategori} ({kat.kalender_akademiks_count})
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setKategoriFilter}
+                            ariaLabel="Filter kategori kegiatan"
+                            menuAlign="right"
+                            className="w-full sm:w-56"
+                            options={[
+                                { value: '', label: 'Semua Kategori' },
+                                ...kategoris.map((kat) => ({
+                                    value: String(kat.id),
+                                    label: `${kat.nama_kategori} (${kat.kalender_akademiks_count})`,
+                                })),
+                            ]}
+                        />
 
                         {(search || kategoriFilter || waktuFilter) && (
                             <CmsButton
@@ -646,19 +649,20 @@ export default function KalenderAkademikIndex({
                                             </button>
                                         </div>
 
-                                        <select
+                                        <CmsSelect
                                             id="agenda-kategori"
                                             value={form.data.kategori_kegiatan_id}
-                                            onChange={(e) => form.setData('kategori_kegiatan_id', e.target.value)}
-                                            className="w-full h-10 px-3 text-sm bg-surface-primary text-content-primary border border-stroke-input rounded-md shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-                                        >
-                                            <option value="">Pilih kategori kegiatan...</option>
-                                            {kategoris.map((kat) => (
-                                                <option key={kat.id} value={kat.id}>
-                                                    {kat.nama_kategori}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            hasError={Boolean(form.errors.kategori_kegiatan_id)}
+                                            placeholder="Pilih kategori kegiatan..."
+                                            onChange={(val) => form.setData('kategori_kegiatan_id', val)}
+                                            options={[
+                                                { value: '', label: 'Pilih kategori kegiatan...' },
+                                                ...kategoris.map((kat) => ({
+                                                    value: String(kat.id),
+                                                    label: kat.nama_kategori,
+                                                })),
+                                            ]}
+                                        />
                                         {form.errors.kategori_kegiatan_id && (
                                             <p className="text-xs text-content-negative mt-1">
                                                 {form.errors.kategori_kegiatan_id}
@@ -747,16 +751,12 @@ export default function KalenderAkademikIndex({
                                             >
                                                 Tanggal <span className="text-content-negative">*</span>
                                             </label>
-                                            <input
+                                            <CmsDatePicker
                                                 id="agenda-tanggal"
-                                                type="date"
                                                 value={form.data.tanggal_kegiatan}
-                                                onChange={(e) => form.setData('tanggal_kegiatan', e.target.value)}
-                                                className={`w-full h-10 px-3 text-sm bg-surface-primary text-content-primary border rounded-md shadow-xs transition focus:outline-none ${
-                                                    form.errors.tanggal_kegiatan
-                                                        ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
-                                                        : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
-                                                }`}
+                                                hasError={Boolean(form.errors.tanggal_kegiatan)}
+                                                placeholder="Pilih tanggal kegiatan..."
+                                                onChange={(val) => form.setData('tanggal_kegiatan', val)}
                                             />
                                             {form.errors.tanggal_kegiatan && (
                                                 <p className="text-xs text-content-negative mt-1">
