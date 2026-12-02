@@ -9,12 +9,17 @@ import {
     IconTarget,
     IconUsers,
 } from '@tabler/icons-react';
+import { renderHeroTitle } from '@/Utils/textHighlight';
 
 /**
- * Sorot kata kunci tertentu pada judul halaman dengan warna #4F6DF5.
+ * Sorot kata dari tag {kata} CMS atau fallback kata kunci dengan warna #4F6DF5.
  */
 function renderHighlightedTitle(title, keywords = []) {
-    if (!title || keywords.length === 0) {
+    if (!title) return '';
+    if (/\{([^{}]+)\}/.test(title)) {
+        return renderHeroTitle(title, keywords, 'text-[#4F6DF5]');
+    }
+    if (keywords.length === 0) {
         return title;
     }
     const parts = title.split(new RegExp(`(${keywords.join('|')})`, 'g'));
@@ -231,7 +236,10 @@ export default function Tentang({ tentang, header }) {
                                 Arah & Tujuan Pendidikan
                             </span>
                             <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#1f1f1f] tracking-tight">
-                                Visi & <span className="text-[#4F6DF5]">Misi</span> Sekolah
+                                {renderHighlightedTitle(
+                                    data.judul_visi_misi || 'Visi & Misi Sekolah',
+                                    ['Misi']
+                                )}
                             </h2>
                         </div>
 
@@ -290,7 +298,10 @@ export default function Tentang({ tentang, header }) {
                                 Legalitas & Akreditasi
                             </span>
                             <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#1f1f1f] tracking-tight">
-                                {data.judul_legalitas || 'Identitas & Legalitas Resmi Sekolah'}
+                                {renderHighlightedTitle(
+                                    data.judul_legalitas || 'Identitas & Legalitas Resmi Sekolah',
+                                    ['Legalitas']
+                                )}
                             </h2>
                             {data.keterangan_legalitas && (
                                 <p className="font-body text-sm sm:text-[15px] text-[#525252] max-w-2xl mx-auto leading-relaxed">

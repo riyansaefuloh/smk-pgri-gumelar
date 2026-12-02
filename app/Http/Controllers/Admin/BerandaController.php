@@ -68,10 +68,13 @@ class BerandaController extends Controller
     public function updateSambutan(Request $request)
     {
         $validated = $request->validate([
+            'judul_sambutan'      => ['required', 'string', 'max:200'],
             'nama_kepala_sekolah' => ['required', 'string', 'max:200'],
             'teks_sambutan'       => ['required', 'string', 'max:5000'],
             'foto_kepala_sekolah' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ], [
+            'judul_sambutan.required'      => 'Judul sambutan kepala sekolah wajib diisi.',
+            'judul_sambutan.max'           => 'Judul sambutan maksimal 200 karakter.',
             'nama_kepala_sekolah.required' => 'Nama kepala sekolah wajib diisi.',
             'nama_kepala_sekolah.max'      => 'Nama kepala sekolah maksimal 200 karakter.',
             'teks_sambutan.required'       => 'Teks sambutan kepala sekolah wajib diisi.',
@@ -90,6 +93,7 @@ class BerandaController extends Controller
         );
 
         $beranda->fill([
+            'judul_sambutan'      => trim($validated['judul_sambutan']),
             'nama_kepala_sekolah' => trim($validated['nama_kepala_sekolah']),
             'teks_sambutan'       => trim($validated['teks_sambutan']),
             'foto_kepala_sekolah' => $fotoKepsek,

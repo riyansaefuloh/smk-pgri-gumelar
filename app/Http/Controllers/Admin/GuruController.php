@@ -21,6 +21,9 @@ class GuruController extends Controller
         $rawSearch = $request->query('search');
         $search = is_string($rawSearch) ? mb_substr(trim($rawSearch), 0, 100) : '';
 
+        $rawJabatan = $request->query('jabatan');
+        $jabatan = is_string($rawJabatan) ? mb_substr(trim($rawJabatan), 0, 200) : '';
+
         $allowedPerPage = [10, 20, 50, 100];
         $rawPerPage = $request->query('per_page');
         $perPage = is_scalar($rawPerPage) && in_array((int) $rawPerPage, $allowedPerPage, true)
@@ -36,18 +39,31 @@ class GuruController extends Controller
                         ->orWhere('mata_pelajaran', 'like', "%{$escaped}%");
                 });
             })
+            ->when($jabatan !== '', function ($query) use ($jabatan) {
+                $query->where('jabatan', $jabatan);
+            })
             ->orderBy('urutan_tampil')
             ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
 
+        $jabatanOptions = Guru::query()
+            ->whereNotNull('jabatan')
+            ->where('jabatan', '!=', '')
+            ->distinct()
+            ->orderBy('jabatan')
+            ->pluck('jabatan')
+            ->values();
+
         return Inertia::render('Admin/Guru/Index', [
-            'title'     => 'Direktori Guru & Staf',
-            'gurus'     => $gurus,
-            'header'    => HalamanHeader::where('kode_halaman', 'guru')->first(),
-            'totalGuru' => Guru::count(),
-            'filters'   => [
+            'title'          => 'Direktori Guru & Staf',
+            'gurus'          => $gurus,
+            'header'         => HalamanHeader::where('kode_halaman', 'guru')->first(),
+            'totalGuru'      => Guru::count(),
+            'jabatanOptions' => $jabatanOptions,
+            'filters'        => [
                 'search'   => $search,
+                'jabatan'  => $jabatan,
                 'per_page' => $perPage,
             ],
         ]);

@@ -26,6 +26,8 @@ export default function HeaderSectionCard({
     judulPlaceholder = 'Masukkan judul header halaman...',
     subjudulPlaceholder = 'Masukkan teks pengantar singkat di bawah judul utama...',
     theme = 'hifi',
+    showSubjudulInPreview = true,
+    fullWidthFooter = false,
 }) {
     const isLofi = theme === 'lofi';
     const hasInitialHeader = Boolean(header?.judul_header?.trim());
@@ -174,8 +176,8 @@ export default function HeaderSectionCard({
             </div>
 
             {open && (
-                <form onSubmit={handleSubmit} noValidate className="p-5 space-y-4">
-                    <div className="space-y-4">
+                <form onSubmit={handleSubmit} noValidate className={fullWidthFooter ? '' : 'p-5 space-y-4'}>
+                    <div className={fullWidthFooter ? 'p-5 space-y-4' : 'space-y-4'}>
                         <div>
                             <div className="flex items-center justify-between mb-1.5">
                                 <label htmlFor="header_judul_input" className={`block text-sm font-medium ${textPrimary}`}>
@@ -268,7 +270,7 @@ export default function HeaderSectionCard({
                                                       ))
                                                     : renderHeroTitle(form.data.judul_header || cleanTitle) || 'Judul Header Belum Diisi'}
                                             </div>
-                                            {form.data.subjudul_header && (
+                                            {showSubjudulInPreview && form.data.subjudul_header && (
                                                 <p className="text-xs text-[rgba(37,37,37,0.7)] mt-1.5 leading-relaxed font-body line-clamp-2">
                                                     {form.data.subjudul_header}
                                                 </p>
@@ -308,7 +310,7 @@ export default function HeaderSectionCard({
                         </div>
                     </div>
 
-                    <div className={`pt-3 border-t ${borderDiv} flex flex-wrap items-center justify-between gap-2`}>
+                    <div className={`${fullWidthFooter ? 'px-5 py-3.5' : 'pt-3'} border-t ${borderDiv} flex flex-wrap items-center justify-between gap-2`}>
                         {isDirty && (
                             <span
                                 className={

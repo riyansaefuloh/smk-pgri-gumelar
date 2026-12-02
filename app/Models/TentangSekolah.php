@@ -21,6 +21,7 @@ class TentangSekolah extends Model
         'judul_halaman',
         'sub_judul_halaman',
         'foto_gedung_sekolah',
+        'judul_visi_misi',
         'teks_visi',
         'poin_misi',
         'jumlah_jurusan',

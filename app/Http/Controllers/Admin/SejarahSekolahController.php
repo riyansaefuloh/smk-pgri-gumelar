@@ -64,16 +64,18 @@ class SejarahSekolahController extends Controller
     }
 
     /**
-     * Perbarui Seksi 2: Daftar Milestone Linimasa Sejarah (JSON).
+     * Perbarui Seksi 2: Judul Section & Daftar Milestone Linimasa Sejarah (JSON).
      */
     public function updateMilestone(Request $request)
     {
         $validated = $request->validate([
+            'judul_milestone'              => ['nullable', 'string', 'max:200'],
             'daftar_milestone'             => ['nullable', 'array', 'max:30'],
             'daftar_milestone.*.tahun'     => ['required', 'string', 'max:30'],
             'daftar_milestone.*.judul'     => ['required', 'string', 'max:150'],
             'daftar_milestone.*.deskripsi' => ['nullable', 'string', 'max:1000'],
         ], [
+            'judul_milestone.max'                 => 'Judul section milestone maksimal 200 karakter.',
             'daftar_milestone.array'              => 'Format daftar milestone tidak valid.',
             'daftar_milestone.max'                => 'Daftar milestone maksimal 30 item.',
             'daftar_milestone.*.tahun.required'   => 'Tahun/periode pada setiap milestone wajib diisi.',
@@ -83,24 +85,34 @@ class SejarahSekolahController extends Controller
             'daftar_milestone.*.deskripsi.max'    => 'Deskripsi peristiwa maksimal 1.000 karakter.',
         ]);
 
-        $milestones = collect($validated['daftar_milestone'] ?? [])
-            ->map(fn (array $item) => [
-                'tahun'     => trim($item['tahun']),
-                'judul'     => trim($item['judul']),
-                'deskripsi' => trim((string) ($item['deskripsi'] ?? '')),
-            ])
-            ->values()
-            ->all();
-
         $sejarah = $this->firstOrNewSejarah();
-        $sejarah->fill([
-            'daftar_milestone' => $milestones,
-        ]);
+
+        if ($request->has('judul_milestone')) {
+            $sejarah->judul_milestone = trim((string) ($validated['judul_milestone'] ?? ''));
+        }
+
+        if ($request->has('daftar_milestone')) {
+            $milestones = collect($validated['daftar_milestone'] ?? [])
+                ->map(fn (array $item) => [
+                    'tahun'     => trim($item['tahun']),
+                    'judul'     => trim($item['judul']),
+                    'deskripsi' => trim((string) ($item['deskripsi'] ?? '')),
+                ])
+                ->values()
+                ->all();
+
+            $sejarah->daftar_milestone = $milestones;
+        }
+
         $sejarah->save();
+
+        $message = $request->has('daftar_milestone')
+            ? 'Linimasa milestone sejarah berhasil diperbarui.'
+            : 'Judul section milestone berhasil diperbarui.';
 
         return redirect()
             ->route('admin.sejarah-sekolah')
-            ->with('success', 'Linimasa milestone sejarah berhasil diperbarui.');
+            ->with('success', $message);
     }
 
     /**
@@ -113,6 +125,7 @@ class SejarahSekolahController extends Controller
             'subjudul_sejarah'  => '',
             'deskripsi_sejarah' => '',
             'foto_sekolah'      => '',
+            'judul_milestone'   => '',
             'daftar_milestone'  => [],
         ]);
     }

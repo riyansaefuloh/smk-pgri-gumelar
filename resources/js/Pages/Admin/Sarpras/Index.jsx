@@ -19,8 +19,10 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
 import ImageDropzoneField from '@/Components/Admin/ImageDropzoneField';
 import TailwindPagination from '@/Components/Admin/TailwindPagination';
+import EmptyState from '@/Components/EmptyState';
 
 const KATEGORI_BADGE_BASE = 'border border-brand-500/20 bg-brand-500/10 text-brand-600 font-medium';
 const KATEGORI_BADGE_INTERACTIVE = `${KATEGORI_BADGE_BASE} hover:bg-brand-500/15 transition`;
@@ -73,9 +75,6 @@ export default function SarprasIndex({ title, sarpras, kategoris = [], header, f
     const [viewMode, setViewMode] = useState('table'); // 'table' | 'grid'
     const [tableLoading, setTableLoading] = useState(false);
 
-    const hasInitialHeader = Boolean(header?.judul_header?.trim());
-    const [headerOpen, setHeaderOpen] = useState(!hasInitialHeader);
-
     // Filter & Search
     const [search, setSearch] = useState(filters?.search || '');
     const [kategoriFilter, setKategoriFilter] = useState(filters?.kategori ? String(filters.kategori) : '');
@@ -101,19 +100,6 @@ export default function SarprasIndex({ title, sarpras, kategoris = [], header, f
     const [updatingKat, setUpdatingKat] = useState(false);
     const [deleteKatTarget, setDeleteKatTarget] = useState(null);
     const [deletingKat, setDeletingKat] = useState(false);
-
-    // Form Header Halaman Publik
-    const headerForm = useForm({
-        judul_header: header?.judul_header || '',
-        subjudul_header: header?.subjudul_header || '',
-    });
-
-    const isHeaderDirty = useMemo(
-        () =>
-            headerForm.data.judul_header !== (header?.judul_header || '') ||
-            headerForm.data.subjudul_header !== (header?.subjudul_header || ''),
-        [headerForm.data, header]
-    );
 
     // Form Tambah / Edit Fasilitas
     const sarprasForm = useForm({
@@ -237,30 +223,6 @@ export default function SarprasIndex({ title, sarpras, kategoris = [], header, f
         setSearch('');
         setKategoriFilter('');
         setStatusFilter('');
-    };
-
-    // Header handlers
-    const handleSubmitHeader = (e) => {
-        e.preventDefault();
-        headerForm.put('/admin/sarpras/header', {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: (page) => {
-                const updated = page?.props?.header;
-                headerForm.setData({
-                    judul_header: updated?.judul_header ?? headerForm.data.judul_header.trim(),
-                    subjudul_header: updated?.subjudul_header ?? headerForm.data.subjudul_header.trim(),
-                });
-            },
-        });
-    };
-
-    const handleResetHeader = () => {
-        headerForm.clearErrors();
-        headerForm.setData({
-            judul_header: header?.judul_header || '',
-            subjudul_header: header?.subjudul_header || '',
-        });
     };
 
     // Fasilitas Drawer handlers
@@ -455,141 +417,18 @@ export default function SarprasIndex({ title, sarpras, kategoris = [], header, f
             }
         >
             <div className="space-y-5 text-content-primary">
-                {/* CARD 1: Header Halaman Publik */}
-                <section className="bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden">
-                    <div
-                        className={`px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 ${
-                            headerOpen ? 'border-b border-stroke-card' : ''
-                        }`}
-                    >
-                        <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <h2 className="text-base font-bold text-content-primary">
-                                    Header Halaman Publik (Sarana &amp; Prasarana)
-                                </h2>
-                                {!headerOpen && isHeaderDirty && (
-                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-warning-100 border border-warning-500/30 text-xs font-medium text-content-warning">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-warning-500" />
-                                        <span>Belum disimpan</span>
-                                    </span>
-                                )}
-                            </div>
-                            {!headerOpen ? (
-                                <p className="text-sm text-content-secondary truncate mt-1">
-                                    <span className="font-medium text-content-primary">
-                                        {headerForm.data.judul_header || 'Judul header belum diisi'}
-                                    </span>
-                                    {headerForm.data.subjudul_header && (
-                                        <span className="text-content-tertiary">
-                                            {' '}— {headerForm.data.subjudul_header}
-                                        </span>
-                                    )}
-                                </p>
-                            ) : (
-                                <p className="text-xs text-content-secondary mt-0.5">
-                                    Judul utama dan teks pengantar di atas halaman publik sarana &amp; prasarana.
-                                </p>
-                            )}
-                        </div>
-
-                        <CmsButton
-                            hierarchy="secondary"
-                            size="sm"
-                            suffixIcon={headerOpen ? <IconChevronUp size={14} /> : <IconChevronDown size={14} />}
-                            onClick={() => setHeaderOpen((prev) => !prev)}
-                        >
-                            {headerOpen ? 'Tutup' : 'Ubah Header'}
-                        </CmsButton>
-                    </div>
-
-                    {headerOpen && (
-                        <form onSubmit={handleSubmitHeader} noValidate className="p-5 space-y-4">
-                            <div className="space-y-4">
-                                <div>
-                                    <div className="flex items-center justify-between mb-1.5">
-                                        <label htmlFor="judul_header" className="block text-sm font-medium text-content-primary">
-                                            Judul Header <span className="text-content-negative">*</span>
-                                        </label>
-                                        <span className="text-xs text-content-tertiary">
-                                            {headerForm.data.judul_header.length}/200
-                                        </span>
-                                    </div>
-                                    <input
-                                        id="judul_header"
-                                        type="text"
-                                        maxLength={200}
-                                        value={headerForm.data.judul_header}
-                                        onChange={(e) => headerForm.setData('judul_header', e.target.value)}
-                                        placeholder="Masukkan judul header halaman sarana & prasarana..."
-                                        className={inputClass(Boolean(headerForm.errors.judul_header))}
-                                    />
-                                    {headerForm.errors.judul_header && (
-                                        <p className="mt-1 text-xs font-medium text-content-negative">
-                                            {headerForm.errors.judul_header}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <div>
-                                    <div className="flex items-center justify-between mb-1.5">
-                                        <label htmlFor="subjudul_header" className="block text-sm font-medium text-content-primary">
-                                            Subjudul Header
-                                        </label>
-                                        <span className="text-xs text-content-tertiary">
-                                            {headerForm.data.subjudul_header.length} karakter
-                                        </span>
-                                    </div>
-                                    <textarea
-                                        id="subjudul_header"
-                                        rows={3}
-                                        maxLength={1000}
-                                        value={headerForm.data.subjudul_header}
-                                        onChange={(e) => headerForm.setData('subjudul_header', e.target.value)}
-                                        placeholder="Masukkan deskripsi pengantar halaman sarana & prasarana..."
-                                        className={textareaClass(Boolean(headerForm.errors.subjudul_header))}
-                                    />
-                                    <p className="mt-1 text-xs text-content-tertiary">
-                                        Panjang ideal 100–250 karakter agar teks pengantar tetap ringkas.
-                                    </p>
-                                    {headerForm.errors.subjudul_header && (
-                                        <p className="mt-1 text-xs font-medium text-content-negative">
-                                            {headerForm.errors.subjudul_header}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="pt-3 border-t border-stroke-card flex flex-wrap items-center justify-between gap-2">
-                                {isHeaderDirty && (
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-100 border border-warning-500/30 text-xs font-medium text-content-warning">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-warning-500" />
-                                        <span>Perubahan belum disimpan</span>
-                                    </span>
-                                )}
-                                <div className="flex flex-wrap items-center gap-2 ml-auto">
-                                    {isHeaderDirty && (
-                                        <CmsButton
-                                            hierarchy="tertiary"
-                                            size="sm"
-                                            onClick={handleResetHeader}
-                                            disabled={headerForm.processing}
-                                        >
-                                            Batalkan Perubahan
-                                        </CmsButton>
-                                    )}
-                                    <CmsButton
-                                        type="submit"
-                                        hierarchy="primary"
-                                        size="md"
-                                        loading={headerForm.processing}
-                                    >
-                                        {headerForm.processing ? 'Menyimpan...' : 'Simpan Header'}
-                                    </CmsButton>
-                                </div>
-                            </div>
-                        </form>
-                    )}
-                </section>
+                {/* CARD 1: Header Halaman Publik (Word-Chip Highlight & Mandiri) */}
+                <HeaderSectionCard
+                    theme="hifi"
+                    title="Header Halaman Publik (Sarana & Prasarana)"
+                    description="Judul utama dan teks pengantar di atas halaman publik sarana & prasarana."
+                    header={header}
+                    submitUrl="/admin/sarpras/header"
+                    judulPlaceholder="Contoh: Fasilitas untuk Mendukung Potensi Siswa..."
+                    subjudulPlaceholder="Masukkan deskripsi pengantar halaman sarana & prasarana..."
+                    showSubjudulInPreview={false}
+                    fullWidthFooter
+                />
 
                 {/* CARD 2: Katalog Sarana & Prasarana */}
                 <section className="bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden">
@@ -700,39 +539,19 @@ export default function SarprasIndex({ title, sarpras, kategoris = [], header, f
                         )}
 
                         {items.length === 0 ? (
-                            <div className="py-12 text-center">
-                                <div className="flex flex-col items-center space-y-2.5 max-w-md mx-auto px-4">
-                                    <p className="text-base font-semibold text-content-primary">
-                                        {hasActiveFilters ? 'Fasilitas tidak ditemukan' : 'Belum ada data fasilitas'}
-                                    </p>
-                                    <p className="text-sm text-content-secondary leading-relaxed">
-                                        {hasActiveFilters
-                                            ? 'Tidak ada fasilitas yang sesuai dengan kata kunci pencarian, tab status, atau kategori yang dipilih.'
-                                            : 'Mulai tambahkan dokumentasi ruang kelas, bengkel praktik, dan fasilitas penunjang sekolah.'}
-                                    </p>
-                                    <div className="pt-1">
-                                        {hasActiveFilters ? (
-                                            <CmsButton
-                                                hierarchy="secondary"
-                                                size="sm"
-                                                prefixIcon={<IconRefresh size={14} className="text-brand-500" />}
-                                                onClick={resetFilters}
-                                            >
-                                                Reset Filter
-                                            </CmsButton>
-                                        ) : (
-                                            <CmsButton
-                                                hierarchy="secondary"
-                                                size="sm"
-                                                prefixIcon={<IconPlus size={14} className="text-brand-500" />}
-                                                onClick={openCreateDrawer}
-                                            >
-                                                Tambah Fasilitas Pertama
-                                            </CmsButton>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
+                            <EmptyState
+                                compact
+                                title={hasActiveFilters ? 'Fasilitas Tidak Ditemukan' : 'Belum Ada Data Fasilitas'}
+                                description={
+                                    hasActiveFilters
+                                        ? 'Tidak ada fasilitas yang sesuai dengan kata kunci pencarian, tab status, atau kategori yang dipilih.'
+                                        : 'Mulai tambahkan dokumentasi ruang kelas, bengkel praktik, dan fasilitas penunjang sekolah.'
+                                }
+                                actionText={hasActiveFilters ? 'Reset Filter' : 'Tambah Fasilitas Pertama'}
+                                actionIcon={hasActiveFilters ? <IconRefresh size={15} /> : <IconPlus size={15} />}
+                                actionVariant="outline"
+                                onAction={hasActiveFilters ? resetFilters : openCreateDrawer}
+                            />
                         ) : viewMode === 'table' ? (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-xs border-collapse">

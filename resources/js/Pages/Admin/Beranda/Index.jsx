@@ -12,6 +12,8 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import TitleHighlightInput from '@/Components/Admin/TitleHighlightInput';
+import { renderHeroTitle } from '@/Utils/textHighlight';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
@@ -250,6 +252,7 @@ export default function BerandaIndex({ title, beranda }) {
     // Seksi 2: Sambutan Kepala Sekolah
     const sambutanForm = useForm({
         _method: 'put',
+        judul_sambutan: beranda?.judul_sambutan || '',
         nama_kepala_sekolah: beranda?.nama_kepala_sekolah || '',
         teks_sambutan: beranda?.teks_sambutan || '',
         foto_kepala_sekolah: null,
@@ -257,6 +260,7 @@ export default function BerandaIndex({ title, beranda }) {
 
     const isSambutanDirty = useMemo(
         () =>
+            sambutanForm.data.judul_sambutan !== (beranda?.judul_sambutan || '') ||
             sambutanForm.data.nama_kepala_sekolah !== (beranda?.nama_kepala_sekolah || '') ||
             sambutanForm.data.teks_sambutan !== (beranda?.teks_sambutan || '') ||
             Boolean(sambutanForm.data.foto_kepala_sekolah),
@@ -339,6 +343,7 @@ export default function BerandaIndex({ title, beranda }) {
                 const updated = page?.props?.beranda;
                 sambutanForm.setData({
                     _method: 'put',
+                    judul_sambutan: updated?.judul_sambutan ?? sambutanForm.data.judul_sambutan.trim(),
                     nama_kepala_sekolah: updated?.nama_kepala_sekolah ?? sambutanForm.data.nama_kepala_sekolah.trim(),
                     teks_sambutan: updated?.teks_sambutan ?? sambutanForm.data.teks_sambutan.trim(),
                     foto_kepala_sekolah: null,
@@ -350,6 +355,7 @@ export default function BerandaIndex({ title, beranda }) {
     const handleResetSambutan = () => {
         sambutanForm.setData({
             _method: 'put',
+            judul_sambutan: beranda?.judul_sambutan || '',
             nama_kepala_sekolah: beranda?.nama_kepala_sekolah || '',
             teks_sambutan: beranda?.teks_sambutan || '',
             foto_kepala_sekolah: null,
@@ -446,30 +452,14 @@ export default function BerandaIndex({ title, beranda }) {
                         <form onSubmit={handleSaveHero} noValidate>
                             <div className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
                                 <div className="lg:col-span-7 space-y-4">
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1.5">
-                                            <label htmlFor="judul_hero" className="block text-sm font-medium text-content-primary">
-                                                Judul Hero Banner <span className="text-content-negative">*</span>
-                                            </label>
-                                            <span className="text-xs text-content-tertiary">
-                                                {heroForm.data.judul_hero.length}/200
-                                            </span>
-                                        </div>
-                                        <input
-                                            id="judul_hero"
-                                            type="text"
-                                            maxLength={200}
-                                            value={heroForm.data.judul_hero}
-                                            onChange={(e) => heroForm.setData('judul_hero', e.target.value)}
-                                            placeholder="Masukkan judul utama hero banner..."
-                                            className={inputClass(Boolean(heroForm.errors.judul_hero))}
-                                        />
-                                        {heroForm.errors.judul_hero && (
-                                            <p className="mt-1 text-xs font-medium text-content-negative">
-                                                {heroForm.errors.judul_hero}
-                                            </p>
-                                        )}
-                                    </div>
+                                    <TitleHighlightInput
+                                        id="judul_hero"
+                                        label="Judul Hero Banner"
+                                        value={heroForm.data.judul_hero}
+                                        onChange={(val) => heroForm.setData('judul_hero', val)}
+                                        error={heroForm.errors.judul_hero}
+                                        placeholder="Masukkan judul utama hero banner..."
+                                    />
 
                                     <div>
                                         <div className="flex items-center justify-between mb-1.5">
@@ -556,6 +546,15 @@ export default function BerandaIndex({ title, beranda }) {
                         <form onSubmit={handleSaveSambutan} noValidate>
                             <div className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
                                 <div className="lg:col-span-8 space-y-4">
+                                    <TitleHighlightInput
+                                        id="judul_sambutan"
+                                        label="Judul Sambutan"
+                                        value={sambutanForm.data.judul_sambutan}
+                                        onChange={(val) => sambutanForm.setData('judul_sambutan', val)}
+                                        error={sambutanForm.errors.judul_sambutan}
+                                        placeholder="Contoh: Sambutan Kepala Sekolah SMK PGRI Gumelar"
+                                    />
+
                                     <div>
                                         <div className="flex items-center justify-between mb-1.5">
                                             <label htmlFor="nama_kepala_sekolah" className="block text-sm font-medium text-content-primary">
@@ -667,30 +666,14 @@ export default function BerandaIndex({ title, beranda }) {
                         <form onSubmit={handleSaveBanner} noValidate>
                             <div className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
                                 <div className="lg:col-span-7 space-y-4">
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1.5">
-                                            <label htmlFor="judul_banner_bawah" className="block text-sm font-medium text-content-primary">
-                                                Judul Banner Bawah <span className="text-content-negative">*</span>
-                                            </label>
-                                            <span className="text-xs text-content-tertiary">
-                                                {bannerForm.data.judul_banner_bawah.length}/200
-                                            </span>
-                                        </div>
-                                        <input
-                                            id="judul_banner_bawah"
-                                            type="text"
-                                            maxLength={200}
-                                            value={bannerForm.data.judul_banner_bawah}
-                                            onChange={(e) => bannerForm.setData('judul_banner_bawah', e.target.value)}
-                                            placeholder="Masukkan judul banner ajakan bawah..."
-                                            className={inputClass(Boolean(bannerForm.errors.judul_banner_bawah))}
-                                        />
-                                        {bannerForm.errors.judul_banner_bawah && (
-                                            <p className="mt-1 text-xs font-medium text-content-negative">
-                                                {bannerForm.errors.judul_banner_bawah}
-                                            </p>
-                                        )}
-                                    </div>
+                                    <TitleHighlightInput
+                                        id="judul_banner_bawah"
+                                        label="Judul Banner Bawah"
+                                        value={bannerForm.data.judul_banner_bawah}
+                                        onChange={(val) => bannerForm.setData('judul_banner_bawah', val)}
+                                        error={bannerForm.errors.judul_banner_bawah}
+                                        placeholder="Masukkan judul banner ajakan bawah..."
+                                    />
 
                                     <div>
                                         <div className="flex items-center justify-between mb-1.5">
@@ -818,7 +801,9 @@ export default function BerandaIndex({ title, beranda }) {
                                         Hero Banner Beranda
                                     </span>
                                     <h3 className="text-xl sm:text-2xl font-bold leading-tight">
-                                        {heroForm.data.judul_hero || 'Judul hero banner belum diisi'}
+                                        {renderHeroTitle(
+                                            heroForm.data.judul_hero || 'Judul hero banner belum diisi'
+                                        )}
                                     </h3>
                                     <p className="text-sm text-brand-100 leading-relaxed">
                                         {heroForm.data.subjudul_hero || 'Subjudul hero banner belum diisi.'}
@@ -858,8 +843,14 @@ export default function BerandaIndex({ title, beranda }) {
                                         Sambutan Kepala Sekolah
                                     </span>
                                     <h4 className="text-base sm:text-lg font-bold text-content-primary">
-                                        {sambutanForm.data.nama_kepala_sekolah || 'Nama kepala sekolah belum diisi'}
+                                        {renderHeroTitle(
+                                            sambutanForm.data.judul_sambutan ||
+                                                'Sambutan Kepala Sekolah SMK PGRI Gumelar'
+                                        )}
                                     </h4>
+                                    <p className="text-sm font-semibold text-content-primary">
+                                        {sambutanForm.data.nama_kepala_sekolah || 'Nama kepala sekolah belum diisi'}
+                                    </p>
                                     <p className="text-sm text-content-secondary leading-relaxed whitespace-pre-line">
                                         {sambutanForm.data.teks_sambutan || 'Teks sambutan belum diisi.'}
                                     </p>
@@ -877,7 +868,9 @@ export default function BerandaIndex({ title, beranda }) {
                                 )}
                                 <div className="relative z-10 max-w-2xl space-y-2">
                                     <h4 className="text-lg sm:text-xl font-bold">
-                                        {bannerForm.data.judul_banner_bawah || 'Judul banner bawah belum diisi'}
+                                        {renderHeroTitle(
+                                            bannerForm.data.judul_banner_bawah || 'Judul banner bawah belum diisi'
+                                        )}
                                     </h4>
                                     <p className="text-sm text-brand-100 leading-relaxed">
                                         {bannerForm.data.subjudul_banner_bawah || 'Subjudul banner bawah belum diisi.'}
