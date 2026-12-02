@@ -3,6 +3,7 @@
 use App\Http\Controllers\Public\AkademikController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\SpmbController;
+use App\Http\Controllers\Public\TracerStudyController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -51,6 +52,13 @@ Route::prefix('spmb')->name('spmb.')->group(function () {
     Route::get('/sukses/{nomor_registrasi}', [SpmbController::class, 'sukses'])->name('sukses');
     Route::get('/bukti/{nomor_registrasi}', [SpmbController::class, 'cetakBukti'])->name('cetak-bukti');
     Route::get('/cek-status', [SpmbController::class, 'cekStatus'])->name('cek-status');
+});
+
+// Modul Tracer Study Alumni Publik
+Route::prefix('tracer-study')->name('tracer-study.')->group(function () {
+    Route::get('/', [TracerStudyController::class, 'index'])->name('index');
+    Route::post('/verify-passkey', [TracerStudyController::class, 'verifyPasskey'])->name('verify-passkey');
+    Route::post('/', [TracerStudyController::class, 'store'])->name('store');
 });
 
 /*

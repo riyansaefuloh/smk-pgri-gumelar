@@ -64,6 +64,11 @@ class HalamanHeaderSeeder extends Seeder
                 'subjudul_header' => 'Bagikan informasi tentang perjalananmu setelah lulus dari SMK PGRI Gumelar. Melalui Tracer Study, sekolah dapat mengetahui perkembangan alumni, mulai dari status pekerjaan hingga pendidikan lanjutan.',
             ],
             [
+                'kode_halaman'   => 'tracer_testimoni',
+                'judul_header'   => '{Pengalaman} Mereka, {Inspirasi} untuk Kita',
+                'subjudul_header' => 'Simak pengalaman alumni SMK PGRI Gumelar setelah lulus dan bagaimana pembelajaran di sekolah menjadi bekal untuk melangkah ke masa depan.',
+            ],
+            [
                 'kode_halaman'   => 'mapel_pilihan',
                 'judul_header'   => 'Temukan {Minat} dan Kembangkan {Keahlian Pilihanmu}',
                 'subjudul_header' => 'Kurikulum Merdeka Fase F (Kelas XI & XII) menghadirkan mata pelajaran pilihan untuk membekali siswa Teknik Sepeda Motor dengan keahlian bisnis dan teknologi digital.',
