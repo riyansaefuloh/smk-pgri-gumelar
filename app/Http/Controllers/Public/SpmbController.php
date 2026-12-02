@@ -27,7 +27,16 @@ class SpmbController extends Controller
             ->orderBy('tanggal_buka', 'asc')
             ->first();
 
-        $semuaGelombang = SpmbGelombang::orderBy('tanggal_buka', 'asc')->get();
+        // Tampilkan gelombang hanya jika sudah ada gelombang yang diaktifkan (Dibuka) di CMS;
+        // jika belum ada yang aktif, publik tetap menampilkan kartu "Pendaftaran Belum Dibuka".
+        $tahunAjaranTampil = $gelombangAktif?->tahun_ajaran
+            ?? SpmbGelombang::where('status_gelombang_buka', true)->value('tahun_ajaran');
+
+        $semuaGelombang = $tahunAjaranTampil
+            ? SpmbGelombang::where('tahun_ajaran', $tahunAjaranTampil)
+                ->orderBy('tanggal_buka', 'asc')
+                ->get()
+            : collect();
 
         return Inertia::render('Public/Spmb/Index', [
             'halaman'         => $halaman,

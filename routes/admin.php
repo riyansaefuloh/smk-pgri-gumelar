@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\AlumniTracerController;
 use App\Http\Controllers\Admin\BerandaController;
 use App\Http\Controllers\Admin\BeritaController;
 use App\Http\Controllers\Admin\GuruController;
 use App\Http\Controllers\Admin\KalenderAkademikController;
 use App\Http\Controllers\Admin\KesiswaanController;
+use App\Http\Controllers\Admin\KodeAlumniController;
 use App\Http\Controllers\Admin\LowonganKerjaController;
 use App\Http\Controllers\Admin\MapelPilihanController;
 use App\Http\Controllers\Admin\MitraDudiController;
@@ -180,17 +182,17 @@ Route::patch('/lowongan-kerja/{lowongan}/toggle', [LowonganKerjaController::clas
 Route::delete('/lowongan-kerja/{lowongan}', [LowonganKerjaController::class, 'destroy'])->name('lowongan-kerja.destroy');
 
 // 8. Tracer Study
-Route::get('/kode-alumni', fn() => Inertia::render('Admin/ModuleScaffold', [
-    'title'       => 'Kode Alumni',
-    'category'    => '8. Tracer Study',
-    'description' => 'Generate dan kelola kode validasi unik (passkey) kuesioner alumni.',
-]))->name('kode-alumni');
+Route::get('/kode-alumni', [KodeAlumniController::class, 'index'])->name('kode-alumni');
+Route::post('/kode-alumni', [KodeAlumniController::class, 'store'])->name('kode-alumni.store');
+Route::put('/kode-alumni/{kodeAlumni}', [KodeAlumniController::class, 'update'])->name('kode-alumni.update');
+Route::delete('/kode-alumni/{kodeAlumni}', [KodeAlumniController::class, 'destroy'])->name('kode-alumni.destroy');
 
-Route::get('/alumni-tracer', fn() => Inertia::render('Admin/ModuleScaffold', [
-    'title'       => 'Respon & Testimoni',
-    'category'    => '8. Tracer Study',
-    'description' => 'Tinjau respon kuesioner penelusuran lulusan dan kelola moderasi testimoni alumni.',
-]))->name('alumni-tracer');
+Route::get('/alumni-tracer', [AlumniTracerController::class, 'index'])->name('alumni-tracer');
+Route::put('/alumni-tracer/header', [AlumniTracerController::class, 'updateHeader'])->name('alumni-tracer.header.update');
+Route::put('/alumni-tracer/testimoni-header', [AlumniTracerController::class, 'updateTestimoniHeader'])->name('alumni-tracer.testimoni-header.update');
+Route::get('/alumni-tracer/export', [AlumniTracerController::class, 'exportExcel'])->name('alumni-tracer.export');
+Route::patch('/alumni-tracer/{alumniTracer}/toggle-beranda', [AlumniTracerController::class, 'toggleBeranda'])->name('alumni-tracer.toggle-beranda');
+Route::delete('/alumni-tracer/{alumniTracer}', [AlumniTracerController::class, 'destroy'])->name('alumni-tracer.destroy');
 
 // 9. Pengaturan & Sistem
 Route::get('/halaman-header', fn() => Inertia::render('Admin/ModuleScaffold', [
