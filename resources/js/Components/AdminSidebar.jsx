@@ -135,7 +135,7 @@ export default function AdminSidebar({
 
             {/* Sidebar Element (Lebar Proporsional 240px, atau Compact 68px saat Collapsed) */}
             <aside
-                className={`fixed top-0 bottom-0 left-0 z-50 bg-white border-r border-[#eaecf0] flex flex-col transition-all duration-300 ease-in-out lg:static lg:translate-x-0 ${
+                className={`fixed top-0 bottom-0 left-0 z-50 bg-white border-r border-[#eaecf0] flex flex-col transition-all duration-300 ease-in-out lg:sticky lg:top-0 lg:bottom-auto lg:h-screen lg:shrink-0 lg:translate-x-0 ${
                     isOpen ? 'translate-x-0' : '-translate-x-full'
                 } ${isCollapsed ? 'w-[68px]' : 'w-[240px]'}`}
             >

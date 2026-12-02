@@ -45,10 +45,12 @@ Route::get('/karya', [HomeController::class, 'karya'])->name('karya.index');
 // Modul SPMB (PPDB Online) Publik
 Route::prefix('spmb')->name('spmb.')->group(function () {
     Route::get('/', [SpmbController::class, 'index'])->name('index');
+    Route::get('/unduh-brosur', [SpmbController::class, 'unduhBrosur'])->name('unduh-brosur');
     Route::get('/daftar', [SpmbController::class, 'daftar'])->name('daftar');
     Route::post('/daftar', [SpmbController::class, 'store'])->name('store');
     Route::get('/sukses/{nomor_registrasi}', [SpmbController::class, 'sukses'])->name('sukses');
     Route::get('/bukti/{nomor_registrasi}', [SpmbController::class, 'cetakBukti'])->name('cetak-bukti');
+    Route::get('/cek-status', [SpmbController::class, 'cekStatus'])->name('cek-status');
 });
 
 /*

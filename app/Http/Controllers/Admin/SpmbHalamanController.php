@@ -72,7 +72,9 @@ class SpmbHalamanController extends Controller
                 }
             }
 
-            $storedPdf = $request->file('file_brosur_pdf')->store('documents/spmb', 'public');
+            $file = $request->file('file_brosur_pdf');
+            $originalName = $file->getClientOriginalName();
+            $storedPdf = $file->storeAs('documents/spmb', $originalName, 'public');
             $validated['file_brosur_pdf'] = '/storage/' . $storedPdf;
         } else {
             unset($validated['file_brosur_pdf']);
@@ -227,7 +229,9 @@ class SpmbHalamanController extends Controller
                 }
             }
 
-            $storedPdf = $request->file('file_brosur_pdf')->store('documents/spmb', 'public');
+            $file = $request->file('file_brosur_pdf');
+            $originalName = $file->getClientOriginalName();
+            $storedPdf = $file->storeAs('documents/spmb', $originalName, 'public');
             $validated['file_brosur_pdf'] = '/storage/' . $storedPdf;
         } else {
             unset($validated['file_brosur_pdf']);

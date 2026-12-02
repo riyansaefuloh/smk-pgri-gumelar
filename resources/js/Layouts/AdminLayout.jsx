@@ -53,7 +53,7 @@ export default function AdminLayout({
             />
 
             {/* 2. Area Kerja Konten Utama dengan Skema Topbar IDDS */}
-            <div className="flex-1 flex flex-col min-w-0 min-h-screen overflow-hidden">
+            <div className="flex-1 flex flex-col min-w-0 min-h-screen overflow-x-clip">
                 {/* Topbar IDDS: Breadcrumb di kiri, Quick Link + Profil User di kanan */}
                 <AdminTopbar
                     title={title}
