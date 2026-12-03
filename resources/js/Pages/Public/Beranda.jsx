@@ -1,8 +1,258 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { Link } from '@inertiajs/react';
-import { IconArrowRight, IconSchool } from '@tabler/icons-react';
+import {
+    IconArrowLeft,
+    IconArrowRight,
+    IconBuildingFactory2,
+    IconCalendar,
+    IconClock,
+    IconSchool,
+    IconUser,
+    IconX,
+} from '@tabler/icons-react';
 import { renderHeroTitle } from '@/Utils/textHighlight';
+
+const FALLBACK_KARYA_IMAGES = [
+    'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=80',
+];
+
+const FALLBACK_EKSKUL_IMAGES = [
+    'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80',
+];
+
+const FALLBACK_BERITA_IMAGE =
+    'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80';
+
+function formatTanggalIndo(raw) {
+    if (!raw) return '';
+    const iso = String(raw).slice(0, 10);
+    const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const parsed = match
+        ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+        : new Date(raw);
+    if (Number.isNaN(parsed.getTime())) return iso;
+    return parsed.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    });
+}
+
+function stripHtmlText(html) {
+    if (!html) return '';
+    return String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function parseArrayJson(raw) {
+    if (Array.isArray(raw)) return raw;
+    if (typeof raw !== 'string' || !raw.trim()) return [];
+    try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+function getAlumniRoleText(alumni) {
+    if (alumni.nama_tempat_kerja) {
+        return alumni.posisi_pekerjaan
+            ? `${alumni.posisi_pekerjaan} ${alumni.nama_tempat_kerja}`
+            : alumni.nama_tempat_kerja;
+    }
+    if (alumni.nama_kampus) {
+        return alumni.program_studi
+            ? `${alumni.program_studi} - ${alumni.nama_kampus}`
+            : alumni.nama_kampus;
+    }
+    if (alumni.nama_usaha_bidang) {
+        return alumni.nama_usaha_bidang;
+    }
+    return '';
+}
+
+function getAlumniMetaLine(alumni) {
+    const alumniLabel = [
+        'Alumni',
+        alumni.program_keahlian || '',
+        alumni.tahun_kelulusan || '',
+    ]
+        .filter(Boolean)
+        .join(' ');
+    const roleLabel = getAlumniRoleText(alumni);
+    return roleLabel ? `${alumniLabel} | ${roleLabel}` : alumniLabel;
+}
+
+function buildWavyCardPath(seed = 1) {
+    const W = 540;
+    const H = 270;
+    const inset = 8;
+    const r = 18;
+    const x0 = inset;
+    const x1 = W - inset;
+    const y0 = inset;
+    const y1 = H - inset;
+    const pts = [];
+
+    const pushEdge = (ax, ay, bx, by, nx, ny, steps) => {
+        for (let i = 0; i < steps; i++) {
+            const t = i / steps;
+            pts.push({
+                x: ax + (bx - ax) * t,
+                y: ay + (by - ay) * t,
+                nx,
+                ny,
+                corner: false,
+            });
+        }
+    };
+
+    const pushCorner = (cx, cy, startDeg, endDeg, steps) => {
+        for (let i = 0; i < steps; i++) {
+            const a = ((startDeg + (endDeg - startDeg) * (i / steps)) * Math.PI) / 180;
+            pts.push({
+                x: cx + r * Math.cos(a),
+                y: cy + r * Math.sin(a),
+                nx: Math.cos(a),
+                ny: Math.sin(a),
+                corner: true,
+            });
+        }
+    };
+
+    pushEdge(x0 + r, y0, x1 - r, y0, 0, -1, 44);
+    pushCorner(x1 - r, y0 + r, -90, 0, 3);
+    pushEdge(x1, y0 + r, x1, y1 - r, 1, 0, 20);
+    pushCorner(x1 - r, y1 - r, 0, 90, 3);
+    pushEdge(x1 - r, y1, x0 + r, y1, 0, 1, 44);
+    pushCorner(x0 + r, y1 - r, 90, 180, 3);
+    pushEdge(x0, y1 - r, x0, y0 + r, -1, 0, 20);
+    pushCorner(x0 + r, y0 + r, 180, 270, 3);
+
+    const displaced = pts.map((p, idx) => {
+        const w1 = Math.sin(idx * 1.05 + seed * 1.7);
+        const w2 = Math.sin(idx * 1.63 + seed * 3.1);
+        const w3 = Math.cos(idx * 0.47 + seed * 0.9);
+        const amp = p.corner ? 1.0 : 3.1;
+        const dn = (w1 * 0.5 + w2 * 0.32 + w3 * 0.18) * amp;
+        return {
+            x: p.x + p.nx * dn,
+            y: p.y + p.ny * dn,
+        };
+    });
+
+    const n = displaced.length;
+    let d = `M ${displaced[0].x.toFixed(2)} ${displaced[0].y.toFixed(2)}`;
+    for (let i = 0; i < n; i++) {
+        const p0 = displaced[(i - 1 + n) % n];
+        const p1 = displaced[i];
+        const p2 = displaced[(i + 1) % n];
+        const p3 = displaced[(i + 2) % n];
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        d += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+    }
+    return `${d} Z`;
+}
+
+const TESTIMONI_WAVY_PATHS = {
+    left: buildWavyCardPath(1.3),
+    center: buildWavyCardPath(2.7),
+    right: buildWavyCardPath(4.1),
+};
+
+function TestimoniQuoteCard({ alumni, featured = false, onClick = null, variant = 'center' }) {
+    const Wrapper = onClick ? 'button' : 'div';
+    const wavyPath = TESTIMONI_WAVY_PATHS[variant] || TESTIMONI_WAVY_PATHS.center;
+
+    return (
+        <Wrapper
+            {...(onClick ? { type: 'button', onClick } : {})}
+            className={`relative w-full flex flex-col justify-between text-left transition-all duration-300 ${
+                featured
+                    ? 'min-h-[250px] sm:min-h-[272px] p-8 sm:p-11 gap-6'
+                    : 'min-h-[234px] sm:min-h-[252px] p-7 sm:p-9 gap-5 opacity-90 hover:opacity-100 cursor-pointer'
+            }`}
+        >
+            {/* Latar Bentuk Kartu dengan Garis Bergelombang Tidak Teratur */}
+            <svg
+                viewBox="0 0 540 270"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
+                style={
+                    featured
+                        ? {
+                              filter: 'drop-shadow(0 20px 36px rgba(15, 23, 42, 0.16)) drop-shadow(0 6px 14px rgba(15, 23, 42, 0.09)) drop-shadow(0 0 18px rgba(15, 23, 42, 0.05))',
+                          }
+                        : undefined
+                }
+            >
+                <path
+                    d={wavyPath}
+                    fill="#FFFFFF"
+                    stroke={featured ? '#E2E8F0' : '#D8E0EB'}
+                    strokeOpacity={featured ? '0.65' : '1'}
+                    strokeWidth={featured ? '1' : '1.35'}
+                    vectorEffect="non-scaling-stroke"
+                />
+            </svg>
+
+            <p
+                className={`relative z-10 font-body italic leading-relaxed ${
+                    featured
+                        ? 'text-sm sm:text-[15.5px] text-[#1E293B]'
+                        : 'text-sm sm:text-[15px] text-[#334155]'
+                }`}
+            >
+                “{alumni.isi_testimoni_alumni}”
+            </p>
+
+            <div className="relative z-10 flex items-center justify-between gap-4 pt-2">
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-11 h-11 rounded-full bg-[#EEF2FF] text-[#4F6DF5] overflow-hidden flex items-center justify-center shrink-0">
+                        {alumni.foto_profil_alumni ? (
+                            <img
+                                src={alumni.foto_profil_alumni}
+                                alt={alumni.nama_lengkap_alumni}
+                                className="w-full h-full object-cover"
+                            />
+                        ) : (
+                            <IconUser size={20} />
+                        )}
+                    </div>
+                    <div className="min-w-0">
+                        <h3 className="font-heading text-sm sm:text-base font-bold text-[#1f1f1f] truncate">
+                            {alumni.nama_lengkap_alumni}
+                        </h3>
+                        <p className="font-body text-xs text-[#64748B] truncate">
+                            {getAlumniMetaLine(alumni)}
+                        </p>
+                    </div>
+                </div>
+
+                <svg
+                    width="44"
+                    height="34"
+                    viewBox="0 0 46 36"
+                    fill="currentColor"
+                    className="text-[#DFE6FF] shrink-0 hidden sm:block"
+                    aria-hidden="true"
+                >
+                    <path d="M10.5 34C4.7 34 0 29.3 0 23.5C0 16.4 4.8 9.2 13.8 2L17.2 6.2C11.7 10.6 9.3 14.3 9 17.6C9.5 17.4 10.1 17.3 10.8 17.3C15.9 17.3 19.8 21.1 19.8 25.8C19.8 30.5 15.8 34 10.5 34ZM36.2 34C30.4 34 25.7 29.3 25.7 23.5C25.7 16.4 30.5 9.2 39.5 2L42.9 6.2C37.4 10.6 35 14.3 34.7 17.6C35.2 17.4 35.8 17.3 36.5 17.3C41.6 17.3 45.5 21.1 45.5 25.8C45.5 30.5 41.5 34 36.2 34Z" />
+                </svg>
+            </div>
+        </Wrapper>
+    );
+}
 
 /**
  * Sorot kata dari tag {kata} CMS atau fallback kata kunci dengan warna #4F6DF5.
@@ -28,11 +278,54 @@ function renderHighlightedTitle(title, keywords = []) {
     );
 }
 
-export default function Beranda({ beranda }) {
+export default function Beranda({
+    beranda,
+    jurusan = [],
+    karya_terbaru = [],
+    ekstrakurikuler = [],
+    berita_terbaru = [],
+    mitra_dudi = [],
+    testimoni_alumni = [],
+}) {
     const [heroImgFailed, setHeroImgFailed] = useState(false);
     const [kepsekImgFailed, setKepsekImgFailed] = useState(false);
     const [bannerImgFailed, setBannerImgFailed] = useState(false);
     const [sambutanExpanded, setSambutanExpanded] = useState(false);
+    const [previewKarya, setPreviewKarya] = useState(null);
+    const [previewEkskul, setPreviewEkskul] = useState(null);
+    const [activeTestimoniIdx, setActiveTestimoniIdx] = useState(0);
+
+    const totalTestimoni = Array.isArray(testimoni_alumni) ? testimoni_alumni.length : 0;
+    const safeTestimoniIdx = totalTestimoni > 0 ? activeTestimoniIdx % totalTestimoni : 0;
+
+    const handlePrevTestimoni = () => {
+        if (totalTestimoni <= 1) return;
+        setActiveTestimoniIdx((prev) => (prev - 1 + totalTestimoni) % totalTestimoni);
+    };
+
+    const handleNextTestimoni = () => {
+        if (totalTestimoni <= 1) return;
+        setActiveTestimoniIdx((prev) => (prev + 1) % totalTestimoni);
+    };
+
+    useEffect(() => {
+        if (!previewKarya && !previewEkskul) return undefined;
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        const onKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setPreviewKarya(null);
+                setPreviewEkskul(null);
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+
+        return () => {
+            document.body.style.overflow = prevOverflow;
+            window.removeEventListener('keydown', onKeyDown);
+        };
+    }, [previewKarya, previewEkskul]);
 
     const dataBeranda = beranda || {
         judul_hero: 'Membangun Generasi Terampil dan Siap Menghadapi Masa Depan',
@@ -214,6 +507,616 @@ export default function Beranda({ beranda }) {
                 </div>
             </section>
 
+            {/* 1. PROGRAM KEAHLIAN */}
+            <section className="py-16 lg:py-24 bg-[#F8FAFC] border-t border-stroke-card">
+                <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
+                    {/* Header Rata Tengah selaras Halaman Program Keahlian */}
+                    <div className="text-center max-w-3xl mx-auto space-y-3">
+                        <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                            Program Keahlian
+                        </span>
+                        <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1f1f1f] tracking-tight">
+                            {renderHighlightedTitle(
+                                'Temukan {Minat} dan Kembangkan {Keahlianmu}',
+                                ['Minat', 'Keahlianmu']
+                            )}
+                        </h2>
+                        <p className="font-body text-sm sm:text-base text-[#525252] max-w-2xl mx-auto leading-relaxed">
+                            SMK PGRI Gumelar menghadirkan pembelajaran kejuruan yang berfokus pada pengembangan
+                            pengetahuan dan keterampilan sesuai bidang keahlian.
+                        </p>
+                    </div>
+
+                    {jurusan.length === 0 ? (
+                        <div className="mt-12 rounded-2xl border border-dashed border-stroke-card bg-white p-8 text-center text-sm text-[#525252]">
+                            Data program keahlian belum tersedia.
+                        </div>
+                    ) : (
+                        <div className="mt-12 lg:mt-16 space-y-20">
+                            {jurusan.map((item, index) => {
+                                const poinList = parseArrayJson(item.poin_kompetensi);
+                                const namaTampil =
+                                    item.nama_program_keahlian?.replace(/\s*\([A-Z0-9]+\)$/i, '') ||
+                                    item.nama_program_keahlian;
+
+                                return (
+                                    <div
+                                        key={item.id || index}
+                                        className="flex flex-col lg:flex-row items-stretch gap-8 lg:gap-12 xl:gap-20"
+                                    >
+                                        {/* Kolom Visual (Kiri) */}
+                                        <div className="w-full lg:w-[480px] xl:w-[500px] shrink-0">
+                                            <div className="relative w-full aspect-[500/561] lg:aspect-auto lg:h-[561px] rounded-[32px] overflow-hidden shadow-sm group bg-[#EEF2FF]">
+                                                <img
+                                                    src={
+                                                        item.foto_jurusan ||
+                                                        'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80'
+                                                    }
+                                                    alt={item.nama_program_keahlian}
+                                                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                                                    onError={(e) => {
+                                                        e.target.onerror = null;
+                                                        e.target.src =
+                                                            'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80';
+                                                    }}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {/* Kolom Informasi (Kanan) */}
+                                        <div className="flex-1 flex flex-col justify-between gap-6 lg:gap-0 py-0 lg:min-h-[561px]">
+                                            <div>
+                                                <h3 className="text-2xl sm:text-3xl lg:text-[28px] font-bold text-[#252525] font-heading leading-tight">
+                                                    {namaTampil}
+                                                </h3>
+                                                {item.deskripsi_jurusan && (
+                                                    <p className="text-sm sm:text-[15px] text-[rgba(37,37,37,0.7)] mt-3 leading-relaxed font-body">
+                                                        {item.deskripsi_jurusan}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            {/* Poin Kompetensi Berbasis Nomor Lingkaran */}
+                                            {poinList.length > 0 && (
+                                                <div className="space-y-4 pt-1">
+                                                    {poinList.map((poin, pIdx) => {
+                                                        const judulPoin =
+                                                            typeof poin === 'object' ? poin.judul || poin.nama : poin;
+                                                        const deskPoin =
+                                                            typeof poin === 'object' ? poin.deskripsi : null;
+
+                                                        return (
+                                                            <div
+                                                                key={pIdx}
+                                                                className="flex items-start gap-4"
+                                                            >
+                                                                <div className="w-11 h-11 rounded-full bg-[#EEF2FF] text-[#4F6DF5] flex items-center justify-center shrink-0 mt-0.5 font-heading font-bold text-sm tracking-tight">
+                                                                    {String(pIdx + 1).padStart(2, '0')}
+                                                                </div>
+                                                                <div className="text-sm">
+                                                                    <h4 className="font-bold text-[#252525] font-heading text-sm sm:text-base leading-tight">
+                                                                        {judulPoin}
+                                                                    </h4>
+                                                                    {deskPoin && (
+                                                                        <p className="text-[rgba(37,37,37,0.7)] text-xs sm:text-[13px] mt-1 leading-relaxed font-body">
+                                                                            {deskPoin}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
+
+                                            {/* Prospek Karier */}
+                                            {item.prospek_karier && (
+                                                <div className="pt-1">
+                                                    <h4 className="font-bold text-[#252525] text-sm sm:text-base font-heading">
+                                                        Prospek Karier:
+                                                    </h4>
+                                                    <p className="text-xs sm:text-[13px] text-[rgba(37,37,37,0.7)] mt-1 leading-relaxed font-body">
+                                                        {item.prospek_karier}
+                                                    </p>
+                                                </div>
+                                            )}
+
+                                            {/* Tombol CTA Pelajari Lebih Lanjut */}
+                                            <div className="pt-2">
+                                                <Link
+                                                    href="/jurusan"
+                                                    className="inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white text-sm font-semibold shadow-md shadow-[#4F6DF5]/20 hover:shadow-lg transition-all"
+                                                >
+                                                    <span>Pelajari Lebih Lanjut</span>
+                                                    <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
+                                                        <IconArrowRight size={15} stroke={2.4} />
+                                                    </span>
+                                                </Link>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+            </section>
+
+            {/* 2. KARYA SISWA */}
+            <section className="py-16 lg:py-24 bg-white border-t border-stroke-card">
+                <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
+                    {/* Header Rata Tengah sesuai Desain */}
+                    <div className="text-center max-w-2xl mx-auto space-y-3">
+                        <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                            Karya Siswa
+                        </span>
+                        <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1f1f1f] tracking-tight">
+                            {renderHighlightedTitle('Eksplorasi {Karya} dan Kreativitas', ['Karya'])}
+                        </h2>
+                        <p className="font-body text-sm sm:text-base text-[#525252] leading-relaxed">
+                            Lihat berbagai kegiatan praktik dan karya siswa SMK PGRI Gumelar dalam mengembangkan
+                            keterampilan, kreativitas, dan pengalaman di bidang otomotif.
+                        </p>
+                        <div className="pt-2">
+                            <Link
+                                href="/karya"
+                                className="inline-flex items-center gap-3 pl-5 pr-1.5 py-1.5 rounded-full border border-[#4F6DF5]/50 hover:border-[#4F6DF5] bg-white hover:bg-[#EEF2FF]/60 text-[#4F6DF5] font-body text-sm font-medium transition-all shadow-xs"
+                            >
+                                <span>Lihat Semua Karya</span>
+                                <span className="w-7 h-7 rounded-full bg-[#4F6DF5] text-white flex items-center justify-center shrink-0">
+                                    <IconArrowRight size={15} stroke={2.4} />
+                                </span>
+                            </Link>
+                        </div>
+                    </div>
+
+                    {karya_terbaru.length === 0 ? (
+                        <div className="mt-10 rounded-2xl border border-dashed border-stroke-card bg-[#F8FAFC] p-8 text-center text-sm text-[#525252]">
+                            Belum ada karya siswa yang dipublikasikan.
+                        </div>
+                    ) : (
+                        <div className="mt-10 lg:mt-14 pb-4 lg:pb-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7 items-start">
+                            {karya_terbaru.slice(0, 4).map((item, idx) => {
+                                const kategoriNama = item.kategori_karya?.nama_kategori || 'Karya Siswa';
+                                const fallbackImg = FALLBACK_KARYA_IMAGES[idx % FALLBACK_KARYA_IMAGES.length];
+                                const staggerClass = idx % 2 === 0 ? 'lg:translate-y-8' : 'lg:translate-y-0';
+
+                                return (
+                                    <button
+                                        key={item.id || idx}
+                                        type="button"
+                                        onClick={() => setPreviewKarya(item)}
+                                        className={`relative aspect-[3/4] w-full rounded-3xl overflow-hidden bg-slate-900 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.35)] hover:shadow-[0_24px_48px_-12px_rgba(15,23,42,0.48)] transition-all duration-300 group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6DF5]/50 ${staggerClass}`}
+                                    >
+                                        {/* Gambar Full-Bleed */}
+                                        <img
+                                            src={item.foto_karya || fallbackImg}
+                                            alt={item.judul_karya}
+                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                            onError={(e) => {
+                                                e.target.onerror = null;
+                                                e.target.src = fallbackImg;
+                                            }}
+                                        />
+
+                                        {/* Scrim Gelap Bawah (Meningkat saat hover agar deskripsi terbaca jelas) */}
+                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent group-hover:from-slate-950/95 group-hover:via-slate-950/65 transition-colors duration-300" />
+
+                                        {/* Konten Overlay Bawah */}
+                                        <div className="absolute inset-x-0 bottom-0 p-6 flex flex-col justify-end">
+                                            <span className="font-badge inline-block w-fit px-3.5 py-1 rounded-full text-xs font-medium bg-slate-950/55 backdrop-blur-xs text-[#93C5FD] border border-[#4F6DF5]/80">
+                                                {kategoriNama}
+                                            </span>
+
+                                            <h3 className="mt-3 text-base sm:text-lg font-bold text-white font-heading leading-snug line-clamp-2">
+                                                {item.judul_karya}
+                                            </h3>
+
+                                            {item.deskripsi_karya && (
+                                                <div className="max-h-0 opacity-0 group-hover:max-h-32 group-hover:opacity-100 group-hover:mt-2 transition-all duration-300 overflow-hidden">
+                                                    <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed font-body line-clamp-4">
+                                                        {item.deskripsi_karya}
+                                                    </p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+            </section>
+
+            {/* 3. EKSTRAKURIKULER */}
+            <section className="py-16 lg:py-24 bg-[#F8FAFC] border-t border-stroke-card">
+                <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
+                    {/* Header Rata Tengah sesuai Desain */}
+                    <div className="text-center max-w-2xl mx-auto space-y-3">
+                        <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                            Ekstrakurikuler
+                        </span>
+                        <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1f1f1f] tracking-tight leading-tight max-w-xl mx-auto">
+                            {renderHighlightedTitle(
+                                'Tempat Siswa {Menyalurkan Bakat} dan Membangun Karakter',
+                                ['Menyalurkan Bakat']
+                            )}
+                        </h2>
+                        <div className="pt-2">
+                            <Link
+                                href="/ekstrakurikuler"
+                                className="inline-flex items-center gap-3 pl-5 pr-1.5 py-1.5 rounded-full border border-[#4F6DF5]/50 hover:border-[#4F6DF5] bg-white hover:bg-[#EEF2FF]/60 text-[#4F6DF5] font-body text-sm font-medium transition-all shadow-xs"
+                            >
+                                <span>Lihat Semua Ekskul</span>
+                                <span className="w-7 h-7 rounded-full bg-[#4F6DF5] text-white flex items-center justify-center shrink-0">
+                                    <IconArrowRight size={15} stroke={2.4} />
+                                </span>
+                            </Link>
+                        </div>
+                    </div>
+
+                    {ekstrakurikuler.length === 0 ? (
+                        <div className="mt-10 rounded-2xl border border-dashed border-stroke-card bg-white p-8 text-center text-sm text-[#525252]">
+                            Belum ada data ekstrakurikuler yang aktif.
+                        </div>
+                    ) : (
+                        <div className="mt-10 lg:mt-14 pb-4 lg:pb-10 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-start">
+                            {ekstrakurikuler.slice(0, 3).map((item, idx) => {
+                                const kategoriLabel =
+                                    item.kategori_kesiswaan?.nama_kategori ||
+                                    item.kategori ||
+                                    'Ekstrakurikuler';
+                                const fallbackImg = FALLBACK_EKSKUL_IMAGES[idx % FALLBACK_EKSKUL_IMAGES.length];
+                                // Kartu tengah sedikit lebih tinggi posisinya dibanding kartu kiri & kanan
+                                const podiumClass = idx === 1 ? 'md:translate-y-0' : 'md:translate-y-8';
+
+                                return (
+                                    <button
+                                        key={item.id || idx}
+                                        type="button"
+                                        onClick={() => setPreviewEkskul(item)}
+                                        className={`relative aspect-[4/5] w-full rounded-3xl overflow-hidden bg-slate-900 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.35)] hover:shadow-[0_24px_48px_-12px_rgba(15,23,42,0.48)] transition-all duration-300 group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6DF5]/50 ${podiumClass}`}
+                                    >
+                                        {/* Gambar Full-Bleed */}
+                                        <img
+                                            src={item.foto_sampul || fallbackImg}
+                                            alt={item.nama_kegiatan}
+                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                            onError={(e) => {
+                                                e.target.onerror = null;
+                                                e.target.src = fallbackImg;
+                                            }}
+                                        />
+
+                                        {/* Scrim Gelap Bawah (Meningkat saat hover agar deskripsi terbaca jelas) */}
+                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent group-hover:from-slate-950/95 group-hover:via-slate-950/65 transition-colors duration-300" />
+
+                                        {/* Konten Overlay Bawah */}
+                                        <div className="absolute inset-x-0 bottom-0 p-6 flex flex-col justify-end">
+                                            <span className="font-badge inline-block w-fit px-3.5 py-1 rounded-full text-xs font-medium bg-slate-950/55 backdrop-blur-xs text-[#93C5FD] border border-[#4F6DF5]/80">
+                                                {kategoriLabel}
+                                            </span>
+
+                                            <h3 className="mt-3 text-base sm:text-lg font-bold text-white font-heading leading-snug line-clamp-2">
+                                                {item.nama_kegiatan}
+                                            </h3>
+
+                                            {item.deskripsi && (
+                                                <div className="max-h-0 opacity-0 group-hover:max-h-32 group-hover:opacity-100 group-hover:mt-2 transition-all duration-300 overflow-hidden">
+                                                    <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed font-body line-clamp-3">
+                                                        {item.deskripsi}
+                                                    </p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+            </section>
+
+            {/* 4. BERITA TERBARU */}
+            <section className="py-16 lg:py-24 bg-white border-t border-stroke-card">
+                <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
+                    {/* Header Dua Kolom + Tombol Tengah sesuai Desain */}
+                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                        <div className="space-y-2">
+                            <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                                Berita Sekolah
+                            </span>
+                            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1f1f1f] tracking-tight leading-tight">
+                                {renderHighlightedTitle('Informasi {Terbaru}', ['Terbaru'])}
+                                <br />
+                                dari SMK PGRI Gumelar
+                            </h2>
+                        </div>
+                        <p className="font-body text-sm sm:text-base text-[#525252] leading-relaxed md:max-w-md md:pt-5">
+                            Ikuti berbagai informasi, kegiatan, dan pengumuman terbaru seputar SMK PGRI
+                            Gumelar melalui halaman ini.
+                        </p>
+                    </div>
+
+                    <div className="mt-7 flex justify-center">
+                        <Link
+                            href="/berita"
+                            className="inline-flex items-center gap-3 pl-5 pr-1.5 py-1.5 rounded-full border border-[#4F6DF5]/50 hover:border-[#4F6DF5] bg-white hover:bg-[#EEF2FF]/60 text-[#4F6DF5] font-body text-sm font-medium transition-all shadow-xs"
+                        >
+                            <span>Lihat Semua Berita</span>
+                            <span className="w-7 h-7 rounded-full bg-[#4F6DF5] text-white flex items-center justify-center shrink-0">
+                                <IconArrowRight size={15} stroke={2.4} />
+                            </span>
+                        </Link>
+                    </div>
+
+                    {berita_terbaru.length === 0 ? (
+                        <div className="mt-10 rounded-2xl border border-dashed border-stroke-card bg-[#F8FAFC] p-8 text-center text-sm text-[#525252]">
+                            Belum ada berita atau pengumuman yang dipublikasikan.
+                        </div>
+                    ) : (
+                        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+                            {/* Kolom Kiri: 1 Kartu Berita Utama */}
+                            {(() => {
+                                const featured = berita_terbaru[0];
+                                const kategori = featured.kategori_berita?.nama_kategori || 'Berita';
+                                const tanggalTampil = formatTanggalIndo(featured.tanggal_publikasi);
+                                return (
+                                    <div className={berita_terbaru.length > 1 ? 'lg:col-span-6' : 'lg:col-span-12'}>
+                                        <Link
+                                            href={`/berita/${featured.slug_berita || featured.id}`}
+                                            className="group h-full bg-white rounded-2xl overflow-hidden flex flex-col hover:shadow-md transition-all duration-200"
+                                        >
+                                            <div className="h-52 sm:h-56 lg:h-60 rounded-t-2xl rounded-b-none bg-[#F8FAFC] overflow-hidden shrink-0">
+                                                <img
+                                                    src={featured.gambar_sampul_berita || FALLBACK_BERITA_IMAGE}
+                                                    alt={featured.judul_berita}
+                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                    onError={(e) => {
+                                                        e.target.onerror = null;
+                                                        e.target.src = FALLBACK_BERITA_IMAGE;
+                                                    }}
+                                                />
+                                            </div>
+                                            <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                                                <div className="space-y-2.5">
+                                                    <div className="flex items-center justify-between gap-3">
+                                                        <span className="font-badge inline-block px-3 py-0.5 rounded-full text-xs font-medium bg-[#EEF2FF] text-[#4F6DF5]">
+                                                            {kategori}
+                                                        </span>
+                                                        {tanggalTampil && (
+                                                            <span className="flex items-center gap-1.5 text-xs text-[#525252]">
+                                                                <IconCalendar size={14} className="text-[#94A3B8]" />
+                                                                <span>{tanggalTampil}</span>
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    <h3 className="font-heading text-base sm:text-lg font-bold text-[#1f1f1f] group-hover:text-[#4F6DF5] transition-colors leading-snug line-clamp-2">
+                                                        {featured.judul_berita}
+                                                    </h3>
+
+                                                    {featured.isi_konten_berita && (
+                                                        <p className="font-body text-xs sm:text-sm text-[#525252] line-clamp-2 leading-relaxed">
+                                                            {stripHtmlText(featured.isi_konten_berita)}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                <div className="flex items-center gap-2 pt-1 text-xs font-medium text-[#525252]">
+                                                    <span className="w-5 h-5 rounded-full bg-[#1f1f1f] text-white flex items-center justify-center shrink-0">
+                                                        <IconUser size={12} />
+                                                    </span>
+                                                    <span>Admin Sekolah</span>
+                                                </div>
+                                            </div>
+                                        </Link>
+                                    </div>
+                                );
+                            })()}
+
+                            {/* Kolom Kanan: 2 Kartu Berita Horizontal */}
+                            {berita_terbaru.length > 1 && (
+                                <div className="lg:col-span-6 grid grid-cols-1 gap-5">
+                                    {berita_terbaru.slice(1, 3).map((item) => {
+                                        const kategori = item.kategori_berita?.nama_kategori || 'Berita';
+                                        const tanggalTampil = formatTanggalIndo(item.tanggal_publikasi);
+                                        return (
+                                            <Link
+                                                key={item.id}
+                                                href={`/berita/${item.slug_berita || item.id}`}
+                                                className="group bg-white rounded-2xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 hover:shadow-md transition-all duration-200"
+                                            >
+                                                <div className="sm:col-span-5 h-44 sm:h-full rounded-t-2xl rounded-b-none sm:rounded-l-2xl sm:rounded-r-none bg-[#F8FAFC] overflow-hidden">
+                                                    <img
+                                                        src={item.gambar_sampul_berita || FALLBACK_BERITA_IMAGE}
+                                                        alt={item.judul_berita}
+                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                        onError={(e) => {
+                                                            e.target.onerror = null;
+                                                            e.target.src = FALLBACK_BERITA_IMAGE;
+                                                        }}
+                                                    />
+                                                </div>
+                                                <div className="sm:col-span-7 p-4 sm:p-5 flex flex-col justify-center gap-2.5">
+                                                    <div className="flex items-center justify-between gap-2">
+                                                        <span className="font-badge inline-block px-3 py-0.5 rounded-full text-xs font-medium bg-[#EEF2FF] text-[#4F6DF5]">
+                                                            {kategori}
+                                                        </span>
+                                                        {tanggalTampil && (
+                                                            <span className="flex items-center gap-1.5 text-xs text-[#525252]">
+                                                                <IconCalendar size={14} className="text-[#94A3B8]" />
+                                                                <span>{tanggalTampil}</span>
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    <h3 className="font-heading text-sm sm:text-base font-bold text-[#1f1f1f] group-hover:text-[#4F6DF5] transition-colors leading-snug line-clamp-2">
+                                                        {item.judul_berita}
+                                                    </h3>
+
+                                                    {item.isi_konten_berita && (
+                                                        <p className="font-body text-xs text-[#525252] line-clamp-2 leading-relaxed">
+                                                            {stripHtmlText(item.isi_konten_berita)}
+                                                        </p>
+                                                    )}
+
+                                                    <div className="flex items-center gap-2 pt-0.5 text-xs font-medium text-[#525252]">
+                                                        <span className="w-5 h-5 rounded-full bg-[#1f1f1f] text-white flex items-center justify-center shrink-0">
+                                                            <IconUser size={12} />
+                                                        </span>
+                                                        <span>Admin Sekolah</span>
+                                                    </div>
+                                                </div>
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+            </section>
+
+            {/* 5. MITRA DUDI */}
+            <section className="py-14 lg:py-20 bg-[#F8FAFC] border-t border-stroke-card">
+                <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
+                    <div className="text-center max-w-2xl mx-auto space-y-2">
+                        <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                            Kemitraan Industri
+                        </span>
+                        <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#1f1f1f] tracking-tight">
+                            {renderHighlightedTitle('Mitra {Industri} & Dunia Kerja', ['Industri'])}
+                        </h2>
+                    </div>
+
+                    {mitra_dudi.length === 0 ? (
+                        <div className="rounded-2xl border border-dashed border-stroke-card bg-white p-8 text-center text-sm text-[#525252]">
+                            Belum ada data mitra industri (DUDI).
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                            {mitra_dudi.map((item) => (
+                                <div
+                                    key={item.id}
+                                    className="bg-white rounded-2xl border border-stroke-card p-4 flex flex-col items-center justify-center gap-2.5 text-center shadow-xs"
+                                >
+                                    <div className="w-full h-14 flex items-center justify-center">
+                                        {item.logo_mitra_industri ? (
+                                            <img
+                                                src={item.logo_mitra_industri}
+                                                alt={item.nama_mitra_industri}
+                                                className="max-h-full max-w-full object-contain"
+                                            />
+                                        ) : (
+                                            <IconBuildingFactory2 size={28} className="text-[#4F6DF5]" />
+                                        )}
+                                    </div>
+                                    <span className="font-body text-xs font-semibold text-[#1f1f1f] line-clamp-1">
+                                        {item.nama_mitra_industri}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </section>
+
+            {/* 6. TESTIMONI ALUMNI */}
+            <section className="py-16 lg:py-24 bg-white border-t border-stroke-card overflow-hidden">
+                <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
+                    {/* Header Rata Tengah sesuai Desain */}
+                    <div className="text-center max-w-2xl mx-auto space-y-3">
+                        <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                            Suara Alumni
+                        </span>
+                        <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1f1f1f] tracking-tight">
+                            {renderHighlightedTitle(
+                                '{Pengalaman} Mereka, {Inspirasi} untuk Kita',
+                                ['Pengalaman', 'Inspirasi']
+                            )}
+                        </h2>
+                        <p className="font-body text-sm sm:text-base text-[#525252] leading-relaxed">
+                            Simak pengalaman alumni SMK PGRI Gumelar setelah lulus dan bagaimana pembelajaran di
+                            sekolah menjadi bekal untuk melangkah ke masa depan.
+                        </p>
+                    </div>
+
+                    {totalTestimoni === 0 && (
+                        <div className="mt-10 rounded-2xl border border-dashed border-stroke-card bg-[#F8FAFC] p-8 text-center text-sm text-[#525252]">
+                            Belum ada testimoni alumni yang ditampilkan di beranda.
+                        </div>
+                    )}
+                </div>
+
+                {totalTestimoni > 0 && (
+                    <div className="mt-6 lg:mt-8">
+                        <div className="relative w-full py-10 sm:py-12">
+                            {/* Fade Overlay Kiri & Kanan hingga tepi layar */}
+                            <div className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-28 xl:w-48 bg-gradient-to-r from-white via-white/85 to-transparent z-20" />
+                            <div className="hidden lg:block pointer-events-none absolute inset-y-0 right-0 w-28 xl:w-48 bg-gradient-to-l from-white via-white/85 to-transparent z-20" />
+
+                            <div className="flex items-center justify-center gap-8 lg:gap-12 px-4 sm:px-6 lg:px-0">
+                                {/* Kartu Kiri (Peeking, lebih rendah & terpotong lembut di tepi) */}
+                                <div className="hidden lg:block w-[460px] shrink-0 translate-y-6">
+                                    <TestimoniQuoteCard
+                                        alumni={
+                                            testimoni_alumni[
+                                                (safeTestimoniIdx - 1 + totalTestimoni) % totalTestimoni
+                                            ]
+                                        }
+                                        onClick={handlePrevTestimoni}
+                                        variant="left"
+                                    />
+                                </div>
+
+                                {/* Kartu Tengah (Aktif / Utama & lebih tinggi) */}
+                                <div className="w-full max-w-[560px] shrink-0 relative z-10 lg:-translate-y-4">
+                                    <TestimoniQuoteCard
+                                        alumni={testimoni_alumni[safeTestimoniIdx]}
+                                        featured
+                                        variant="center"
+                                    />
+                                </div>
+
+                                {/* Kartu Kanan (Peeking, lebih rendah & terpotong lembut di tepi) */}
+                                <div className="hidden lg:block w-[460px] shrink-0 translate-y-6">
+                                    <TestimoniQuoteCard
+                                        alumni={
+                                            testimoni_alumni[(safeTestimoniIdx + 1) % totalTestimoni]
+                                        }
+                                        onClick={handleNextTestimoni}
+                                        variant="right"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Tombol Navigasi Carousel */}
+                        <div className="mt-2 flex items-center justify-center gap-4">
+                            <button
+                                type="button"
+                                onClick={handlePrevTestimoni}
+                                disabled={totalTestimoni <= 1}
+                                aria-label="Testimoni sebelumnya"
+                                className="w-10 h-10 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white transition-colors flex items-center justify-center cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-default disabled:hover:bg-[#EEF2FF] disabled:hover:text-[#4F6DF5]"
+                            >
+                                <IconArrowLeft size={18} stroke={2.2} />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleNextTestimoni}
+                                disabled={totalTestimoni <= 1}
+                                aria-label="Testimoni berikutnya"
+                                className="w-10 h-10 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white transition-colors flex items-center justify-center cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-default disabled:hover:bg-[#EEF2FF] disabled:hover:text-[#4F6DF5]"
+                            >
+                                <IconArrowRight size={18} stroke={2.2} />
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </section>
+
             {/* BANNER PENUTUP / CTA */}
             <section className="py-12 lg:py-20 bg-white">
                 <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
@@ -265,6 +1168,135 @@ export default function Beranda({ beranda }) {
                     </div>
                 </div>
             </section>
+            {/* MODAL DETAIL KARYA SISWA (SAAT KARTU DIKLIK) */}
+            {previewKarya &&
+                createPortal(
+                    <div
+                        className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-4"
+                        onClick={() => setPreviewKarya(null)}
+                    >
+                        <div
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="beranda-karya-detail-title"
+                            onClick={(e) => e.stopPropagation()}
+                            className="relative z-10 w-full max-w-2xl bg-white border border-stroke-card rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+                        >
+                            <div className="relative aspect-[16/10] bg-slate-900 overflow-hidden shrink-0">
+                                <img
+                                    src={previewKarya.foto_karya || FALLBACK_KARYA_IMAGES[0]}
+                                    alt={previewKarya.judul_karya}
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                        e.target.onerror = null;
+                                        e.target.src = FALLBACK_KARYA_IMAGES[0];
+                                    }}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setPreviewKarya(null)}
+                                    aria-label="Tutup detail karya"
+                                    className="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-950/60 hover:bg-slate-950/80 text-white backdrop-blur-xs flex items-center justify-center transition cursor-pointer"
+                                >
+                                    <IconX size={18} />
+                                </button>
+                            </div>
+
+                            <div className="p-6 sm:p-8 overflow-y-auto space-y-3">
+                                <span className="inline-block px-3.5 py-1 rounded-full text-xs font-semibold bg-[#EEF2FF] text-[#4F6DF5] border border-blue-100">
+                                    {previewKarya.kategori_karya?.nama_kategori || 'Karya Siswa'}
+                                </span>
+                                <h3
+                                    id="beranda-karya-detail-title"
+                                    className="text-xl sm:text-2xl font-bold text-[#1f1f1f] font-heading leading-snug"
+                                >
+                                    {previewKarya.judul_karya}
+                                </h3>
+                                {previewKarya.deskripsi_karya && (
+                                    <p className="text-xs sm:text-sm text-[#525252] leading-relaxed font-body whitespace-pre-line pt-1">
+                                        {previewKarya.deskripsi_karya}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    </div>,
+                    document.body
+                )}
+
+            {/* MODAL DETAIL EKSTRAKURIKULER (SAAT KARTU DIKLIK) */}
+            {previewEkskul &&
+                createPortal(
+                    <div
+                        className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-4"
+                        onClick={() => setPreviewEkskul(null)}
+                    >
+                        <div
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="beranda-ekskul-detail-title"
+                            onClick={(e) => e.stopPropagation()}
+                            className="relative z-10 w-full max-w-2xl bg-white border border-stroke-card rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+                        >
+                            <div className="relative aspect-[16/10] bg-slate-900 overflow-hidden shrink-0">
+                                <img
+                                    src={previewEkskul.foto_sampul || FALLBACK_EKSKUL_IMAGES[0]}
+                                    alt={previewEkskul.nama_kegiatan}
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                        e.target.onerror = null;
+                                        e.target.src = FALLBACK_EKSKUL_IMAGES[0];
+                                    }}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setPreviewEkskul(null)}
+                                    aria-label="Tutup detail ekstrakurikuler"
+                                    className="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-950/60 hover:bg-slate-950/80 text-white backdrop-blur-xs flex items-center justify-center transition cursor-pointer"
+                                >
+                                    <IconX size={18} />
+                                </button>
+                            </div>
+
+                            <div className="p-6 sm:p-8 overflow-y-auto space-y-4">
+                                <span className="inline-block px-3.5 py-1 rounded-full text-xs font-semibold bg-[#EEF2FF] text-[#4F6DF5] border border-blue-100">
+                                    {previewEkskul.kategori_kesiswaan?.nama_kategori ||
+                                        previewEkskul.kategori ||
+                                        'Ekstrakurikuler'}
+                                </span>
+                                <h3
+                                    id="beranda-ekskul-detail-title"
+                                    className="text-xl sm:text-2xl font-bold text-[#1f1f1f] font-heading leading-snug"
+                                >
+                                    {previewEkskul.nama_kegiatan}
+                                </h3>
+                                {previewEkskul.deskripsi && (
+                                    <p className="text-xs sm:text-sm text-[#525252] leading-relaxed font-body whitespace-pre-line">
+                                        {previewEkskul.deskripsi}
+                                    </p>
+                                )}
+                                {previewEkskul.jadwal_lokasi && (
+                                    <div className="pt-2">
+                                        <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-[#252525]">
+                                            <IconClock
+                                                size={16}
+                                                className="text-[#4F6DF5] shrink-0 mt-0.5"
+                                            />
+                                            <div>
+                                                <span className="font-semibold block text-[11px] text-slate-500 uppercase tracking-wider">
+                                                    Jadwal &amp; Lokasi:
+                                                </span>
+                                                <span className="font-medium">
+                                                    {previewEkskul.jadwal_lokasi}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>,
+                    document.body
+                )}
         </PublicLayout>
     );
 }

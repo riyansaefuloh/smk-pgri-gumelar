@@ -14,6 +14,7 @@ use App\Models\Berita;
 use App\Models\KategoriBerita;
 use App\Models\KalenderAkademik;
 use App\Models\KategoriKegiatan;
+use App\Models\KegiatanKesiswaan;
 use App\Models\UnduhanPublik;
 use App\Models\HalamanHeader;
 use App\Models\TefaBengkel;
@@ -49,7 +50,22 @@ class HomeController extends Controller
             ->where('status_publikasi', true)
             ->orderBy('urutan_tampil')
             ->orderBy('id', 'desc')
+            ->take(4)
+            ->get();
+        $ekstrakurikuler = KegiatanKesiswaan::with('kategoriKesiswaan')
+            ->where('is_aktif', true)
+            ->orderBy('urutan')
+            ->orderByDesc('id')
             ->take(3)
+            ->get();
+        $mitraDudi = MitraDudi::orderBy('urutan_tampil')
+            ->orderByDesc('id')
+            ->get();
+        $testimoniAlumni = AlumniTracer::where('status_tampil_beranda', true)
+            ->whereNotNull('isi_testimoni_alumni')
+            ->where('isi_testimoni_alumni', '!=', '')
+            ->orderByDesc('id')
+            ->take(6)
             ->get();
 
         return Inertia::render('Public/Beranda', [
@@ -58,6 +74,9 @@ class HomeController extends Controller
             'berita_terbaru'    => $beritaTerbaru,
             'kalender_kegiatan' => $kalenderMendatang,
             'karya_terbaru'     => $karyaTerbaru,
+            'ekstrakurikuler'   => $ekstrakurikuler,
+            'mitra_dudi'        => $mitraDudi,
+            'testimoni_alumni'  => $testimoniAlumni,
         ]);
     }
 
