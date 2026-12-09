@@ -130,7 +130,11 @@ class HomeController extends Controller
     public function sarpras()
     {
         return Inertia::render('Public/Profil/Sarpras', [
-            'sarpras' => Sarpras::all(),
+            'sarpras' => Sarpras::with('kategoriSarpras')
+                ->where('status_publikasi', true)
+                ->orderBy('urutan_tampil')
+                ->orderByDesc('id')
+                ->get(),
             'header'  => HalamanHeader::where('kode_halaman', 'sarpras')->first(),
         ]);
     }

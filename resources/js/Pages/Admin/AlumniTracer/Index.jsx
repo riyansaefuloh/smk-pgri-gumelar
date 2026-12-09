@@ -881,7 +881,9 @@ export default function AlumniTracerIndex({
                                             <div className="flex items-start gap-2.5">
                                                 <IconQuote size={18} className="text-brand-500 shrink-0 mt-0.5" />
                                                 <p className="text-xs sm:text-sm text-content-primary leading-relaxed italic whitespace-pre-line">
-                                                    &ldquo;{activeItem.isi_testimoni_alumni}&rdquo;
+                                                    <span className="font-number not-italic">&ldquo;</span>
+                                                    {activeItem.isi_testimoni_alumni}
+                                                    <span className="font-number not-italic">&rdquo;</span>
                                                 </p>
                                             </div>
                                             <div className="pt-2 border-t border-brand-200/60 flex justify-end">

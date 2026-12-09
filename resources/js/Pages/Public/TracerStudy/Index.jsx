@@ -299,17 +299,12 @@ function AestheticSelect({ value, options, onChange, hasError = false, icon: Lea
 
 function DecorativeQuoteIcon({ className = '' }) {
     return (
-        <svg
-            viewBox="0 0 60 46"
-            fill="none"
+        <span
             aria-hidden="true"
-            className={className}
+            className={`font-number font-bold text-[68px] sm:text-[78px] leading-[0.68] select-none inline-flex items-center justify-center translate-y-3 ${className}`}
         >
-            <path
-                d="M21 5.5C11.2 11 5.5 19.5 5.5 29.8C5.5 36.8 10.6 42 17.5 42C23.8 42 28.5 37.3 28.5 31C28.5 25 23.9 20.4 18 20.4C16.3 20.4 14.7 20.8 13.4 21.5C14.3 15.8 17.7 11.7 23.4 8.7L21 5.5ZM49.5 5.5C39.7 11 34 19.5 34 29.8C34 36.8 39.1 42 46 42C52.3 42 57 37.3 57 31C57 25 52.4 20.4 46.5 20.4C44.8 20.4 43.2 20.8 41.9 21.5C42.8 15.8 46.2 11.7 51.9 8.7L49.5 5.5Z"
-                fill="currentColor"
-            />
-        </svg>
+            “
+        </span>
     );
 }
 
@@ -1565,7 +1560,9 @@ export default function TracerStudyIndex({
                                                     style={{ lineHeight: 1.7 }}
                                                     className="font-body text-[15px] italic text-[#252525] line-clamp-4"
                                                 >
-                                                    &ldquo;{item.isi_testimoni_alumni}&rdquo;
+                                                    <span className="font-number not-italic">&ldquo;</span>
+                                                    {item.isi_testimoni_alumni}
+                                                    <span className="font-number not-italic">&rdquo;</span>
                                                 </p>
 
                                                 <div className="flex items-end justify-between gap-4 pt-7">
@@ -1651,7 +1648,9 @@ export default function TracerStudyIndex({
                                                     style={{ lineHeight: 1.7 }}
                                                     className="font-body text-sm italic text-[#252525]"
                                                 >
-                                                    &ldquo;{activeItem.isi_testimoni_alumni}&rdquo;
+                                                    <span className="font-number not-italic">&ldquo;</span>
+                                                    {activeItem.isi_testimoni_alumni}
+                                                    <span className="font-number not-italic">&rdquo;</span>
                                                 </p>
                                                 <div className="flex items-end justify-between gap-3 pt-3">
                                                     <div className="flex items-center gap-3 min-w-0">

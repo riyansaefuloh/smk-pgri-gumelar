@@ -3,10 +3,8 @@ import PublicLayout from '@/Layouts/PublicLayout';
 import {
     IconBuilding,
     IconBuildingBank,
-    IconCheck,
     IconSchool,
     IconSitemap,
-    IconTarget,
     IconUsers,
 } from '@tabler/icons-react';
 import { renderHeroTitle } from '@/Utils/textHighlight';
@@ -229,120 +227,250 @@ export default function Tentang({ tentang, header }) {
 
             {/* SEKSI VISI & MISI SEKOLAH */}
             {(data.teks_visi || poinMisi.length > 0) && (
-                <section className="py-14 lg:py-20 bg-[#F8FAFC] border-t border-stroke-card">
-                    <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
-                        <div className="text-center space-y-3 mb-10">
+                <section className="py-16 lg:py-24 bg-[#F8FAFC] border-t border-stroke-card">
+                    <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10 space-y-16 lg:space-y-24">
+                        {/* Header Rata Tengah */}
+                        <div className="text-center space-y-2.5">
                             <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
-                                Arah & Tujuan Pendidikan
+                                Arah dan Tujuan Kami
                             </span>
-                            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#1f1f1f] tracking-tight">
+                            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1f1f1f] tracking-tight">
                                 {renderHighlightedTitle(
-                                    data.judul_visi_misi || 'Visi & Misi Sekolah',
+                                    data.judul_visi_misi || 'Visi & Misi SMK PGRI Gumelar',
                                     ['Misi']
                                 )}
                             </h2>
                         </div>
 
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-                            {data.teks_visi && (
-                                <div className="lg:col-span-5 bg-white rounded-2xl border border-stroke-card p-6 sm:p-8 space-y-4">
-                                    <div className="w-11 h-11 rounded-full bg-[#EEF2FF] text-[#4F6DF5] flex items-center justify-center">
-                                        <IconTarget size={22} stroke={1.8} />
-                                    </div>
-                                    <h3 className="font-heading text-xl font-bold text-[#1f1f1f]">
-                                        Visi Sekolah
+                        {/* BLOK 1: VISI SEKOLAH (Judul Kiri, Kutipan Kanan) */}
+                        {data.teks_visi && (
+                            <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                                <div className="lg:col-span-5 text-center lg:text-left">
+                                    <h3 className="font-heading text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#4F6DF5] tracking-tight leading-[1.15]">
+                                        Visi
+                                        <br />
+                                        Sekolah
                                     </h3>
-                                    <p className="font-body text-sm sm:text-[15px] text-[#525252] leading-relaxed">
+                                </div>
+
+                                <div className="lg:col-span-7 space-y-3">
+                                    <div className="flex justify-center lg:justify-start">
+                                        <span
+                                            aria-hidden="true"
+                                            className="font-number font-bold text-6xl sm:text-[72px] leading-[0.7] text-[#4F6DF5] select-none block pt-3"
+                                        >
+                                            “
+                                        </span>
+                                    </div>
+                                    <p className="font-body italic text-base sm:text-lg lg:text-[19px] text-[#1f1f1f] text-center leading-relaxed whitespace-pre-line lg:pl-4">
                                         {data.teks_visi}
                                     </p>
                                 </div>
-                            )}
+                            </div>
+                        )}
 
-                            {poinMisi.length > 0 && (
-                                <div
-                                    className={`${
-                                        data.teks_visi ? 'lg:col-span-7' : 'lg:col-span-12'
-                                    } bg-white rounded-2xl border border-stroke-card p-6 sm:p-8 space-y-4`}
-                                >
-                                    <div className="w-11 h-11 rounded-full bg-[#EEF2FF] text-[#4F6DF5] flex items-center justify-center">
-                                        <IconSchool size={22} stroke={1.8} />
+                        {/* BLOK 2: MISI SEKOLAH (Susunan Melingkar Kiri-Kanan Mengapit Judul Tengah) */}
+                        {poinMisi.length > 0 &&
+                            (() => {
+                                const leftCount = Math.ceil(poinMisi.length / 2);
+                                const leftMisi = poinMisi
+                                    .slice(0, leftCount)
+                                    .map((text, idx) => ({ num: idx + 1, text }));
+                                const rightMisi = poinMisi
+                                    .slice(leftCount)
+                                    .map((text, idx) => ({ num: leftCount + idx + 1, text }))
+                                    .reverse();
+
+                                const getArchClass = (idx, total, side) => {
+                                    if (total < 3) return '';
+                                    const isEdge = idx === 0 || idx === total - 1;
+                                    if (isEdge) {
+                                        return side === 'left'
+                                            ? 'lg:translate-x-6 xl:translate-x-10'
+                                            : 'lg:-translate-x-6 xl:-translate-x-10';
+                                    }
+                                    return side === 'left'
+                                        ? 'lg:-translate-x-6 xl:-translate-x-10'
+                                        : 'lg:translate-x-6 xl:translate-x-10';
+                                };
+
+                                return (
+                                    <div className="max-w-screen-xl mx-auto">
+                                        {/* Mobile & Tablet (< lg): Judul Atas + Daftar Berurutan 01..N */}
+                                        <div className="lg:hidden space-y-8">
+                                            <h3 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#4F6DF5] text-center leading-[1.15]">
+                                                Misi Sekolah
+                                            </h3>
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                                                {poinMisi.map((poin, idx) => (
+                                                    <div key={idx} className="flex items-start gap-3.5">
+                                                        <span className="font-number text-2xl font-bold text-[#4F6DF5] shrink-0 leading-none pt-0.5">
+                                                            {String(idx + 1).padStart(2, '0')}
+                                                        </span>
+                                                        <p className="font-body text-sm text-[#525252] leading-relaxed">
+                                                            {poin}
+                                                        </p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        {/* Desktop (lg+): Kiri (01..04) | Judul Tengah | Kanan (08..05) */}
+                                        <div className="hidden lg:grid lg:grid-cols-12 items-center gap-8 xl:gap-12">
+                                            {/* Kolom Kiri */}
+                                            <div className="lg:col-span-4 flex flex-col gap-16 xl:gap-20">
+                                                {leftMisi.map((item, idx) => (
+                                                    <div
+                                                        key={item.num}
+                                                        className={`flex items-start justify-end gap-4 text-right transition-transform ${getArchClass(
+                                                            idx,
+                                                            leftMisi.length,
+                                                            'left'
+                                                        )}`}
+                                                    >
+                                                        <p className="font-body text-xs xl:text-[13px] text-[#525252] leading-relaxed max-w-[260px]">
+                                                            {item.text}
+                                                        </p>
+                                                        <span className="font-number text-2xl xl:text-[26px] font-bold text-[#4F6DF5] shrink-0 leading-none pt-0.5">
+                                                            {String(item.num).padStart(2, '0')}
+                                                        </span>
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            {/* Judul Tengah */}
+                                            <div className="lg:col-span-4 flex items-center justify-center px-6">
+                                                <h3 className="font-heading text-3xl xl:text-[42px] font-extrabold text-[#4F6DF5] text-center tracking-tight leading-[1.15]">
+                                                    Misi
+                                                    <br />
+                                                    Sekolah
+                                                </h3>
+                                            </div>
+
+                                            {/* Kolom Kanan */}
+                                            <div className="lg:col-span-4 flex flex-col gap-16 xl:gap-20">
+                                                {rightMisi.map((item, idx) => (
+                                                    <div
+                                                        key={item.num}
+                                                        className={`flex items-start justify-start gap-4 text-left transition-transform ${getArchClass(
+                                                            idx,
+                                                            rightMisi.length,
+                                                            'right'
+                                                        )}`}
+                                                    >
+                                                        <span className="font-number text-2xl xl:text-[26px] font-bold text-[#4F6DF5] shrink-0 leading-none pt-0.5">
+                                                            {String(item.num).padStart(2, '0')}
+                                                        </span>
+                                                        <p className="font-body text-xs xl:text-[13px] text-[#525252] leading-relaxed max-w-[260px]">
+                                                            {item.text}
+                                                        </p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
                                     </div>
-                                    <h3 className="font-heading text-xl font-bold text-[#1f1f1f]">
-                                        Misi Sekolah
-                                    </h3>
-                                    <ul className="space-y-3">
-                                        {poinMisi.map((poin, idx) => (
-                                            <li key={idx} className="flex items-start gap-3">
-                                                <span className="w-6 h-6 rounded-full bg-[#EEF2FF] text-[#4F6DF5] flex items-center justify-center shrink-0 mt-0.5">
-                                                    <IconCheck size={14} stroke={2.4} />
-                                                </span>
-                                                <span className="font-body text-sm sm:text-[15px] text-[#525252] leading-relaxed">
-                                                    {poin}
-                                                </span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            )}
-                        </div>
+                                );
+                            })()}
                     </div>
                 </section>
             )}
 
             {/* SEKSI IDENTITAS & LEGALITAS SEKOLAH */}
-            {legalitasItems.length > 0 && (
-                <section className="py-14 lg:py-20 bg-white border-t border-stroke-card">
+            {(legalitasItems.length > 0 || (data.foto_legalitas && !legalitasImgFailed)) && (
+                <section className="py-16 lg:py-24 bg-white border-t border-stroke-card">
                     <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
-                        <div className="text-center space-y-3 mb-10">
-                            <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
-                                Legalitas & Akreditasi
-                            </span>
-                            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#1f1f1f] tracking-tight">
-                                {renderHighlightedTitle(
-                                    data.judul_legalitas || 'Identitas & Legalitas Resmi Sekolah',
-                                    ['Legalitas']
-                                )}
-                            </h2>
-                            {data.keterangan_legalitas && (
-                                <p className="font-body text-sm sm:text-[15px] text-[#525252] max-w-2xl mx-auto leading-relaxed">
-                                    {data.keterangan_legalitas}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                            <div
-                                className={`${
-                                    data.foto_legalitas && !legalitasImgFailed
-                                        ? 'lg:col-span-7'
-                                        : 'lg:col-span-12'
-                                } grid grid-cols-1 sm:grid-cols-2 gap-4`}
-                            >
-                                {legalitasItems.map((item, idx) => (
-                                    <div
-                                        key={idx}
-                                        className="rounded-2xl border border-stroke-card bg-[#F8FAFC] p-5 space-y-1.5"
-                                    >
-                                        <span className="font-badge inline-block text-[11px] text-[#4F6DF5]">
-                                            {item.label}
-                                        </span>
-                                        <p className="font-heading text-base font-bold text-[#1f1f1f] break-words">
-                                            {item.value}
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
+                            {/* Kolom Kiri: Label, Judul, Deskripsi + Tabel Identitas */}
+                            <div className="lg:col-span-6 flex flex-col justify-between gap-8">
+                                <div className="space-y-3">
+                                    <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                                        Identitas &amp; Legalitas
+                                    </span>
+                                    <h2 className="max-w-[360px] sm:max-w-[420px] font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1f1f1f] tracking-tight leading-tight">
+                                        {renderHighlightedTitle(
+                                            data.judul_legalitas ||
+                                                'Terdaftar dan Memiliki {Legalitas} Resmi',
+                                            ['Legalitas']
+                                        )}
+                                    </h2>
+                                    {data.keterangan_legalitas && (
+                                        <p className="font-body text-sm sm:text-[15px] text-[#525252] leading-relaxed">
+                                            {data.keterangan_legalitas}
                                         </p>
+                                    )}
+                                </div>
+
+                                {legalitasItems.length > 0 && (
+                                    <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-7 text-left">
+                                        <div className="overflow-x-auto rounded-xl">
+                                            <table className="w-full text-xs sm:text-sm">
+                                                <thead>
+                                                    <tr className="bg-[#EEF2FF] text-blue-600 font-bold">
+                                                        <th
+                                                            scope="col"
+                                                            className="w-[44%] sm:w-[42%] px-4 py-3.5 text-left rounded-l-xl"
+                                                        >
+                                                            Identitas
+                                                        </th>
+                                                        <th
+                                                            scope="col"
+                                                            className="px-4 py-3.5 text-left rounded-r-xl"
+                                                        >
+                                                            Keterangan
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="divide-y divide-slate-100">
+                                                    {legalitasItems.map((item, idx) => (
+                                                        <tr
+                                                            key={idx}
+                                                            className="hover:bg-slate-50/60 transition-colors"
+                                                        >
+                                                            <th
+                                                                scope="row"
+                                                                className="px-4 py-3.5 font-normal text-slate-700 align-middle"
+                                                            >
+                                                                {item.label}
+                                                            </th>
+                                                            <td className="px-4 py-3.5 font-bold text-slate-900 break-words align-middle">
+                                                                {item.value}
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
-                                ))}
+                                )}
                             </div>
 
-                            {data.foto_legalitas && !legalitasImgFailed && (
-                                <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-stroke-card bg-[#F8FAFC]">
-                                    <img
-                                        src={data.foto_legalitas}
-                                        alt="Dokumen Legalitas SMK PGRI Gumelar"
-                                        className="w-full h-full object-cover"
-                                        onError={() => setLegalitasImgFailed(true)}
-                                    />
+                            {/* Kolom Kanan: Gambar Legalitas (Tinggi mengikuti kolom kiri) */}
+                            <div className="lg:col-span-6">
+                                <div className="relative h-72 sm:h-96 lg:h-full rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/80 bg-[#F8FAFC] flex items-center justify-center">
+                                    {data.foto_legalitas && !legalitasImgFailed ? (
+                                        <img
+                                            src={data.foto_legalitas}
+                                            alt="Dokumen Legalitas SMK PGRI Gumelar"
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="w-full h-full object-cover lg:absolute lg:inset-0"
+                                            onError={() => setLegalitasImgFailed(true)}
+                                        />
+                                    ) : (
+                                        <div className="p-8 text-center space-y-3">
+                                            <div className="w-16 h-16 mx-auto rounded-full bg-[#EEF2FF] text-[#4F6DF5] flex items-center justify-center">
+                                                <IconBuildingBank size={30} stroke={1.6} />
+                                            </div>
+                                            <p className="font-heading text-base font-bold text-[#1f1f1f]">
+                                                {data.nama_sekolah || 'SMK PGRI Gumelar'}
+                                            </p>
+                                            <p className="font-body text-xs text-[#525252]">
+                                                Foto dokumen legalitas dapat diatur melalui Panel Admin CMS.
+                                            </p>
+                                        </div>
+                                    )}
                                 </div>
-                            )}
+                            </div>
                         </div>
                     </div>
                 </section>
