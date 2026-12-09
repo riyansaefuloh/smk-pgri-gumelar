@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { Link } from '@inertiajs/react';
@@ -176,10 +176,12 @@ function TestimoniQuoteCard({ alumni, featured = false, onClick = null, variant 
     return (
         <Wrapper
             {...(onClick ? { type: 'button', onClick } : {})}
-            className={`relative w-full flex flex-col justify-between text-left transition-all duration-300 ${
+            className={`relative w-full flex flex-col justify-between text-left transition-[opacity,transform] duration-200 ${
                 featured
-                    ? 'min-h-[250px] sm:min-h-[272px] p-8 sm:p-11 gap-6'
-                    : 'min-h-[234px] sm:min-h-[252px] p-7 sm:p-9 gap-5 opacity-90 hover:opacity-100 cursor-pointer'
+                    ? `min-h-[250px] sm:min-h-[272px] p-8 sm:p-11 gap-6 ${
+                          onClick ? 'cursor-pointer hover:-translate-y-0.5' : ''
+                      }`
+                    : 'min-h-[234px] sm:min-h-[252px] p-7 sm:p-9 gap-5 opacity-90 hover:opacity-100 hover:-translate-y-1 cursor-pointer'
             }`}
         >
             {/* Latar Bentuk Kartu dengan Garis Bergelombang Tidak Teratur */}
@@ -191,7 +193,7 @@ function TestimoniQuoteCard({ alumni, featured = false, onClick = null, variant 
                 style={
                     featured
                         ? {
-                              filter: 'drop-shadow(0 20px 36px rgba(15, 23, 42, 0.16)) drop-shadow(0 6px 14px rgba(15, 23, 42, 0.09)) drop-shadow(0 0 18px rgba(15, 23, 42, 0.05))',
+                              filter: 'drop-shadow(0 20px 36px rgba(68, 92, 168, 0.16)) drop-shadow(0 6px 14px rgba(68, 92, 168, 0.09)) drop-shadow(0 0 18px rgba(68, 92, 168, 0.05))',
                           }
                         : undefined
                 }
@@ -199,21 +201,23 @@ function TestimoniQuoteCard({ alumni, featured = false, onClick = null, variant 
                 <path
                     d={wavyPath}
                     fill="#FFFFFF"
-                    stroke={featured ? '#E2E8F0' : '#D8E0EB'}
-                    strokeOpacity={featured ? '0.65' : '1'}
+                    stroke={featured ? '#DCE4F5' : '#D8E0EB'}
+                    strokeOpacity={featured ? '0.75' : '1'}
                     strokeWidth={featured ? '1' : '1.35'}
                     vectorEffect="non-scaling-stroke"
                 />
             </svg>
 
             <p
-                className={`relative z-10 font-body italic leading-relaxed ${
+                className={`relative z-10 font-body italic leading-relaxed line-clamp-5 ${
                     featured
                         ? 'text-sm sm:text-[15.5px] text-[#1E293B]'
                         : 'text-sm sm:text-[15px] text-[#334155]'
                 }`}
             >
-                “{alumni.isi_testimoni_alumni}”
+                <span className="font-number not-italic">“</span>
+                {alumni.isi_testimoni_alumni}
+                <span className="font-number not-italic">”</span>
             </p>
 
             <div className="relative z-10 flex items-center justify-between gap-4 pt-2">
@@ -223,6 +227,8 @@ function TestimoniQuoteCard({ alumni, featured = false, onClick = null, variant 
                             <img
                                 src={alumni.foto_profil_alumni}
                                 alt={alumni.nama_lengkap_alumni}
+                                loading="lazy"
+                                decoding="async"
                                 className="w-full h-full object-cover"
                             />
                         ) : (
@@ -239,18 +245,72 @@ function TestimoniQuoteCard({ alumni, featured = false, onClick = null, variant 
                     </div>
                 </div>
 
-                <svg
-                    width="44"
-                    height="34"
-                    viewBox="0 0 46 36"
-                    fill="currentColor"
-                    className="text-[#DFE6FF] shrink-0 hidden sm:block"
+                <span
                     aria-hidden="true"
+                    className="font-number font-bold text-[76px] sm:text-[84px] leading-[0.68] text-[#DFE6FF] shrink-0 hidden sm:block select-none translate-y-3"
                 >
-                    <path d="M10.5 34C4.7 34 0 29.3 0 23.5C0 16.4 4.8 9.2 13.8 2L17.2 6.2C11.7 10.6 9.3 14.3 9 17.6C9.5 17.4 10.1 17.3 10.8 17.3C15.9 17.3 19.8 21.1 19.8 25.8C19.8 30.5 15.8 34 10.5 34ZM36.2 34C30.4 34 25.7 29.3 25.7 23.5C25.7 16.4 30.5 9.2 39.5 2L42.9 6.2C37.4 10.6 35 14.3 34.7 17.6C35.2 17.4 35.8 17.3 36.5 17.3C41.6 17.3 45.5 21.1 45.5 25.8C45.5 30.5 41.5 34 36.2 34Z" />
-                </svg>
+                    “
+                </span>
             </div>
         </Wrapper>
+    );
+}
+
+function MitraLogoItem({ item }) {
+    const [imgFailed, setImgFailed] = useState(false);
+
+    return (
+        <div
+            title={item.nama_mitra_industri}
+            className="shrink-0 px-6 sm:px-10 lg:px-12 h-14 sm:h-16 flex items-center justify-center group"
+        >
+            {item.logo_mitra_industri && !imgFailed ? (
+                <img
+                    src={item.logo_mitra_industri}
+                    alt={item.nama_mitra_industri}
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => setImgFailed(true)}
+                    className="max-h-11 sm:max-h-14 lg:max-h-16 max-w-[140px] sm:max-w-[170px] w-auto object-contain grayscale opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-[opacity,transform] duration-200"
+                />
+            ) : (
+                <div className="inline-flex items-center gap-2 text-[#525252] group-hover:text-[#1f1f1f] transition-colors whitespace-nowrap">
+                    <IconBuildingFactory2 size={24} className="text-[#525252] shrink-0" />
+                    <span className="font-heading text-xs sm:text-sm font-semibold">
+                        {item.nama_mitra_industri}
+                    </span>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function MitraLogoRow({ items, direction = 'left' }) {
+    if (!Array.isArray(items) || items.length === 0) return null;
+
+    const repeatCount = Math.max(1, Math.ceil(8 / items.length));
+    const halfItems = Array.from({ length: repeatCount }, () => items).flat();
+    const durationSeconds = Math.max(24, halfItems.length * 3.5);
+    const animClass = direction === 'right' ? 'animate-mitra-right' : 'animate-mitra-left';
+
+    return (
+        <div className="w-full overflow-hidden">
+            <div
+                style={{ animationDuration: `${durationSeconds}s` }}
+                className={`flex w-max items-center will-change-transform ${animClass} group-hover/marquee:[animation-play-state:paused]`}
+            >
+                <div className="flex items-center shrink-0">
+                    {halfItems.map((item, idx) => (
+                        <MitraLogoItem key={`a-${item.id || idx}-${idx}`} item={item} />
+                    ))}
+                </div>
+                <div className="flex items-center shrink-0" aria-hidden="true">
+                    {halfItems.map((item, idx) => (
+                        <MitraLogoItem key={`b-${item.id || idx}-${idx}`} item={item} />
+                    ))}
+                </div>
+            </div>
+        </div>
     );
 }
 
@@ -293,23 +353,84 @@ export default function Beranda({
     const [sambutanExpanded, setSambutanExpanded] = useState(false);
     const [previewKarya, setPreviewKarya] = useState(null);
     const [previewEkskul, setPreviewEkskul] = useState(null);
+    const [previewTestimoni, setPreviewTestimoni] = useState(null);
     const [activeTestimoniIdx, setActiveTestimoniIdx] = useState(0);
+    const [testimoniDir, setTestimoniDir] = useState(null);
+    const [testimoniPaused, setTestimoniPaused] = useState(false);
+    const [dragOffsetX, setDragOffsetX] = useState(0);
+    const dragStartXRef = useRef(null);
+    const dragMovedRef = useRef(false);
 
     const totalTestimoni = Array.isArray(testimoni_alumni) ? testimoni_alumni.length : 0;
     const safeTestimoniIdx = totalTestimoni > 0 ? activeTestimoniIdx % totalTestimoni : 0;
 
+    const goToTestimoni = (nextIndex, dir = 'next') => {
+        if (totalTestimoni <= 1) return;
+        const normalized = ((nextIndex % totalTestimoni) + totalTestimoni) % totalTestimoni;
+        if (normalized === safeTestimoniIdx) return;
+        setTestimoniDir(dir);
+        setActiveTestimoniIdx(normalized);
+    };
+
     const handlePrevTestimoni = () => {
         if (totalTestimoni <= 1) return;
+        setTestimoniDir('prev');
         setActiveTestimoniIdx((prev) => (prev - 1 + totalTestimoni) % totalTestimoni);
     };
 
     const handleNextTestimoni = () => {
         if (totalTestimoni <= 1) return;
+        setTestimoniDir('next');
         setActiveTestimoniIdx((prev) => (prev + 1) % totalTestimoni);
     };
 
+    const handleTestimoniPointerDown = (event) => {
+        if (totalTestimoni <= 1) return;
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        dragStartXRef.current = event.clientX;
+        dragMovedRef.current = false;
+        setTestimoniPaused(true);
+    };
+
+    const handleTestimoniPointerMove = (event) => {
+        if (dragStartXRef.current === null) return;
+        const deltaX = event.clientX - dragStartXRef.current;
+        if (Math.abs(deltaX) > 8) {
+            dragMovedRef.current = true;
+            setDragOffsetX(Math.max(-90, Math.min(90, deltaX * 0.45)));
+        }
+    };
+
+    const handleTestimoniPointerEnd = (event) => {
+        if (dragStartXRef.current === null) return;
+        const deltaX = event.clientX - dragStartXRef.current;
+        dragStartXRef.current = null;
+        setDragOffsetX(0);
+        setTestimoniPaused(false);
+
+        if (dragMovedRef.current) {
+            if (deltaX <= -45) {
+                handleNextTestimoni();
+            } else if (deltaX >= 45) {
+                handlePrevTestimoni();
+            }
+            window.setTimeout(() => {
+                dragMovedRef.current = false;
+            }, 0);
+        }
+    };
+
     useEffect(() => {
-        if (!previewKarya && !previewEkskul) return undefined;
+        if (totalTestimoni <= 1 || testimoniPaused || previewTestimoni) return undefined;
+        const timer = window.setInterval(() => {
+            setTestimoniDir('next');
+            setActiveTestimoniIdx((prev) => (prev + 1) % totalTestimoni);
+        }, 5500);
+        return () => window.clearInterval(timer);
+    }, [totalTestimoni, testimoniPaused, previewTestimoni]);
+
+    useEffect(() => {
+        if (!previewKarya && !previewEkskul && !previewTestimoni) return undefined;
         const prevOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
 
@@ -317,6 +438,7 @@ export default function Beranda({
             if (event.key === 'Escape') {
                 setPreviewKarya(null);
                 setPreviewEkskul(null);
+                setPreviewTestimoni(null);
             }
         };
         window.addEventListener('keydown', onKeyDown);
@@ -325,7 +447,7 @@ export default function Beranda({
             document.body.style.overflow = prevOverflow;
             window.removeEventListener('keydown', onKeyDown);
         };
-    }, [previewKarya, previewEkskul]);
+    }, [previewKarya, previewEkskul, previewTestimoni]);
 
     const dataBeranda = beranda || {
         judul_hero: 'Membangun Generasi Terampil dan Siap Menghadapi Masa Depan',
@@ -420,6 +542,8 @@ export default function Beranda({
                                         <img
                                             src={dataBeranda.foto_kepala_sekolah}
                                             alt={dataBeranda.nama_kepala_sekolah}
+                                            loading="lazy"
+                                            decoding="async"
                                             className="w-full h-full object-cover object-top"
                                             onError={() => setKepsekImgFailed(true)}
                                         />
@@ -457,15 +581,9 @@ export default function Beranda({
 
                             {/* Ikon Kutip Pembuka */}
                             <div className="text-[#4F6DF5] select-none" aria-hidden="true">
-                                <svg
-                                    width="28"
-                                    height="22"
-                                    viewBox="0 0 28 22"
-                                    fill="currentColor"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                >
-                                    <path d="M11.6 0L7.8 9.2H12V22H0V10.6L5.2 0H11.6ZM27.6 0L23.8 9.2H28V22H16V10.6L21.2 0H27.6Z" />
-                                </svg>
+                                <span className="font-number font-bold text-6xl sm:text-[72px] leading-[0.7] block pt-3">
+                                    “
+                                </span>
                             </div>
 
                             {/* Kutipan Sambutan dengan Garis Vertikal Kiri */}
@@ -553,7 +671,9 @@ export default function Beranda({
                                                         'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80'
                                                     }
                                                     alt={item.nama_program_keahlian}
-                                                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    className="w-full h-full object-cover object-center transform-gpu group-hover:scale-105 transition-transform duration-300 ease-out"
                                                     onError={(e) => {
                                                         e.target.onerror = null;
                                                         e.target.src =
@@ -686,25 +806,28 @@ export default function Beranda({
                                         key={item.id || idx}
                                         type="button"
                                         onClick={() => setPreviewKarya(item)}
-                                        className={`relative aspect-[3/4] w-full rounded-3xl overflow-hidden bg-slate-900 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.35)] hover:shadow-[0_24px_48px_-12px_rgba(15,23,42,0.48)] transition-all duration-300 group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6DF5]/50 ${staggerClass}`}
+                                        className={`relative aspect-[3/4] w-full rounded-3xl overflow-hidden bg-slate-900 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.38)] group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6DF5]/50 ${staggerClass}`}
                                     >
                                         {/* Gambar Full-Bleed */}
                                         <img
                                             src={item.foto_karya || fallbackImg}
                                             alt={item.judul_karya}
-                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="w-full h-full object-cover transform-gpu group-hover:scale-105 transition-transform duration-300 ease-out"
                                             onError={(e) => {
                                                 e.target.onerror = null;
                                                 e.target.src = fallbackImg;
                                             }}
                                         />
 
-                                        {/* Scrim Gelap Bawah (Meningkat saat hover agar deskripsi terbaca jelas) */}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent group-hover:from-slate-950/95 group-hover:via-slate-950/65 transition-colors duration-300" />
+                                        {/* Scrim Gelap Bawah (Dual-layer opacity agar murni GPU compositor) */}
+                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent pointer-events-none" />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-slate-950/45 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
                                         {/* Konten Overlay Bawah */}
                                         <div className="absolute inset-x-0 bottom-0 p-6 flex flex-col justify-end">
-                                            <span className="font-badge inline-block w-fit px-3.5 py-1 rounded-full text-xs font-medium bg-slate-950/55 backdrop-blur-xs text-[#93C5FD] border border-[#4F6DF5]/80">
+                                            <span className="font-badge inline-block w-fit px-3.5 py-1 rounded-full text-xs font-medium bg-slate-950/75 text-[#93C5FD] border border-[#4F6DF5]/80">
                                                 {kategoriNama}
                                             </span>
 
@@ -713,10 +836,12 @@ export default function Beranda({
                                             </h3>
 
                                             {item.deskripsi_karya && (
-                                                <div className="max-h-0 opacity-0 group-hover:max-h-32 group-hover:opacity-100 group-hover:mt-2 transition-all duration-300 overflow-hidden">
-                                                    <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed font-body line-clamp-4">
-                                                        {item.deskripsi_karya}
-                                                    </p>
+                                                <div className="grid grid-rows-[0fr] opacity-0 group-hover:grid-rows-[1fr] group-hover:opacity-100 transition-[grid-template-rows,opacity] duration-300 ease-out">
+                                                    <div className="overflow-hidden">
+                                                        <p className="pt-2 text-xs sm:text-[13px] text-white/85 leading-relaxed font-body line-clamp-4">
+                                                            {item.deskripsi_karya}
+                                                        </p>
+                                                    </div>
                                                 </div>
                                             )}
                                         </div>
@@ -775,25 +900,28 @@ export default function Beranda({
                                         key={item.id || idx}
                                         type="button"
                                         onClick={() => setPreviewEkskul(item)}
-                                        className={`relative aspect-[4/5] w-full rounded-3xl overflow-hidden bg-slate-900 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.35)] hover:shadow-[0_24px_48px_-12px_rgba(15,23,42,0.48)] transition-all duration-300 group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6DF5]/50 ${podiumClass}`}
+                                        className={`relative aspect-[4/5] w-full rounded-3xl overflow-hidden bg-slate-900 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.38)] group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6DF5]/50 ${podiumClass}`}
                                     >
                                         {/* Gambar Full-Bleed */}
                                         <img
                                             src={item.foto_sampul || fallbackImg}
                                             alt={item.nama_kegiatan}
-                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="w-full h-full object-cover transform-gpu group-hover:scale-105 transition-transform duration-300 ease-out"
                                             onError={(e) => {
                                                 e.target.onerror = null;
                                                 e.target.src = fallbackImg;
                                             }}
                                         />
 
-                                        {/* Scrim Gelap Bawah (Meningkat saat hover agar deskripsi terbaca jelas) */}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent group-hover:from-slate-950/95 group-hover:via-slate-950/65 transition-colors duration-300" />
+                                        {/* Scrim Gelap Bawah (Dual-layer opacity agar murni GPU compositor) */}
+                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent pointer-events-none" />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-slate-950/45 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
                                         {/* Konten Overlay Bawah */}
                                         <div className="absolute inset-x-0 bottom-0 p-6 flex flex-col justify-end">
-                                            <span className="font-badge inline-block w-fit px-3.5 py-1 rounded-full text-xs font-medium bg-slate-950/55 backdrop-blur-xs text-[#93C5FD] border border-[#4F6DF5]/80">
+                                            <span className="font-badge inline-block w-fit px-3.5 py-1 rounded-full text-xs font-medium bg-slate-950/75 text-[#93C5FD] border border-[#4F6DF5]/80">
                                                 {kategoriLabel}
                                             </span>
 
@@ -802,10 +930,12 @@ export default function Beranda({
                                             </h3>
 
                                             {item.deskripsi && (
-                                                <div className="max-h-0 opacity-0 group-hover:max-h-32 group-hover:opacity-100 group-hover:mt-2 transition-all duration-300 overflow-hidden">
-                                                    <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed font-body line-clamp-3">
-                                                        {item.deskripsi}
-                                                    </p>
+                                                <div className="grid grid-rows-[0fr] opacity-0 group-hover:grid-rows-[1fr] group-hover:opacity-100 transition-[grid-template-rows,opacity] duration-300 ease-out">
+                                                    <div className="overflow-hidden">
+                                                        <p className="pt-2 text-xs sm:text-[13px] text-white/85 leading-relaxed font-body line-clamp-3">
+                                                            {item.deskripsi}
+                                                        </p>
+                                                    </div>
                                                 </div>
                                             )}
                                         </div>
@@ -865,13 +995,15 @@ export default function Beranda({
                                     <div className={berita_terbaru.length > 1 ? 'lg:col-span-6' : 'lg:col-span-12'}>
                                         <Link
                                             href={`/berita/${featured.slug_berita || featured.id}`}
-                                            className="group h-full bg-white rounded-2xl overflow-hidden flex flex-col hover:shadow-md transition-all duration-200"
+                                            className="group h-full bg-white rounded-2xl overflow-hidden flex flex-col hover:shadow-md transition-shadow duration-200"
                                         >
                                             <div className="h-52 sm:h-56 lg:h-60 rounded-t-2xl rounded-b-none bg-[#F8FAFC] overflow-hidden shrink-0">
                                                 <img
                                                     src={featured.gambar_sampul_berita || FALLBACK_BERITA_IMAGE}
                                                     alt={featured.judul_berita}
-                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    className="w-full h-full object-cover transform-gpu group-hover:scale-105 transition-transform duration-300 ease-out"
                                                     onError={(e) => {
                                                         e.target.onerror = null;
                                                         e.target.src = FALLBACK_BERITA_IMAGE;
@@ -925,13 +1057,15 @@ export default function Beranda({
                                             <Link
                                                 key={item.id}
                                                 href={`/berita/${item.slug_berita || item.id}`}
-                                                className="group bg-white rounded-2xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 hover:shadow-md transition-all duration-200"
+                                                className="group bg-white rounded-2xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 hover:shadow-md transition-shadow duration-200"
                                             >
                                                 <div className="sm:col-span-5 h-44 sm:h-full rounded-t-2xl rounded-b-none sm:rounded-l-2xl sm:rounded-r-none bg-[#F8FAFC] overflow-hidden">
                                                     <img
                                                         src={item.gambar_sampul_berita || FALLBACK_BERITA_IMAGE}
                                                         alt={item.judul_berita}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        className="w-full h-full object-cover transform-gpu group-hover:scale-105 transition-transform duration-300 ease-out"
                                                         onError={(e) => {
                                                             e.target.onerror = null;
                                                             e.target.src = FALLBACK_BERITA_IMAGE;
@@ -979,47 +1113,49 @@ export default function Beranda({
             </section>
 
             {/* 5. MITRA DUDI */}
-            <section className="py-14 lg:py-20 bg-[#F8FAFC] border-t border-stroke-card">
-                <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
-                    <div className="text-center max-w-2xl mx-auto space-y-2">
-                        <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
-                            Kemitraan Industri
+            <section className="py-16 lg:py-24 bg-[#F8FAFC] border-t border-stroke-card overflow-hidden">
+                <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
+                    <div className="text-center max-w-2xl mx-auto">
+                        <span className="font-badge inline-block text-xs sm:text-sm font-medium text-[#4F6DF5]">
+                            Mitra Industri
                         </span>
-                        <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#1f1f1f] tracking-tight">
-                            {renderHighlightedTitle('Mitra {Industri} & Dunia Kerja', ['Industri'])}
-                        </h2>
                     </div>
 
-                    {mitra_dudi.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-stroke-card bg-white p-8 text-center text-sm text-[#525252]">
+                    {mitra_dudi.length === 0 && (
+                        <div className="mt-8 rounded-2xl border border-dashed border-stroke-card bg-white p-8 text-center text-sm text-[#525252]">
                             Belum ada data mitra industri (DUDI).
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                            {mitra_dudi.map((item) => (
-                                <div
-                                    key={item.id}
-                                    className="bg-white rounded-2xl border border-stroke-card p-4 flex flex-col items-center justify-center gap-2.5 text-center shadow-xs"
-                                >
-                                    <div className="w-full h-14 flex items-center justify-center">
-                                        {item.logo_mitra_industri ? (
-                                            <img
-                                                src={item.logo_mitra_industri}
-                                                alt={item.nama_mitra_industri}
-                                                className="max-h-full max-w-full object-contain"
-                                            />
-                                        ) : (
-                                            <IconBuildingFactory2 size={28} className="text-[#4F6DF5]" />
-                                        )}
-                                    </div>
-                                    <span className="font-body text-xs font-semibold text-[#1f1f1f] line-clamp-1">
-                                        {item.nama_mitra_industri}
-                                    </span>
-                                </div>
-                            ))}
                         </div>
                     )}
                 </div>
+
+                {mitra_dudi.length > 0 &&
+                    (() => {
+                        const splitIndex = Math.ceil(mitra_dudi.length / 2);
+                        const row1 =
+                            mitra_dudi.length === 1
+                                ? mitra_dudi
+                                : mitra_dudi.slice(0, splitIndex);
+                        const row2 =
+                            mitra_dudi.length === 1
+                                ? mitra_dudi
+                                : mitra_dudi.slice(splitIndex);
+
+                        return (
+                            <div className="mt-10 lg:mt-12 relative group/marquee">
+                                {/* Fade Overlay Kiri & Kanan selaras latar #F8FAFC */}
+                                <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 xl:w-44 bg-gradient-to-r from-[#F8FAFC] via-[#F8FAFC]/85 to-transparent z-10" />
+                                <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 xl:w-44 bg-gradient-to-l from-[#F8FAFC] via-[#F8FAFC]/85 to-transparent z-10" />
+
+                                <div className="space-y-8 sm:space-y-10">
+                                    {/* Baris 1: Berjalan ke Kiri */}
+                                    <MitraLogoRow items={row1} direction="left" />
+
+                                    {/* Baris 2: Berjalan ke Kanan (Lawan Arah) */}
+                                    <MitraLogoRow items={row2} direction="right" />
+                                </div>
+                            </div>
+                        );
+                    })()}
             </section>
 
             {/* 6. TESTIMONI ALUMNI */}
@@ -1050,65 +1186,154 @@ export default function Beranda({
                 </div>
 
                 {totalTestimoni > 0 && (
-                    <div className="mt-6 lg:mt-8">
-                        <div className="relative w-full py-10 sm:py-12">
+                    <div
+                        className="mt-6 lg:mt-8 outline-none"
+                        tabIndex={0}
+                        onMouseEnter={() => setTestimoniPaused(true)}
+                        onMouseLeave={() => setTestimoniPaused(false)}
+                        onFocusCapture={() => setTestimoniPaused(true)}
+                        onBlurCapture={() => setTestimoniPaused(false)}
+                        onKeyDown={(event) => {
+                            if (event.key === 'ArrowLeft') {
+                                event.preventDefault();
+                                handlePrevTestimoni();
+                            } else if (event.key === 'ArrowRight') {
+                                event.preventDefault();
+                                handleNextTestimoni();
+                            }
+                        }}
+                    >
+                        <div
+                            onPointerDown={handleTestimoniPointerDown}
+                            onPointerMove={handleTestimoniPointerMove}
+                            onPointerUp={handleTestimoniPointerEnd}
+                            onPointerCancel={handleTestimoniPointerEnd}
+                            className={`relative w-full py-10 sm:py-12 touch-pan-y select-none ${
+                                totalTestimoni > 1 ? 'cursor-grab active:cursor-grabbing' : ''
+                            }`}
+                        >
                             {/* Fade Overlay Kiri & Kanan hingga tepi layar */}
                             <div className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-28 xl:w-48 bg-gradient-to-r from-white via-white/85 to-transparent z-20" />
                             <div className="hidden lg:block pointer-events-none absolute inset-y-0 right-0 w-28 xl:w-48 bg-gradient-to-l from-white via-white/85 to-transparent z-20" />
 
-                            <div className="flex items-center justify-center gap-8 lg:gap-12 px-4 sm:px-6 lg:px-0">
-                                {/* Kartu Kiri (Peeking, lebih rendah & terpotong lembut di tepi) */}
-                                <div className="hidden lg:block w-[460px] shrink-0 translate-y-6">
-                                    <TestimoniQuoteCard
-                                        alumni={
-                                            testimoni_alumni[
-                                                (safeTestimoniIdx - 1 + totalTestimoni) % totalTestimoni
-                                            ]
-                                        }
-                                        onClick={handlePrevTestimoni}
-                                        variant="left"
-                                    />
-                                </div>
+                            <div
+                                style={
+                                    dragOffsetX
+                                        ? { transform: `translate3d(${dragOffsetX}px, 0, 0)` }
+                                        : undefined
+                                }
+                                className={
+                                    dragOffsetX
+                                        ? ''
+                                        : 'transition-transform duration-200 ease-out'
+                                }
+                            >
+                                <div
+                                    key={safeTestimoniIdx}
+                                    className={`flex items-center justify-center gap-8 lg:gap-12 px-4 sm:px-6 lg:px-0 ${
+                                        testimoniDir === 'next'
+                                            ? 'animate-testimoni-next'
+                                            : testimoniDir === 'prev'
+                                              ? 'animate-testimoni-prev'
+                                              : ''
+                                    }`}
+                                >
+                                    {/* Kartu Kiri (Peeking, lebih rendah & terpotong lembut di tepi) */}
+                                    <div className="hidden lg:block w-[460px] shrink-0 translate-y-6">
+                                        <TestimoniQuoteCard
+                                            alumni={
+                                                testimoni_alumni[
+                                                    (safeTestimoniIdx - 1 + totalTestimoni) % totalTestimoni
+                                                ]
+                                            }
+                                            onClick={() => {
+                                                if (dragMovedRef.current) return;
+                                                handlePrevTestimoni();
+                                            }}
+                                            variant="left"
+                                        />
+                                    </div>
 
-                                {/* Kartu Tengah (Aktif / Utama & lebih tinggi) */}
-                                <div className="w-full max-w-[560px] shrink-0 relative z-10 lg:-translate-y-4">
-                                    <TestimoniQuoteCard
-                                        alumni={testimoni_alumni[safeTestimoniIdx]}
-                                        featured
-                                        variant="center"
-                                    />
-                                </div>
+                                    {/* Kartu Tengah (Aktif / Utama & lebih tinggi; klik untuk baca detail) */}
+                                    <div className="w-full max-w-[560px] shrink-0 relative z-10 lg:-translate-y-4">
+                                        <TestimoniQuoteCard
+                                            alumni={testimoni_alumni[safeTestimoniIdx]}
+                                            featured
+                                            onClick={() => {
+                                                if (dragMovedRef.current) return;
+                                                setPreviewTestimoni(testimoni_alumni[safeTestimoniIdx]);
+                                            }}
+                                            variant="center"
+                                        />
+                                    </div>
 
-                                {/* Kartu Kanan (Peeking, lebih rendah & terpotong lembut di tepi) */}
-                                <div className="hidden lg:block w-[460px] shrink-0 translate-y-6">
-                                    <TestimoniQuoteCard
-                                        alumni={
-                                            testimoni_alumni[(safeTestimoniIdx + 1) % totalTestimoni]
-                                        }
-                                        onClick={handleNextTestimoni}
-                                        variant="right"
-                                    />
+                                    {/* Kartu Kanan (Peeking, lebih rendah & terpotong lembut di tepi) */}
+                                    <div className="hidden lg:block w-[460px] shrink-0 translate-y-6">
+                                        <TestimoniQuoteCard
+                                            alumni={
+                                                testimoni_alumni[(safeTestimoniIdx + 1) % totalTestimoni]
+                                            }
+                                            onClick={() => {
+                                                if (dragMovedRef.current) return;
+                                                handleNextTestimoni();
+                                            }}
+                                            variant="right"
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Tombol Navigasi Carousel */}
+                        {/* Tombol Navigasi Carousel + Indikator Titik Interaktif */}
                         <div className="mt-2 flex items-center justify-center gap-4">
                             <button
                                 type="button"
                                 onClick={handlePrevTestimoni}
                                 disabled={totalTestimoni <= 1}
                                 aria-label="Testimoni sebelumnya"
-                                className="w-10 h-10 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white transition-colors flex items-center justify-center cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-default disabled:hover:bg-[#EEF2FF] disabled:hover:text-[#4F6DF5]"
+                                className="w-10 h-10 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white active:scale-95 transition-all flex items-center justify-center cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-default disabled:hover:bg-[#EEF2FF] disabled:hover:text-[#4F6DF5] disabled:active:scale-100"
                             >
                                 <IconArrowLeft size={18} stroke={2.2} />
                             </button>
+
+                            {totalTestimoni > 1 && (
+                                <div
+                                    className="flex items-center gap-1.5"
+                                    role="tablist"
+                                    aria-label="Pilih testimoni alumni"
+                                >
+                                    {testimoni_alumni.map((item, idx) => {
+                                        const isActive = idx === safeTestimoniIdx;
+                                        return (
+                                            <button
+                                                key={item.id || idx}
+                                                type="button"
+                                                role="tab"
+                                                aria-selected={isActive}
+                                                aria-label={`Testimoni ${idx + 1}: ${item.nama_lengkap_alumni}`}
+                                                onClick={() =>
+                                                    goToTestimoni(
+                                                        idx,
+                                                        idx >= safeTestimoniIdx ? 'next' : 'prev'
+                                                    )
+                                                }
+                                                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                                                    isActive
+                                                        ? 'w-6 bg-[#4F6DF5]'
+                                                        : 'w-2 bg-[#CBD5E1] hover:bg-[#94A3B8]'
+                                                }`}
+                                            />
+                                        );
+                                    })}
+                                </div>
+                            )}
+
                             <button
                                 type="button"
                                 onClick={handleNextTestimoni}
                                 disabled={totalTestimoni <= 1}
                                 aria-label="Testimoni berikutnya"
-                                className="w-10 h-10 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white transition-colors flex items-center justify-center cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-default disabled:hover:bg-[#EEF2FF] disabled:hover:text-[#4F6DF5]"
+                                className="w-10 h-10 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white active:scale-95 transition-all flex items-center justify-center cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-default disabled:hover:bg-[#EEF2FF] disabled:hover:text-[#4F6DF5] disabled:active:scale-100"
                             >
                                 <IconArrowRight size={18} stroke={2.2} />
                             </button>
@@ -1126,6 +1351,8 @@ export default function Beranda({
                             <img
                                 src={dataBeranda.gambar_banner_bawah}
                                 alt={dataBeranda.judul_banner_bawah || 'Banner Penutup'}
+                                loading="lazy"
+                                decoding="async"
                                 className="absolute inset-0 w-full h-full object-cover"
                                 onError={() => setBannerImgFailed(true)}
                             />
@@ -1293,6 +1520,105 @@ export default function Beranda({
                                     </div>
                                 )}
                             </div>
+                        </div>
+                    </div>,
+                    document.body
+                )}
+
+            {/* MODAL DETAIL TESTIMONI ALUMNI (SAAT KARTU TENGAH DIKLIK) */}
+            {previewTestimoni &&
+                createPortal(
+                    <div
+                        className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-4"
+                        onClick={() => setPreviewTestimoni(null)}
+                    >
+                        <div
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="beranda-testimoni-detail-title"
+                            onClick={(e) => e.stopPropagation()}
+                            className="relative z-10 w-full max-w-xl bg-white border border-stroke-card rounded-3xl overflow-hidden shadow-2xl p-6 sm:p-8 flex flex-col gap-5 max-h-[90vh]"
+                        >
+                            <div className="flex items-start justify-between gap-4">
+                                <div className="flex items-center gap-3.5 min-w-0">
+                                    <div className="w-14 h-14 rounded-full bg-[#EEF2FF] text-[#4F6DF5] overflow-hidden flex items-center justify-center shrink-0">
+                                        {previewTestimoni.foto_profil_alumni ? (
+                                            <img
+                                                src={previewTestimoni.foto_profil_alumni}
+                                                alt={previewTestimoni.nama_lengkap_alumni}
+                                                className="w-full h-full object-cover"
+                                            />
+                                        ) : (
+                                            <IconUser size={24} />
+                                        )}
+                                    </div>
+                                    <div className="min-w-0">
+                                        <span className="font-badge inline-block text-[11px] font-semibold text-[#4F6DF5]">
+                                            Suara Alumni
+                                        </span>
+                                        <h3
+                                            id="beranda-testimoni-detail-title"
+                                            className="font-heading text-lg sm:text-xl font-bold text-[#1f1f1f] truncate"
+                                        >
+                                            {previewTestimoni.nama_lengkap_alumni}
+                                        </h3>
+                                        <p className="font-body text-xs sm:text-sm text-[#64748B]">
+                                            {getAlumniMetaLine(previewTestimoni)}
+                                        </p>
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setPreviewTestimoni(null)}
+                                    aria-label="Tutup detail testimoni"
+                                    className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition shrink-0 cursor-pointer"
+                                >
+                                    <IconX size={18} />
+                                </button>
+                            </div>
+
+                            <div className="overflow-y-auto pr-1">
+                                <p className="font-body italic text-sm sm:text-base text-[#1E293B] leading-relaxed whitespace-pre-line">
+                                    <span className="font-number not-italic">“</span>
+                                    {previewTestimoni.isi_testimoni_alumni}
+                                    <span className="font-number not-italic">”</span>
+                                </p>
+                            </div>
+
+                            {totalTestimoni > 1 && (
+                                <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                                    <span className="font-body text-xs text-[#64748B]">
+                                        {safeTestimoniIdx + 1} dari {totalTestimoni} testimoni
+                                    </span>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                const nextIdx =
+                                                    (safeTestimoniIdx - 1 + totalTestimoni) % totalTestimoni;
+                                                goToTestimoni(nextIdx, 'prev');
+                                                setPreviewTestimoni(testimoni_alumni[nextIdx]);
+                                            }}
+                                            aria-label="Testimoni sebelumnya"
+                                            className="w-9 h-9 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white transition-colors flex items-center justify-center cursor-pointer"
+                                        >
+                                            <IconArrowLeft size={16} stroke={2.2} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                const nextIdx = (safeTestimoniIdx + 1) % totalTestimoni;
+                                                goToTestimoni(nextIdx, 'next');
+                                                setPreviewTestimoni(testimoni_alumni[nextIdx]);
+                                            }}
+                                            aria-label="Testimoni berikutnya"
+                                            className="w-9 h-9 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white transition-colors flex items-center justify-center cursor-pointer"
+                                        >
+                                            <IconArrowRight size={16} stroke={2.2} />
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>,
                     document.body

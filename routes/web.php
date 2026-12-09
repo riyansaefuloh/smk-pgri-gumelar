@@ -20,6 +20,9 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 // Rute Profil Sekolah
 Route::get('/profil/tentang', [HomeController::class, 'tentang'])->name('profil.tentang');
 Route::get('/profil/sejarah', [HomeController::class, 'sejarah'])->name('profil.sejarah');
+Route::get('/profil/struktur', [HomeController::class, 'struktur'])->name('profil.struktur');
+Route::get('/profil/guru', [HomeController::class, 'guru'])->name('profil.guru');
+Route::get('/profil/sarpras', [HomeController::class, 'sarpras'])->name('profil.sarpras');
 
 // Modul Akademik Publik
 Route::get('/jurusan', [AkademikController::class, 'jurusan'])->name('akademik.jurusan');
@@ -42,6 +45,9 @@ Route::get('/unduhan/{id}/download', [AkademikController::class, 'downloadUnduha
 // Modul TEFA & Karya Siswa Publik
 Route::get('/tefa', [HomeController::class, 'tefa'])->name('tefa.index');
 Route::get('/karya', [HomeController::class, 'karya'])->name('karya.index');
+
+// Modul Bursa Kerja Khusus (BKK) Publik
+Route::get('/bkk', [HomeController::class, 'bkk'])->name('bkk.index');
 
 // Modul SPMB (PPDB Online) Publik
 Route::prefix('spmb')->name('spmb.')->group(function () {
