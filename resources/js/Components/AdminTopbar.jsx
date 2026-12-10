@@ -6,7 +6,6 @@ import {
     IconUser,
     IconLogout,
     IconChevronDown,
-    IconBell,
 } from '@tabler/icons-react';
 
 export default function AdminTopbar({ title = 'Dashboard', user, onToggleSidebar }) {
@@ -42,7 +41,7 @@ export default function AdminTopbar({ title = 'Dashboard', user, onToggleSidebar
                 </div>
             </div>
 
-            {/* Sisi Kanan: Quick Link Portal, Lonceng Notifikasi, dan Profil Admin */}
+            {/* Sisi Kanan: Quick Link Portal dan Profil Admin */}
             <div className="flex items-center gap-3">
                 {/* Tombol Cepat Website Publik */}
                 <a
@@ -54,16 +53,6 @@ export default function AdminTopbar({ title = 'Dashboard', user, onToggleSidebar
                     <IconExternalLink size={14} />
                     <span>Website Publik</span>
                 </a>
-
-                {/* Lonceng Notifikasi Sistem dengan Badge Merah */}
-                <button
-                    type="button"
-                    className="relative p-2 rounded-xl text-[#737373] hover:text-[#0968f6] hover:bg-[#ecf3fe] transition cursor-pointer"
-                    title="Notifikasi Sistem"
-                >
-                    <IconBell size={18} stroke={1.8} />
-                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#d50b0b] ring-2 ring-white" />
-                </button>
 
                 <div className="h-5 w-px bg-[#eaecf0] hidden sm:block" />
 

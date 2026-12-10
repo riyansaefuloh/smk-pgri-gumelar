@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import Swal from 'sweetalert2';
 import {
     IconHome,
     IconBuildingBank,
@@ -10,6 +9,7 @@ import {
     IconBriefcase,
     IconUserSearch,
     IconBook2,
+    IconLink,
     IconChevronDown,
     IconX,
     IconLayoutSidebarLeftCollapse,
@@ -121,6 +121,8 @@ export default function AdminSidebar({
     ];
 
     const isDashboardActive = currentPath === '/admin/dashboard' || currentPath === '/dashboard' || currentPath === '/admin';
+    const isSistemTerkaitActive = currentPath === '/admin/sistem-terkait' || currentPath.startsWith('/admin/sistem-terkait/');
+    const isPanduanActive = currentPath === '/admin/panduan' || currentPath.startsWith('/admin/panduan/');
 
     return (
         <>
@@ -212,11 +214,11 @@ export default function AdminSidebar({
 
                 {/* Navigasi Menu: Semua Ikon Terpusat Presisi & Sejajar */}
                 <div className={`flex-1 overflow-y-auto pt-5 pb-6 space-y-5 ${isCollapsed ? 'px-0' : 'px-3'}`}>
-                    {/* 1. SEKSI OVERVIEW */}
+                    {/* 1. SEKSI RINGKASAN */}
                     <div className="space-y-1.5">
                         {!isCollapsed && (
                             <p className="px-3 text-[10.5px] font-semibold text-[#737373] uppercase tracking-wider font-sans">
-                                OVERVIEW
+                                RINGKASAN
                             </p>
                         )}
 
@@ -335,7 +337,37 @@ export default function AdminSidebar({
                         })}
                     </div>
 
-                    {/* 3. SEKSI DUKUNGAN SISTEM (Tanpa Garis Pembatas Atas) */}
+                    {/* 3. SEKSI SISTEM TERKAIT */}
+                    <div className="space-y-1.5 pt-2">
+                        {!isCollapsed && (
+                            <p className="px-3 text-[10.5px] font-semibold text-[#737373] uppercase tracking-wider font-sans">
+                                SISTEM TERKAIT
+                            </p>
+                        )}
+
+                        <Link
+                            href="/admin/sistem-terkait"
+                            title="Pembayaran SPP"
+                            className={`flex items-center h-10 rounded-xl transition-all text-[13px] font-sans ${
+                                isCollapsed
+                                    ? 'w-10 h-10 mx-auto justify-center'
+                                    : 'w-full px-3 gap-3'
+                            } ${
+                                isSistemTerkaitActive
+                                    ? 'bg-[#ecf3fe] text-[#0968f6] font-semibold shadow-xs'
+                                    : 'text-[#525252] hover:text-[#1f1f1f] hover:bg-[#f8f9fa] font-medium'
+                            }`}
+                        >
+                            <IconLink
+                                size={19}
+                                stroke={1.8}
+                                className={isSistemTerkaitActive ? 'text-[#0968f6] shrink-0' : 'text-[#737373] shrink-0'}
+                            />
+                            {!isCollapsed && <span className="truncate">Pembayaran SPP</span>}
+                        </Link>
+                    </div>
+
+                    {/* 4. SEKSI DUKUNGAN SISTEM (Tanpa Garis Pembatas Atas) */}
                     <div className="space-y-1.5 pt-2">
                         {!isCollapsed && (
                             <p className="px-3 text-[10.5px] font-semibold text-[#737373] uppercase tracking-wider font-sans">
@@ -343,28 +375,26 @@ export default function AdminSidebar({
                             </p>
                         )}
 
-                        <a
-                            href="#panduan"
+                        <Link
+                            href="/admin/panduan"
                             title="Panduan Pengguna CMS"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                Swal.fire({
-                                    title: 'Buku Panduan Pengguna',
-                                    html: '<div class="text-left text-xs space-y-2.5 text-[#525252] leading-relaxed"><p>Selamat datang di <b>Admin CMS SMK PGRI Gumelar</b>.</p><p>Panduan lengkap operasional pengelolaan konten, SPMB, TEFA, BKK, dan Tracer Study telah disusun dalam dokumentasi resmi pengabdian masyarakat (PKM-TTG 2026 Telkom University Purwokerto).</p><p class="pt-2 text-[11px] text-[#737373] border-t border-[#f2f2f2]">Butuh bantuan teknis atau pendampingan? Hubungi Tim Pengembang PKM-TTG atau Operator IT Sekolah.</p></div>',
-                                    icon: 'info',
-                                    confirmButtonText: 'Tutup',
-                                    confirmButtonColor: '#0968f6',
-                                });
-                            }}
-                            className={`flex items-center h-10 rounded-xl text-[#525252] hover:text-[#1f1f1f] hover:bg-[#f8f9fa] transition-all text-[13px] font-sans font-medium ${
+                            className={`flex items-center h-10 rounded-xl transition-all text-[13px] font-sans ${
                                 isCollapsed
                                     ? 'w-10 h-10 mx-auto justify-center'
                                     : 'w-full px-3 gap-3'
+                            } ${
+                                isPanduanActive
+                                    ? 'bg-[#ecf3fe] text-[#0968f6] font-semibold shadow-xs'
+                                    : 'text-[#525252] hover:text-[#1f1f1f] hover:bg-[#f8f9fa] font-medium'
                             }`}
                         >
-                            <IconBook2 size={19} stroke={1.8} className="text-[#737373] shrink-0" />
+                            <IconBook2
+                                size={19}
+                                stroke={1.8}
+                                className={isPanduanActive ? 'text-[#0968f6] shrink-0' : 'text-[#737373] shrink-0'}
+                            />
                             {!isCollapsed && <span>Panduan Pengguna</span>}
-                        </a>
+                        </Link>
                     </div>
                 </div>
             </aside>

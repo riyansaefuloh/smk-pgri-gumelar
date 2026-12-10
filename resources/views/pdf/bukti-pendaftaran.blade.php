@@ -177,12 +177,12 @@
                 @endif
             </td>
             <td class="kop-text">
-                <div class="instansi">YPLP PDM PGRI JAWA TENGAH CABANG BANYUMAS</div>
+                <div class="instansi">YPLP DM PGRI JAWA TENGAH CABANG BANYUMAS</div>
                 <div class="nama-sekolah">SMK PGRI GUMELAR</div>
                 <div class="jurusan">KOMPETENSI KEAHLIAN: TEKNIK SEPEDA MOTOR (TSM)</div>
                 <div class="alamat">
-                    Jl. Raya Gumelar, Kec. Gumelar, Kabupaten Banyumas, Jawa Tengah 53165<br>
-                    Izin Operasional: SK No. 422/217 | Email: smkpgri.gumelar@gmail.com
+                    Jl. Raya Gumelar RT 01 RW 01 Plangon, Desa Cilangkap, Kec. Gumelar, Kab. Banyumas, Jawa Tengah 53165<br>
+                    Izin Operasional: SK No. 422/217 Tahun 2014 | Telp: 085122623002 | Email: smkpgrigumelar@gmail.com
                 </div>
             </td>
             <td class="kop-spacer"></td>

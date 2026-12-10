@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'spp' => [
+        'url' => env('SPP_WEBSITE_URL', ''),
+    ],
+
 ];
