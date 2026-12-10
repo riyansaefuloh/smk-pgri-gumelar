@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { router, useForm } from '@inertiajs/react';
 import {
@@ -8,8 +8,11 @@ import {
     IconEdit,
     IconInfoCircle,
     IconKey,
+    IconLayoutGrid,
+    IconList,
     IconPlus,
     IconRefresh,
+    IconSearch,
     IconTrash,
     IconX,
 } from '@tabler/icons-react';
@@ -34,6 +37,16 @@ export default function KodeAlumniIndex({ title = 'Kode Alumni', kodes = [] }) {
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const [copiedId, setCopiedId] = useState(null);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [viewMode, setViewMode] = useState('table'); // 'table' | 'grid'
+
+    const filteredKodes = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return kodes;
+        return kodes.filter((item) =>
+            String(item.kode_validasi || '').toLowerCase().includes(q)
+        );
+    }, [kodes, searchQuery]);
 
     const form = useForm({
         kode_validasi: '',
@@ -161,49 +174,111 @@ export default function KodeAlumniIndex({ title = 'Kode Alumni', kodes = [] }) {
                     </div>
                 </div>
 
-                {/* Tabel Kode Alumni */}
-                <div className="bg-surface-primary rounded-xl border border-stroke-card shadow-admin-card overflow-hidden">
-                    <div className="px-5 py-4 border-b border-stroke-card flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h2 className="text-base font-bold text-content-primary">
-                                Daftar Kode Validasi Aktif
-                            </h2>
-                            <p className="text-xs text-content-secondary mt-0.5">
-                                Total {kodes.length} passkey terdaftar yang dapat digunakan oleh alumni.
-                            </p>
+                {/* Katalog Kode Alumni (Tab + View Switcher + Pencarian + Tabel/Grid) */}
+                <section className="bg-surface-primary rounded-xl border border-stroke-card shadow-admin-card overflow-hidden">
+                    <div className="px-5 py-2.5 border-b border-stroke-card flex items-center justify-end">
+                        <div className="inline-flex rounded-md border border-stroke-card p-0.5 bg-surface-secondary">
+                            <button
+                                type="button"
+                                onClick={() => setViewMode('table')}
+                                className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 ${
+                                    viewMode === 'table'
+                                        ? 'bg-surface-primary border border-brand-200 text-brand-600 font-semibold shadow-xs'
+                                        : 'text-content-secondary hover:text-content-primary font-medium'
+                                }`}
+                            >
+                                <IconList size={14} className={viewMode === 'table' ? 'text-brand-500' : 'text-content-tertiary'} />
+                                <span>Tabel</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setViewMode('grid')}
+                                className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 ${
+                                    viewMode === 'grid'
+                                        ? 'bg-surface-primary border border-brand-200 text-brand-600 font-semibold shadow-xs'
+                                        : 'text-content-secondary hover:text-content-primary font-medium'
+                                }`}
+                            >
+                                <IconLayoutGrid size={14} className={viewMode === 'grid' ? 'text-brand-500' : 'text-content-tertiary'} />
+                                <span>Galeri Grid</span>
+                            </button>
                         </div>
                     </div>
 
-                    {kodes.length > 0 ? (
+                    <div className="px-5 py-3 bg-surface-primary border-b border-stroke-card flex flex-wrap items-center justify-between gap-2.5">
+                        <div className="relative w-full sm:w-72">
+                            <IconSearch
+                                size={16}
+                                className="absolute left-3 top-1/2 -translate-y-1/2 text-content-tertiary pointer-events-none"
+                            />
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Cari kode validasi (passkey)..."
+                                className="w-full h-10 pl-9 pr-3 text-sm rounded-md border border-stroke-input bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
+                            />
+                        </div>
+
+                        {searchQuery && (
+                            <CmsButton
+                                type="button"
+                                hierarchy="tertiary"
+                                tone="brand"
+                                size="md"
+                                prefixIcon={<IconRefresh size={15} />}
+                                onClick={() => setSearchQuery('')}
+                            >
+                                Reset Filter
+                            </CmsButton>
+                        )}
+                    </div>
+
+                    {filteredKodes.length === 0 ? (
+                        <EmptyState
+                            compact
+                            title={kodes.length === 0 ? 'Belum Ada Kode Alumni' : 'Kode Tidak Ditemukan'}
+                            description={
+                                kodes.length === 0
+                                    ? 'Tambahkan kode validasi (passkey) agar alumni dapat membuka formulir kuesioner Tracer Study.'
+                                    : 'Tidak ada kode validasi yang sesuai dengan kata kunci pencarian.'
+                            }
+                            actionText={kodes.length === 0 ? 'Tambah Kode Pertama' : 'Reset Filter'}
+                            actionIcon={kodes.length === 0 ? <IconPlus size={15} /> : <IconRefresh size={15} />}
+                            actionVariant="outline"
+                            onAction={kodes.length === 0 ? openCreateDrawer : () => setSearchQuery('')}
+                            className="py-10 sm:py-12 px-4"
+                        />
+                    ) : viewMode === 'table' ? (
                         <div className="overflow-x-auto">
-                            <table className="w-full text-left border-collapse">
+                            <table className="w-full min-w-[720px] table-fixed text-center border-collapse">
                                 <thead>
-                                    <tr className="bg-surface-secondary border-b border-stroke-card">
-                                        <th className="py-3 px-5 text-xs font-semibold text-content-secondary uppercase tracking-wider w-16">
+                                    <tr className="bg-surface-secondary border-b border-stroke-card text-content-primary">
+                                        <th style={{ width: '25%' }} className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-center">
                                             No
                                         </th>
-                                        <th className="py-3 px-4 text-xs font-semibold text-content-secondary uppercase tracking-wider">
+                                        <th style={{ width: '25%' }} className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-center">
                                             Kode Validasi (Passkey)
                                         </th>
-                                        <th className="py-3 px-4 text-xs font-semibold text-content-secondary uppercase tracking-wider">
+                                        <th style={{ width: '25%' }} className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-center">
                                             Terakhir Diperbarui
                                         </th>
-                                        <th className="py-3 px-5 text-xs font-semibold text-content-secondary uppercase tracking-wider text-right">
+                                        <th style={{ width: '25%' }} className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-center">
                                             Aksi
                                         </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-stroke-card">
-                                    {kodes.map((item, idx) => (
+                                    {filteredKodes.map((item, idx) => (
                                         <tr
                                             key={item.id}
                                             className="hover:bg-surface-secondary/50 transition-colors"
                                         >
-                                            <td className="py-3.5 px-5 text-xs font-medium text-content-tertiary">
+                                            <td className="py-3.5 px-4 text-center text-xs font-medium text-content-tertiary">
                                                 {idx + 1}
                                             </td>
-                                            <td className="py-3.5 px-4">
-                                                <div className="inline-flex items-center gap-2">
+                                            <td className="py-3.5 px-4 text-center">
+                                                <div className="inline-flex items-center justify-center gap-2">
                                                     <span className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-brand-50 border border-brand-200 font-mono text-sm font-bold text-brand-700 tracking-wide">
                                                         <IconKey size={14} className="text-brand-500 shrink-0" />
                                                         <span>{item.kode_validasi}</span>
@@ -228,11 +303,11 @@ export default function KodeAlumniIndex({ title = 'Kode Alumni', kodes = [] }) {
                                                     </button>
                                                 </div>
                                             </td>
-                                            <td className="py-3.5 px-4 text-xs text-content-secondary whitespace-nowrap">
+                                            <td className="py-3.5 px-4 text-center text-xs text-content-secondary whitespace-nowrap">
                                                 {formatTanggalIndo(item.updated_at || item.created_at)}
                                             </td>
-                                            <td className="py-3.5 px-5 text-right whitespace-nowrap">
-                                                <div className="inline-flex items-center justify-end gap-1">
+                                            <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                                                <div className="inline-flex items-center justify-center gap-1">
                                                     <CmsButton
                                                         hierarchy="tertiary"
                                                         tone="warning"
@@ -264,18 +339,79 @@ export default function KodeAlumniIndex({ title = 'Kode Alumni', kodes = [] }) {
                             </table>
                         </div>
                     ) : (
-                        <EmptyState
-                            compact
-                            title="Belum Ada Kode Alumni"
-                            description="Tambahkan kode validasi (passkey) agar alumni dapat membuka formulir kuesioner Tracer Study."
-                            actionText="Tambah Kode Pertama"
-                            actionIcon={<IconPlus size={15} />}
-                            actionVariant="outline"
-                            onAction={openCreateDrawer}
-                            className="py-10 sm:py-12 px-4"
-                        />
+                        /* Mode Galeri Grid */
+                        <div className="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {filteredKodes.map((item, idx) => (
+                                <div
+                                    key={item.id}
+                                    className="rounded-xl border border-stroke-card bg-surface-primary p-4 flex flex-col justify-between gap-4 shadow-xs hover:border-brand-300 transition-colors"
+                                >
+                                    <div className="space-y-3">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-xs font-semibold text-content-tertiary">
+                                                Passkey #{idx + 1}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleCopy(item)}
+                                                title="Salin kode validasi"
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border border-stroke-card bg-surface-primary text-content-secondary hover:text-brand-600 hover:border-brand-300 transition cursor-pointer"
+                                            >
+                                                {copiedId === item.id ? (
+                                                    <>
+                                                        <IconCheck size={13} className="text-content-positive" />
+                                                        <span className="text-content-positive">Tersalin</span>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <IconCopy size={13} />
+                                                        <span>Salin</span>
+                                                    </>
+                                                )}
+                                            </button>
+                                        </div>
+
+                                        <div>
+                                            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-brand-50 border border-brand-200 font-mono text-sm font-bold text-brand-700 tracking-wide">
+                                                <IconKey size={14} className="text-brand-500 shrink-0" />
+                                                <span>{item.kode_validasi}</span>
+                                            </span>
+                                            <p className="text-xs text-content-secondary mt-2.5">
+                                                Diperbarui: {formatTanggalIndo(item.updated_at || item.created_at)}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-2.5 border-t border-stroke-card flex items-center justify-end gap-1">
+                                        <CmsButton
+                                            hierarchy="tertiary"
+                                            tone="warning"
+                                            size="icon-sm"
+                                            title="Ubah kode validasi"
+                                            onClick={() => openEditDrawer(item)}
+                                        >
+                                            <IconEdit size={16} />
+                                        </CmsButton>
+                                        <CmsButton
+                                            hierarchy="tertiary"
+                                            tone="danger"
+                                            size="icon-sm"
+                                            disabled={kodes.length <= 1}
+                                            title={
+                                                kodes.length <= 1
+                                                    ? 'Minimal harus ada 1 kode aktif'
+                                                    : 'Hapus kode validasi'
+                                            }
+                                            onClick={() => setDeleteTarget(item)}
+                                        >
+                                            <IconTrash size={16} />
+                                        </CmsButton>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     )}
-                </div>
+                </section>
             </div>
 
             {/* Slide-Over Drawer: Tambah / Edit Kode Alumni */}

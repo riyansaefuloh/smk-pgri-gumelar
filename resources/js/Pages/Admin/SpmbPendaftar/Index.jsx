@@ -4,6 +4,7 @@ import { router, useForm } from '@inertiajs/react';
 import {
     IconAlertCircle,
     IconBrandWhatsapp,
+    IconCalendar,
     IconCheck,
     IconChevronLeft,
     IconChevronRight,
@@ -18,6 +19,8 @@ import {
     IconFileTypePdf,
     IconFilter,
     IconId,
+    IconLayoutGrid,
+    IconList,
     IconRefresh,
     IconSchool,
     IconSearch,
@@ -29,6 +32,7 @@ import {
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
 import CmsSelect from '@/Components/Admin/CmsSelect';
+import EmptyState from '@/Components/EmptyState';
 
 const STATUS_CONFIG = {
     menunggu_verifikasi: {
@@ -247,6 +251,7 @@ export default function Pendaftar({
     const [selectedGelombang, setSelectedGelombang] = useState(filters.gelombang_id || '');
     const [selectedStatus, setSelectedStatus] = useState(filters.status || '');
     const [perPage, setPerPage] = useState(filters.per_page || 10);
+    const [viewMode, setViewMode] = useState('table'); // 'table' | 'grid'
 
     // Detail & Verifikasi Drawer State
     const [activePendaftar, setActivePendaftar] = useState(null);
@@ -437,7 +442,9 @@ export default function Pendaftar({
                 {/* 1. KARTU STATISTIK METRIK CEPAT */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="bg-surface-primary p-4 rounded-xl border border-stroke-card shadow-admin-card flex items-center gap-3.5">
-                        <IconUsers size={26} stroke={1.5} className="text-content-tertiary shrink-0" />
+                        <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                            <IconUsers size={22} stroke={1.75} />
+                        </div>
                         <div>
                             <p className="text-xs font-medium text-content-tertiary">Total Pendaftar</p>
                             <p className="text-xl font-bold text-content-primary mt-0.5">
@@ -447,7 +454,9 @@ export default function Pendaftar({
                     </div>
 
                     <div className="bg-surface-primary p-4 rounded-xl border border-stroke-card shadow-admin-card flex items-center gap-3.5">
-                        <IconClock size={26} stroke={1.5} className="text-content-tertiary shrink-0" />
+                        <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                            <IconClock size={22} stroke={1.75} />
+                        </div>
                         <div>
                             <p className="text-xs font-medium text-content-tertiary">Menunggu Verifikasi</p>
                             <p className="text-xl font-bold text-content-primary mt-0.5">
@@ -457,7 +466,9 @@ export default function Pendaftar({
                     </div>
 
                     <div className="bg-surface-primary p-4 rounded-xl border border-stroke-card shadow-admin-card flex items-center gap-3.5">
-                        <IconCheck size={26} stroke={1.5} className="text-content-tertiary shrink-0" />
+                        <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <IconCheck size={22} stroke={1.75} />
+                        </div>
                         <div>
                             <p className="text-xs font-medium text-content-tertiary">Diterima / Lengkap</p>
                             <p className="text-xl font-bold text-content-primary mt-0.5">
@@ -467,7 +478,9 @@ export default function Pendaftar({
                     </div>
 
                     <div className="bg-surface-primary p-4 rounded-xl border border-stroke-card shadow-admin-card flex items-center gap-3.5">
-                        <IconAlertCircle size={26} stroke={1.5} className="text-content-tertiary shrink-0" />
+                        <div className="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                            <IconAlertCircle size={22} stroke={1.75} />
+                        </div>
                         <div>
                             <p className="text-xs font-medium text-content-tertiary">Perbaikan / Ditolak</p>
                             <p className="text-xl font-bold text-content-primary mt-0.5">
@@ -477,21 +490,52 @@ export default function Pendaftar({
                     </div>
                 </div>
 
-                {/* 2. TOOLBAR PENCARIAN & FILTER DALAM KARTU */}
-                <div className="bg-surface-primary rounded-xl border border-stroke-card shadow-admin-card p-4 sm:p-5 space-y-4">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                {/* KATALOG DATA PENDAFTAR (View Switcher + Toolbar + Tabel/Grid) */}
+                <section className="bg-surface-primary rounded-xl border border-stroke-card shadow-admin-card overflow-hidden">
+                    {/* Baris View Switcher */}
+                    <div className="px-5 py-2.5 border-b border-stroke-card flex items-center justify-end">
+                        <div className="inline-flex rounded-md border border-stroke-card p-0.5 bg-surface-secondary">
+                            <button
+                                type="button"
+                                onClick={() => setViewMode('table')}
+                                className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 ${
+                                    viewMode === 'table'
+                                        ? 'bg-surface-primary border border-brand-200 text-brand-600 font-semibold shadow-xs'
+                                        : 'text-content-secondary hover:text-content-primary font-medium'
+                                }`}
+                            >
+                                <IconList size={14} className={viewMode === 'table' ? 'text-brand-500' : 'text-content-tertiary'} />
+                                <span>Tabel</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setViewMode('grid')}
+                                className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 ${
+                                    viewMode === 'grid'
+                                        ? 'bg-surface-primary border border-brand-200 text-brand-600 font-semibold shadow-xs'
+                                        : 'text-content-secondary hover:text-content-primary font-medium'
+                                }`}
+                            >
+                                <IconLayoutGrid size={14} className={viewMode === 'grid' ? 'text-brand-500' : 'text-content-tertiary'} />
+                                <span>Galeri Grid</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Toolbar Pencarian, Filter & Export */}
+                    <div className="px-5 py-3 bg-surface-primary border-b border-stroke-card flex flex-wrap items-center justify-between gap-2.5">
                         {/* Input Pencarian */}
-                        <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md">
+                        <form onSubmit={handleSearchSubmit} className="relative w-full sm:w-72">
                             <IconSearch
-                                size={18}
-                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-content-tertiary pointer-events-none"
+                                size={16}
+                                className="absolute left-3 top-1/2 -translate-y-1/2 text-content-tertiary pointer-events-none"
                             />
                             <input
                                 type="text"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 placeholder="Cari nama siswa, no registrasi, NISN, atau SMP..."
-                                className="w-full h-10 pl-10 pr-9 text-sm rounded-md border border-stroke-input bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
+                                className="w-full h-10 pl-9 pr-9 text-sm rounded-md border border-stroke-input bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
                             />
                             {searchTerm && (
                                 <button
@@ -507,121 +551,45 @@ export default function Pendaftar({
                             )}
                         </form>
 
-                        {/* Tombol Export Excel di baris atas */}
-                        <div className="shrink-0">
-                            <a
-                                href={exportUrl}
-                                className="inline-flex items-center gap-2 h-10 px-4 rounded-md bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-semibold shadow-xs transition"
-                                title="Export Rekap Data Siswa Pendaftar ke Excel (.xlsx)"
-                            >
-                                <IconFileSpreadsheet size={17} className="text-white" />
-                                <span>Export Excel</span>
-                            </a>
-                        </div>
-                    </div>
+                        {/* 2 Dropdown Filter & Reset Filter di Kanan */}
+                        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                            <CmsSelect
+                                value={selectedStatus}
+                                onChange={handleStatusFilterChange}
+                                ariaLabel="Filter status pendaftar"
+                                menuAlign="right"
+                                className="w-full sm:w-48"
+                                options={[
+                                    { value: '', label: 'Semua Status' },
+                                    {
+                                        value: 'menunggu_verifikasi',
+                                        label: `Menunggu (${stats?.menunggu_verifikasi || 0})`,
+                                    },
+                                    {
+                                        value: 'berkas_lengkap',
+                                        label: `Berkas Lengkap (${stats?.berkas_lengkap || 0})`,
+                                    },
+                                    {
+                                        value: 'diterima',
+                                        label: `Diterima (${stats?.diterima || 0})`,
+                                    },
+                                    {
+                                        value: 'perlu_perbaikan',
+                                        label: `Perlu Perbaikan (${stats?.perlu_perbaikan || 0})`,
+                                    },
+                                    {
+                                        value: 'ditolak',
+                                        label: `Ditolak (${stats?.ditolak || 0})`,
+                                    },
+                                ]}
+                            />
 
-                    {/* Chip Filter Status & Filter Gelombang di baris bawah */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-stroke-card">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-medium text-content-tertiary mr-1">
-                                Status:
-                            </span>
-
-                            {/* Semua */}
-                            <button
-                                type="button"
-                                onClick={() => handleStatusFilterChange('')}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition border ${
-                                    !selectedStatus
-                                        ? 'border-slate-900 bg-slate-900 text-white font-semibold shadow-xs'
-                                        : 'border-stroke-card bg-surface-primary text-content-secondary hover:bg-surface-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                <span>Semua ({stats?.total || 0})</span>
-                            </button>
-
-                            {/* Menunggu Verifikasi */}
-                            <button
-                                type="button"
-                                onClick={() => handleStatusFilterChange('menunggu_verifikasi')}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition border ${
-                                    selectedStatus === 'menunggu_verifikasi'
-                                        ? 'border-amber-500 bg-amber-500 text-white font-semibold shadow-xs'
-                                        : 'border-amber-200/80 bg-amber-50/60 text-amber-900 hover:bg-amber-100/70 font-medium'
-                                }`}
-                            >
-                                <span className={`w-1.5 h-1.5 rounded-full ${selectedStatus === 'menunggu_verifikasi' ? 'bg-white' : 'bg-amber-500'}`} />
-                                <span>Menunggu ({stats?.menunggu_verifikasi || 0})</span>
-                            </button>
-
-                            {/* Berkas Lengkap */}
-                            <button
-                                type="button"
-                                onClick={() => handleStatusFilterChange('berkas_lengkap')}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition border ${
-                                    selectedStatus === 'berkas_lengkap'
-                                        ? 'border-blue-600 bg-blue-600 text-white font-semibold shadow-xs'
-                                        : 'border-blue-200/80 bg-blue-50/60 text-blue-900 hover:bg-blue-100/70 font-medium'
-                                }`}
-                            >
-                                <span className={`w-1.5 h-1.5 rounded-full ${selectedStatus === 'berkas_lengkap' ? 'bg-white' : 'bg-blue-500'}`} />
-                                <span>Berkas Lengkap ({stats?.berkas_lengkap || 0})</span>
-                            </button>
-
-                            {/* Diterima */}
-                            <button
-                                type="button"
-                                onClick={() => handleStatusFilterChange('diterima')}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition border ${
-                                    selectedStatus === 'diterima'
-                                        ? 'border-emerald-600 bg-emerald-600 text-white font-semibold shadow-xs'
-                                        : 'border-emerald-200/80 bg-emerald-50/60 text-emerald-900 hover:bg-emerald-100/70 font-medium'
-                                }`}
-                            >
-                                <span className={`w-1.5 h-1.5 rounded-full ${selectedStatus === 'diterima' ? 'bg-white' : 'bg-emerald-500'}`} />
-                                <span>Diterima ({stats?.diterima || 0})</span>
-                            </button>
-
-                            {/* Perlu Perbaikan */}
-                            <button
-                                type="button"
-                                onClick={() => handleStatusFilterChange('perlu_perbaikan')}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition border ${
-                                    selectedStatus === 'perlu_perbaikan'
-                                        ? 'border-orange-500 bg-orange-500 text-white font-semibold shadow-xs'
-                                        : 'border-orange-200/80 bg-orange-50/60 text-orange-900 hover:bg-orange-100/70 font-medium'
-                                }`}
-                            >
-                                <span className={`w-1.5 h-1.5 rounded-full ${selectedStatus === 'perlu_perbaikan' ? 'bg-white' : 'bg-orange-500'}`} />
-                                <span>Perlu Perbaikan ({stats?.perlu_perbaikan || 0})</span>
-                            </button>
-
-                            {/* Ditolak */}
-                            <button
-                                type="button"
-                                onClick={() => handleStatusFilterChange('ditolak')}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition border ${
-                                    selectedStatus === 'ditolak'
-                                        ? 'border-rose-600 bg-rose-600 text-white font-semibold shadow-xs'
-                                        : 'border-rose-200/80 bg-rose-50/60 text-rose-900 hover:bg-rose-100/70 font-medium'
-                                }`}
-                            >
-                                <span className={`w-1.5 h-1.5 rounded-full ${selectedStatus === 'ditolak' ? 'bg-white' : 'bg-rose-500'}`} />
-                                <span>Ditolak ({stats?.ditolak || 0})</span>
-                            </button>
-                        </div>
-
-                        {/* Filter Gelombang & Reset Filter di baris bawah */}
-                        <div className="shrink-0 self-start sm:self-auto flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-medium text-content-tertiary hidden sm:inline">
-                                Gelombang:
-                            </span>
                             <CmsSelect
                                 value={selectedGelombang}
                                 onChange={handleGelombangChange}
                                 ariaLabel="Filter gelombang"
                                 menuAlign="right"
-                                className="w-full sm:w-56"
+                                className="w-full sm:w-48"
                                 options={[
                                     { value: '', label: 'Semua Gelombang' },
                                     ...gelombangs.map((g) => ({
@@ -635,8 +603,9 @@ export default function Pendaftar({
                                 <CmsButton
                                     type="button"
                                     hierarchy="tertiary"
-                                    size="sm"
-                                    prefixIcon={<IconRefresh size={13} />}
+                                    tone="brand"
+                                    size="md"
+                                    prefixIcon={<IconRefresh size={15} />}
                                     onClick={handleResetAllFilters}
                                 >
                                     Reset Filter
@@ -644,51 +613,88 @@ export default function Pendaftar({
                             )}
                         </div>
                     </div>
-                </div>
 
-                {/* 3. TABEL DATA PENDAFTAR SISWA */}
-                <div className="bg-surface-primary rounded-xl border border-stroke-card shadow-admin-card overflow-hidden">
+                    {/* Baris Bawah Toolbar: Export Excel di Pojok Kanan */}
+                    <div className="px-5 py-3 bg-surface-primary border-b border-stroke-card flex items-center justify-end">
+                        <a
+                            href={exportUrl}
+                            className="inline-flex items-center gap-2 h-10 px-4 rounded-md bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-semibold shadow-xs transition shrink-0"
+                            title="Export Rekap Data Siswa Pendaftar ke Excel (.xlsx)"
+                        >
+                            <IconFileSpreadsheet size={17} className="text-white" />
+                            <span>Export Excel</span>
+                        </a>
+                    </div>
+
+                    {/* Tabel Data / Galeri Grid */}
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse text-sm">
-                            <thead>
-                                <tr className="border-b border-stroke-card bg-surface-secondary text-content-secondary text-xs uppercase tracking-wider font-semibold">
-                                    <th className="py-3 px-4 text-center">No. Registrasi</th>
-                                    <th className="py-3 px-4 text-center">Calon Siswa</th>
-                                    <th className="py-3 px-4 text-center">Asal SMP</th>
-                                    <th className="py-3 px-4 text-center">Gelombang</th>
-                                    <th className="py-3 px-4 text-center">Status</th>
-                                    <th className="py-3 px-4 text-center">Tgl Daftar</th>
-                                    <th className="py-3 px-4 text-center">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-stroke-card text-content-primary">
-                                {dataList.length > 0 ? (
-                                    dataList.map((row) => (
+                        {dataList.length === 0 ? (
+                            <EmptyState
+                                compact
+                                title={
+                                    searchTerm || selectedGelombang || selectedStatus
+                                        ? 'Data Pendaftar Tidak Ditemukan'
+                                        : 'Belum Ada Data Pendaftar'
+                                }
+                                description={
+                                    searchTerm || selectedGelombang || selectedStatus
+                                        ? 'Tidak ada data pendaftar siswa yang sesuai dengan kata kunci pencarian atau filter yang dipilih.'
+                                        : 'Belum ada calon siswa yang mendaftar melalui portal SPMB online. Data pendaftar baru akan otomatis tampil di sini.'
+                                }
+                                actionText={
+                                    searchTerm || selectedGelombang || selectedStatus
+                                        ? 'Reset Filter'
+                                        : null
+                                }
+                                actionIcon={
+                                    searchTerm || selectedGelombang || selectedStatus ? (
+                                        <IconRefresh size={15} />
+                                    ) : null
+                                }
+                                actionVariant="outline"
+                                onAction={handleResetAllFilters}
+                                className="py-10 sm:py-12 px-4"
+                            />
+                        ) : viewMode === 'table' ? (
+                            <table className="w-full min-w-[910px] table-fixed text-center border-collapse text-sm">
+                                <thead>
+                                    <tr className="border-b border-stroke-card bg-surface-secondary text-content-primary text-xs uppercase tracking-wider font-semibold">
+                                        <th style={{ width: 'calc(100% / 7)' }} className="py-3 px-3 text-center">No. Registrasi</th>
+                                        <th style={{ width: 'calc(100% / 7)' }} className="py-3 px-3 text-center">Calon Siswa</th>
+                                        <th style={{ width: 'calc(100% / 7)' }} className="py-3 px-3 text-center">Asal SMP</th>
+                                        <th style={{ width: 'calc(100% / 7)' }} className="py-3 px-3 text-center">Gelombang</th>
+                                        <th style={{ width: 'calc(100% / 7)' }} className="py-3 px-3 text-center">Status</th>
+                                        <th style={{ width: 'calc(100% / 7)' }} className="py-3 px-3 text-center">Tgl Daftar</th>
+                                        <th style={{ width: 'calc(100% / 7)' }} className="py-3 px-3 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-stroke-card text-content-primary">
+                                    {dataList.map((row) => (
                                         <tr
                                             key={row.id}
                                             className="hover:bg-surface-secondary/50 transition-colors"
                                         >
                                             {/* No Registrasi */}
-                                            <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                                            <td className="py-3.5 px-3 text-center">
                                                 <span className="font-mono text-xs font-semibold text-content-primary">
                                                     {row.nomor_registrasi}
                                                 </span>
                                             </td>
 
                                             {/* Calon Siswa */}
-                                            <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                                            <td className="py-3.5 px-3 text-center">
                                                 <span className="font-semibold text-content-primary">
                                                     {row.nama_lengkap_siswa}
                                                 </span>
                                             </td>
 
                                             {/* Asal Sekolah */}
-                                            <td className="py-3.5 px-4 text-center text-content-secondary min-w-[150px]">
+                                            <td className="py-3.5 px-3 text-center text-content-secondary">
                                                 {row.asal_sekolah_smp || '-'}
                                             </td>
 
                                             {/* Gelombang */}
-                                            <td className="py-3.5 px-4 text-center text-content-secondary whitespace-nowrap">
+                                            <td className="py-3.5 px-3 text-center text-content-secondary">
                                                 <span className="font-medium text-content-primary">
                                                     {row.spmb_gelombang?.nama_gelombang || 'Gelombang Default'}
                                                 </span>
@@ -744,24 +750,90 @@ export default function Pendaftar({
                                                 </div>
                                             </td>
                                         </tr>
-                                    ))
-                                ) : (
-                                    <tr>
-                                        <td colSpan={7} className="py-12 text-center text-content-disabled">
-                                            <div className="flex flex-col items-center gap-2">
-                                                <IconUsers size={32} className="text-content-disabled" />
-                                                <p className="text-sm font-semibold text-content-secondary">
-                                                    Tidak ada data pendaftar siswa yang ditemukan.
-                                                </p>
-                                                <p className="text-xs text-content-tertiary">
-                                                    Coba ganti kata kunci pencarian atau ubah filter status di atas.
+                                    ))}
+                                </tbody>
+                            </table>
+                        ) : (
+                            /* Mode Galeri Grid */
+                            <div className="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {dataList.map((row) => (
+                                    <div
+                                        key={row.id}
+                                        className="rounded-xl border border-stroke-card bg-surface-primary p-4 flex flex-col justify-between gap-4 shadow-xs hover:border-brand-300 transition-colors"
+                                    >
+                                        <div className="space-y-3">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="font-mono text-xs font-semibold text-content-secondary">
+                                                    {row.nomor_registrasi}
+                                                </span>
+                                                <StatusBadge status={row.status_pendaftaran} />
+                                            </div>
+
+                                            <div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openDrawer(row)}
+                                                    className="text-left focus:outline-none group w-full"
+                                                >
+                                                    <h3 className="text-base font-bold text-content-primary line-clamp-1 group-hover:text-brand-600 group-hover:underline">
+                                                        {row.nama_lengkap_siswa}
+                                                    </h3>
+                                                </button>
+                                                <p className="text-xs font-medium text-content-secondary mt-1 flex items-center gap-1.5">
+                                                    <IconSchool size={13} className="text-content-tertiary shrink-0" />
+                                                    <span className="truncate">{row.asal_sekolah_smp || '-'}</span>
                                                 </p>
                                             </div>
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
+
+                                            <div className="space-y-1 text-xs text-content-secondary pt-1">
+                                                <div className="flex items-center gap-1.5">
+                                                    <IconUser size={13} className="text-content-tertiary shrink-0" />
+                                                    <span className="truncate">
+                                                        {row.spmb_gelombang?.nama_gelombang || 'Gelombang Default'}
+                                                    </span>
+                                                </div>
+                                                <div className="flex items-center gap-1.5">
+                                                    <IconCalendar size={13} className="text-content-tertiary shrink-0" />
+                                                    <span>Daftar: {formatDateIndo(row.created_at)}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="pt-2.5 border-t border-stroke-card flex items-center justify-end gap-1.5">
+                                            <CmsButton
+                                                type="button"
+                                                hierarchy="tertiary"
+                                                tone="brand"
+                                                size="icon-sm"
+                                                title="Lihat rincian & verifikasi berkas"
+                                                onClick={() => openDrawer(row)}
+                                            >
+                                                <IconEye size={16} />
+                                            </CmsButton>
+                                            <a
+                                                href={`/admin/spmb-pendaftar/${row.id}/pdf`}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                title="Cetak/Unduh Bukti Registrasi PDF"
+                                                className="w-8 h-8 rounded-md inline-flex items-center justify-center text-brand-600 hover:bg-brand-500/10 transition select-none"
+                                            >
+                                                <IconFileTypePdf size={16} />
+                                            </a>
+                                            <CmsButton
+                                                type="button"
+                                                hierarchy="tertiary"
+                                                tone="danger"
+                                                size="icon-sm"
+                                                title="Hapus data pendaftar"
+                                                onClick={() => setDeleteTarget(row)}
+                                            >
+                                                <IconTrash size={16} />
+                                            </CmsButton>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
 
                     {/* Pagination Footer */}
@@ -780,7 +852,7 @@ export default function Pendaftar({
                             />
                         </div>
                     )}
-                </div>
+                </section>
             </div>
 
             {/* 4. SLIDE-OVER DRAWER: DETAIL & VERIFIKASI BERKAS */}

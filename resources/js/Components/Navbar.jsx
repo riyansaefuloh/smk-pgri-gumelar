@@ -1,22 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import {
-    IconActivity,
     IconArrowRight,
-    IconBook,
-    IconBriefcase,
-    IconBuilding,
-    IconCalendar,
     IconChevronDown,
-    IconDownload,
-    IconFileText,
     IconMenu2,
-    IconNotebook,
-    IconPalette,
     IconSchool,
-    IconTools,
-    IconUserCheck,
-    IconUsers,
     IconX,
 } from '@tabler/icons-react';
 
@@ -62,38 +50,37 @@ export default function Navbar({
         {
             label: 'Profile',
             dropdown: [
-                { label: 'Tentang Sekolah', href: '/profil/tentang', desc: 'Visi, misi, dan profil umum', icon: IconSchool },
-                { label: 'Sejarah Sekolah', href: '/profil/sejarah', desc: 'Perjalanan berdirinya sekolah', icon: IconBook },
-                { label: 'Struktur Organisasi', href: '/profil/struktur', desc: 'Bagan kepemimpinan sekolah', icon: IconUsers },
-                { label: 'Guru & Tenaga Pengajar', href: '/profil/guru', desc: 'Direktori guru & staf', icon: IconUsers },
-                { label: 'Sarana & Prasarana', href: '/profil/sarpras', desc: 'Fasilitas bengkel dan belajar', icon: IconBuilding },
+                { label: 'Tentang Sekolah', href: '/profil/tentang' },
+                { label: 'Sejarah Sekolah', href: '/profil/sejarah' },
+                { label: 'Struktur Organisasi', href: '/profil/struktur' },
+                { label: 'Guru & Tenaga Pengajar', href: '/profil/guru' },
+                { label: 'Sarana & Prasarana', href: '/profil/sarpras' },
             ],
         },
         { label: 'SPMB', href: '/spmb' },
         {
             label: 'Akademik',
             dropdown: [
-                { label: 'Program Keahlian', href: '/jurusan', desc: 'Kompetensi keahlian & kurikulum', icon: IconSchool },
-                { label: 'Mata Pelajaran Pilihan', href: '/mapel-pilihan', desc: 'Pilihan peminatan keahlian siswa', icon: IconNotebook },
-                { label: 'Ekstrakurikuler & Kokurikuler', href: '/ekstrakurikuler', desc: 'Pengembangan minat, bakat, & OSIS', icon: IconActivity },
-                { label: 'Berita & Pengumuman', href: '/berita', desc: 'Informasi dan warta terkini', icon: IconFileText },
-                { label: 'Kalender Akademik', href: '/kalender', desc: 'Jadwal dan agenda sekolah', icon: IconCalendar },
-                { label: 'Pusat Unduhan', href: '/unduhan', desc: 'Berkas dan formulir publik', icon: IconDownload },
+                { label: 'Program Keahlian', href: '/jurusan' },
+                { label: 'Mata Pelajaran Pilihan', href: '/mapel-pilihan' },
+                { label: 'Ekstrakurikuler & Kokurikuler', href: '/ekstrakurikuler' },
+                { label: 'Berita & Pengumuman', href: '/berita' },
+                { label: 'Kalender Akademik', href: '/kalender' },
+                { label: 'Pusat Unduhan', href: '/unduhan' },
             ],
         },
         {
             label: 'TEFA & Karya',
             dropdown: [
-                { label: 'Teaching Factory (TEFA)', href: '/tefa', desc: 'Unit produksi & layanan servis', icon: IconTools },
-                { label: 'Karya Siswa', href: '/karya', desc: 'Inovasi & kreativitas kejuruan', icon: IconPalette },
+                { label: 'Teaching Factory (TEFA)', href: '/tefa' },
+                { label: 'Karya Siswa', href: '/karya' },
             ],
         },
         {
             label: 'Karier & Alumni',
             dropdown: [
-                { label: 'Kemitraan Industri (DUDI)', href: '/mitra', desc: 'Perusahaan mitra sekolah', icon: IconBriefcase },
-                { label: 'Bursa Kerja Khusus (BKK)', href: '/bkk', desc: 'Lowongan kerja lulusan', icon: IconBriefcase },
-                { label: 'Tracer Study', href: '/tracer-study', desc: 'Penelusuran jejak alumni', icon: IconUserCheck },
+                { label: 'Bursa Kerja Khusus (BKK)', href: '/bkk' },
+                { label: 'Tracer Study', href: '/tracer-study' },
             ],
         },
     ];
@@ -148,7 +135,7 @@ export default function Navbar({
                                 SMK PGRI Gumelar
                             </span>
                             <span
-                                className={`font-body text-[10px] font-normal leading-tight truncate transition-colors ${
+                                className={`font-heading text-[10px] font-normal leading-tight truncate transition-colors ${
                                     previewMobile ? '' : 'sm:text-[11px] xl:text-xs sm:whitespace-nowrap'
                                 } ${
                                     isTransparent ? 'text-white/80' : 'text-content-secondary'
@@ -160,7 +147,7 @@ export default function Navbar({
                     </Link>
 
                     {/* Navigasi Desktop */}
-                    <nav className={`${previewDesktop ? 'flex' : previewMobile ? 'hidden' : 'hidden lg:flex'} items-center gap-0.5 xl:gap-1.5 font-body shrink-0`}>
+                    <nav className={`${previewDesktop ? 'flex' : previewMobile ? 'hidden' : 'hidden lg:flex'} items-center gap-0.5 xl:gap-1.5 font-heading shrink-0`}>
                         {navItems.map((item, idx) => {
                             if (!item.dropdown) {
                                 const active = isCurrent(item.href);
@@ -210,37 +197,24 @@ export default function Navbar({
 
                                     {/* Dropdown Menu Desktop - Open inward for items on right side */}
                                     <div
-                                        className={`absolute top-full pt-2 w-72 lg:w-80 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform group-hover:translate-y-0 translate-y-1 ${
+                                        className={`absolute top-full pt-2 w-64 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform group-hover:translate-y-0 translate-y-1 ${
                                             idx >= 3 ? 'right-0' : 'left-0'
                                         }`}
                                     >
                                         <div className="bg-surface-primary rounded-2xl shadow-xl border border-stroke-card p-2 space-y-1">
-                                            {item.dropdown.map((sub, sIdx) => {
-                                                const SubIcon = sub.icon;
-                                                return (
-                                                    <Link
-                                                        key={sIdx}
-                                                        href={sub.href}
-                                                        className={`flex items-start gap-3 p-2.5 rounded-xl transition-colors ${
-                                                            isCurrent(sub.href)
-                                                                ? 'bg-pub-soft text-pub-primary'
-                                                                : 'hover:bg-pub-muted text-content-primary hover:text-pub-primary'
-                                                        }`}
-                                                    >
-                                                        <div className="p-2 rounded-lg bg-pub-soft text-pub-primary mt-0.5 shrink-0">
-                                                            <SubIcon size={17} />
-                                                        </div>
-                                                        <div>
-                                                            <div className="text-sm font-semibold leading-tight">
-                                                                {sub.label}
-                                                            </div>
-                                                            <div className="text-xs text-content-tertiary font-normal mt-0.5 leading-snug">
-                                                                {sub.desc}
-                                                            </div>
-                                                        </div>
-                                                    </Link>
-                                                );
-                                            })}
+                                            {item.dropdown.map((sub, sIdx) => (
+                                                <Link
+                                                    key={sIdx}
+                                                    href={sub.href}
+                                                    className={`block px-3.5 py-2.5 rounded-xl text-sm font-normal transition-colors ${
+                                                        isCurrent(sub.href)
+                                                            ? 'bg-pub-soft text-pub-primary'
+                                                            : 'hover:bg-pub-muted text-content-primary hover:text-pub-primary'
+                                                    }`}
+                                                >
+                                                    {sub.label}
+                                                </Link>
+                                            ))}
                                         </div>
                                     </div>
                                 </div>
@@ -251,8 +225,8 @@ export default function Navbar({
                     {/* Tombol CTA Pill Desktop */}
                     <div className={`${previewDesktop ? 'flex' : previewMobile ? 'hidden' : 'hidden lg:flex'} items-center gap-3 shrink-0`}>
                         <Link
-                            href="/spmb"
-                            className="inline-flex items-center gap-2 pl-4 pr-1.5 py-1 xl:gap-2.5 xl:pl-5 xl:pr-2 xl:py-1.5 rounded-full bg-[#4F6BED] hover:bg-[#3D56C9] text-white font-body text-xs xl:text-sm font-semibold shadow-md shadow-[#4F6BED]/25 transition-all shrink-0 whitespace-nowrap"
+                            href="/spmb/daftar"
+                            className="inline-flex items-center gap-2 pl-4 pr-1.5 py-1 xl:gap-2.5 xl:pl-5 xl:pr-2 xl:py-1.5 rounded-full bg-[#4F6BED] hover:bg-[#3D56C9] text-white font-heading text-xs xl:text-sm font-semibold shadow-md shadow-[#4F6BED]/25 transition-all shrink-0 whitespace-nowrap"
                         >
                             <span>Daftar</span>
                             <span className="w-6 h-6 xl:w-7 xl:h-7 rounded-full bg-white text-[#4F6BED] flex items-center justify-center shrink-0">
@@ -264,8 +238,8 @@ export default function Navbar({
                     {/* Hamburger Button Mobile */}
                     <div className={`${previewDesktop ? 'hidden' : previewMobile ? 'flex' : 'flex lg:hidden'} items-center ${previewMobile ? 'gap-1.5' : 'gap-1.5 sm:gap-2'} shrink-0`}>
                         <Link
-                            href="/spmb"
-                            className={`inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-[#4F6DF5] text-white font-body text-xs font-medium shadow-xs whitespace-nowrap ${
+                            href="/spmb/daftar"
+                            className={`inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-[#4F6DF5] text-white font-heading text-xs font-medium shadow-xs whitespace-nowrap ${
                                 previewMobile ? '' : 'sm:pl-3.5'
                             }`}
                         >
@@ -292,7 +266,7 @@ export default function Navbar({
 
             {/* Menu Navigasi Mobile */}
             {mobileMenuOpen && (
-                <div className="lg:hidden border-t border-stroke-card bg-surface-primary text-content-primary px-4 pt-3 pb-6 max-h-[calc(100vh-5rem)] overflow-y-auto font-body">
+                <div className="lg:hidden border-t border-stroke-card bg-surface-primary text-content-primary px-4 pt-3 pb-6 max-h-[calc(100vh-5rem)] overflow-y-auto font-heading">
                     <div className="space-y-1">
                         {navItems.map((item, idx) => {
                             if (!item.dropdown) {
@@ -335,9 +309,9 @@ export default function Navbar({
                                                     key={sIdx}
                                                     href={sub.href}
                                                     onClick={() => setMobileMenuOpen(false)}
-                                                    className={`block px-3 py-2 rounded-lg text-xs font-medium ${
+                                                    className={`block px-3 py-2 rounded-lg text-xs font-normal ${
                                                         isCurrent(sub.href)
-                                                            ? 'text-pub-primary bg-surface-primary font-semibold shadow-xs'
+                                                            ? 'text-pub-primary bg-surface-primary shadow-xs'
                                                             : 'text-content-secondary hover:text-pub-primary'
                                                     }`}
                                                 >

@@ -496,7 +496,7 @@ export default function Beranda({
 
                     <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
                         <Link
-                            href="/spmb"
+                            href="/spmb/daftar"
                             className="inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white font-body text-sm font-medium shadow-lg shadow-[#4F6DF5]/30 transition-all"
                         >
                             <span>Daftar Sekarang</span>
@@ -1375,7 +1375,7 @@ export default function Beranda({
 
                             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
                                 <Link
-                                    href="/spmb"
+                                    href="/spmb/daftar"
                                     className="inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white font-body text-sm font-medium shadow-lg shadow-[#4F6DF5]/30 transition-all"
                                 >
                                     <span>Daftar Sekarang</span>
