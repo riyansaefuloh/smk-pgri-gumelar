@@ -32,8 +32,8 @@ export default function Footer({ previewMobile = false }) {
         [kontak.embed_google_maps]
     );
 
-    const emailText = kontak.alamat_email || 'smkpgridm.gumelar@gmail.com';
-    const phoneText = kontak.nomor_telepon || kontak.nomor_whatsapp || '(0281) 657xxxx';
+    const emailText = kontak.alamat_email || 'smkpgrigumelar@gmail.com';
+    const phoneText = kontak.nomor_telepon || kontak.nomor_whatsapp || '085122623002';
 
     return (
         <footer className="relative overflow-hidden bg-white border-t border-slate-100 text-content-primary font-heading">

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Public\AkademikController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\SpmbController;
@@ -73,9 +74,9 @@ Route::prefix('tracer-study')->name('tracer-study.')->group(function () {
 |--------------------------------------------------------------------------
 */
 // Rute Dashboard Resmi: /admin/dashboard
-Route::get('/admin/dashboard', function () {
-    return Inertia::render('Admin/Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/admin/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
 
 // Auto-redirect /dashboard & /admin ke /admin/dashboard
 Route::get('/dashboard', fn() => redirect()->route('dashboard'))->middleware('auth');

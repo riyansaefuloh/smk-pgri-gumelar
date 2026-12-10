@@ -194,15 +194,19 @@ Route::get('/alumni-tracer/export', [AlumniTracerController::class, 'exportExcel
 Route::patch('/alumni-tracer/{alumniTracer}/toggle-beranda', [AlumniTracerController::class, 'toggleBeranda'])->name('alumni-tracer.toggle-beranda');
 Route::delete('/alumni-tracer/{alumniTracer}', [AlumniTracerController::class, 'destroy'])->name('alumni-tracer.destroy');
 
-// 9. Pengaturan & Sistem
-Route::get('/halaman-header', fn() => Inertia::render('Admin/ModuleScaffold', [
-    'title'       => 'Sentral Header Halaman',
-    'category'    => '9. Pengaturan & Sistem',
-    'description' => 'Kelola gambar banner dan teks judul header untuk 10 halaman portal publik.',
-]))->name('halaman-header');
+// 9. Sistem Terkait (Website Pembayaran SPP Online)
+Route::get('/sistem-terkait', function () {
+    return Inertia::render('Admin/SistemTerkait', [
+        'sppUrl' => trim((string) config('services.spp.url', '')),
+    ]);
+})->name('sistem-terkait');
 
-Route::get('/kontak-sekolah', fn() => Inertia::render('Admin/ModuleScaffold', [
-    'title'       => 'Kontak Sekolah & Medsos',
-    'category'    => '9. Pengaturan & Sistem',
-    'description' => 'Kelola alamat resmi, nomor telepon, WhatsApp, email, dan tautan media sosial sekolah.',
-]))->name('kontak-sekolah');
+// 10. Panduan Pengguna
+Route::get('/panduan', function () {
+    $manualPath = public_path('docs/panduan-cms-smk-pgri-gumelar.pdf');
+
+    return Inertia::render('Admin/Panduan', [
+        'hasManualPdf' => is_file($manualPath),
+        'manualPdfUrl' => '/docs/panduan-cms-smk-pgri-gumelar.pdf',
+    ]);
+})->name('panduan');

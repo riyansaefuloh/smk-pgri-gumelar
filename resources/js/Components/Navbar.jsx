@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import {
     IconArrowRight,
@@ -18,8 +18,14 @@ export default function Navbar({
     const { url } = usePage();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [openDropdown, setOpenDropdown] = useState(null);
+    const [openDesktopDropdown, setOpenDesktopDropdown] = useState(null);
     const [scrolled, setScrolled] = useState(false);
     const [logoFailed, setLogoFailed] = useState(false);
+
+    const desktopNavRef = useRef(null);
+    const closeTimerRef = useRef(null);
+
+    const currentUrl = previewPath ?? url;
 
     useEffect(() => {
         if (preview) {
@@ -32,23 +38,93 @@ export default function Navbar({
         return () => window.removeEventListener('scroll', handleScroll);
     }, [preview]);
 
+    // Tutup dropdown otomatis saat berpindah halaman Inertia
+    useEffect(() => {
+        setOpenDesktopDropdown(null);
+        setMobileMenuOpen(false);
+    }, [currentUrl]);
+
+    // Tutup dropdown desktop saat klik di luar atau menekan Escape
+    useEffect(() => {
+        if (!openDesktopDropdown) return undefined;
+
+        const handleClickOutside = (event) => {
+            if (desktopNavRef.current && !desktopNavRef.current.contains(event.target)) {
+                setOpenDesktopDropdown(null);
+            }
+        };
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setOpenDesktopDropdown(null);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [openDesktopDropdown]);
+
+    useEffect(() => {
+        return () => {
+            if (closeTimerRef.current) {
+                clearTimeout(closeTimerRef.current);
+            }
+        };
+    }, []);
+
+    const handleDesktopMouseEnter = (label) => {
+        if (preview) return;
+        if (closeTimerRef.current) {
+            clearTimeout(closeTimerRef.current);
+            closeTimerRef.current = null;
+        }
+        setOpenDesktopDropdown(label);
+    };
+
+    const handleDesktopMouseLeave = () => {
+        if (preview) return;
+        if (closeTimerRef.current) {
+            clearTimeout(closeTimerRef.current);
+        }
+        // Grace period 130ms agar gerakan kursor diagonal menuju sub-menu tetap mulus
+        closeTimerRef.current = setTimeout(() => {
+            setOpenDesktopDropdown(null);
+        }, 130);
+    };
+
+    const handleDesktopToggle = (label) => {
+        if (preview) return;
+        if (closeTimerRef.current) {
+            clearTimeout(closeTimerRef.current);
+            closeTimerRef.current = null;
+        }
+        setOpenDesktopDropdown((prev) => (prev === label ? null : label));
+    };
+
     const isTransparent = transparent && !scrolled && !mobileMenuOpen;
 
     const toggleDropdown = (name) => {
         setOpenDropdown(openDropdown === name ? null : name);
     };
 
-    const currentUrl = previewPath ?? url;
     const isCurrent = (path) => {
-        if (path === '/' && currentUrl === '/') return true;
-        if (path !== '/' && currentUrl.startsWith(path)) return true;
-        return false;
+        if (path === '/') {
+            return currentUrl === '/' || currentUrl.startsWith('/?');
+        }
+        return (
+            currentUrl === path ||
+            currentUrl.startsWith(`${path}/`) ||
+            currentUrl.startsWith(`${path}?`)
+        );
     };
 
     const navItems = [
         { label: 'Beranda', href: '/' },
         {
-            label: 'Profile',
+            label: 'Profil',
             dropdown: [
                 { label: 'Tentang Sekolah', href: '/profil/tentang' },
                 { label: 'Sejarah Sekolah', href: '/profil/sejarah' },
@@ -110,7 +186,7 @@ export default function Navbar({
                             previewMobile ? 'gap-2 flex-1' : 'gap-2.5 sm:gap-3 lg:shrink-0'
                         }`}
                     >
-                        <div className={`${previewMobile ? 'w-9 h-9' : 'w-10 h-10'} rounded-xl flex items-center justify-center overflow-hidden shrink-0`}>
+                        <div className={`${previewMobile ? 'w-9 h-9' : 'w-10 h-10'} rounded-xl flex items-center justify-center overflow-hidden shrink-0 transition-transform duration-200 group-hover:scale-[1.04]`}>
                             {!logoFailed ? (
                                 <img
                                     src="/images/logo-pgri.png"
@@ -129,7 +205,9 @@ export default function Navbar({
                                 className={`font-heading font-bold text-sm leading-tight tracking-tight truncate transition-colors ${
                                     previewMobile ? '' : 'xl:text-lg sm:whitespace-nowrap'
                                 } ${
-                                    isTransparent ? 'text-white' : 'text-content-primary'
+                                    isTransparent
+                                        ? 'text-white group-hover:text-white/95'
+                                        : 'text-content-primary group-hover:text-pub-primary'
                                 }`}
                             >
                                 SMK PGRI Gumelar
@@ -147,7 +225,10 @@ export default function Navbar({
                     </Link>
 
                     {/* Navigasi Desktop */}
-                    <nav className={`${previewDesktop ? 'flex' : previewMobile ? 'hidden' : 'hidden lg:flex'} items-center gap-0.5 xl:gap-1.5 font-heading shrink-0`}>
+                    <nav
+                        ref={desktopNavRef}
+                        className={`${previewDesktop ? 'flex' : previewMobile ? 'hidden' : 'hidden lg:flex'} items-center gap-0.5 xl:gap-1 font-heading shrink-0`}
+                    >
                         {navItems.map((item, idx) => {
                             if (!item.dropdown) {
                                 const active = isCurrent(item.href);
@@ -155,7 +236,7 @@ export default function Navbar({
                                     <Link
                                         key={idx}
                                         href={item.href}
-                                        className={`px-2.5 xl:px-3.5 py-1.5 xl:py-2 text-xs xl:text-sm rounded-lg whitespace-nowrap transition-colors ${
+                                        className={`px-3 xl:px-3.5 py-2 text-xs xl:text-sm rounded-lg whitespace-nowrap transition-all duration-150 ${
                                             isTransparent
                                                 ? active
                                                     ? 'text-white font-semibold drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]'
@@ -171,17 +252,26 @@ export default function Navbar({
                             }
 
                             const isDropdownActive = item.dropdown.some((sub) => isCurrent(sub.href));
+                            const isOpen = openDesktopDropdown === item.label;
 
                             return (
-                                <div key={idx} className="relative group">
+                                <div
+                                    key={idx}
+                                    className="relative"
+                                    onMouseEnter={() => handleDesktopMouseEnter(item.label)}
+                                    onMouseLeave={handleDesktopMouseLeave}
+                                >
                                     <button
                                         type="button"
-                                        className={`flex items-center gap-1 px-2.5 xl:px-3 py-1.5 xl:py-2 text-xs xl:text-sm rounded-lg whitespace-nowrap transition-colors ${
+                                        aria-haspopup="true"
+                                        aria-expanded={isOpen}
+                                        onClick={() => handleDesktopToggle(item.label)}
+                                        className={`flex items-center gap-1 px-3 xl:px-3.5 py-2 text-xs xl:text-sm rounded-lg whitespace-nowrap transition-all duration-150 cursor-pointer ${
                                             isTransparent
-                                                ? isDropdownActive
+                                                ? isDropdownActive || isOpen
                                                     ? 'text-white font-semibold'
                                                     : 'text-white/90 hover:text-white font-medium'
-                                                : isDropdownActive
+                                                : isDropdownActive || isOpen
                                                     ? 'text-pub-primary font-semibold'
                                                     : 'text-content-secondary hover:text-pub-primary font-medium'
                                         }`}
@@ -189,32 +279,51 @@ export default function Navbar({
                                         <span>{item.label}</span>
                                         <IconChevronDown
                                             size={14}
-                                            className={`group-hover:rotate-180 transition-transform duration-200 shrink-0 ${
-                                                isTransparent ? 'text-white/80' : 'text-content-tertiary group-hover:text-pub-primary'
+                                            className={`transition-transform duration-200 shrink-0 ${
+                                                isOpen ? 'rotate-180' : ''
+                                            } ${
+                                                isTransparent
+                                                    ? isOpen || isDropdownActive
+                                                        ? 'text-white'
+                                                        : 'text-white/80'
+                                                    : isOpen || isDropdownActive
+                                                        ? 'text-pub-primary'
+                                                        : 'text-content-tertiary'
                                             }`}
                                         />
                                     </button>
 
-                                    {/* Dropdown Menu Desktop - Open inward for items on right side */}
+                                    {/* Dropdown Menu Desktop - Hybrid hover + click + auto-close on navigate */}
                                     <div
-                                        className={`absolute top-full pt-2 w-64 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform group-hover:translate-y-0 translate-y-1 ${
+                                        className={`absolute top-full pt-2 w-64 z-50 transition-all duration-150 ${
                                             idx >= 3 ? 'right-0' : 'left-0'
+                                        } ${
+                                            isOpen
+                                                ? 'opacity-100 visible translate-y-0 pointer-events-auto'
+                                                : 'opacity-0 invisible translate-y-1.5 pointer-events-none'
                                         }`}
                                     >
                                         <div className="bg-surface-primary rounded-2xl shadow-xl border border-stroke-card p-2 space-y-1">
-                                            {item.dropdown.map((sub, sIdx) => (
-                                                <Link
-                                                    key={sIdx}
-                                                    href={sub.href}
-                                                    className={`block px-3.5 py-2.5 rounded-xl text-sm font-normal transition-colors ${
-                                                        isCurrent(sub.href)
-                                                            ? 'bg-pub-soft text-pub-primary'
-                                                            : 'hover:bg-pub-muted text-content-primary hover:text-pub-primary'
-                                                    }`}
-                                                >
-                                                    {sub.label}
-                                                </Link>
-                                            ))}
+                                            {item.dropdown.map((sub, sIdx) => {
+                                                const subActive = isCurrent(sub.href);
+                                                return (
+                                                    <Link
+                                                        key={sIdx}
+                                                        href={sub.href}
+                                                        onClick={() => setOpenDesktopDropdown(null)}
+                                                        className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 ${
+                                                            subActive
+                                                                ? 'bg-pub-soft text-pub-primary font-semibold'
+                                                                : 'text-content-primary font-medium hover:bg-pub-muted hover:text-pub-primary hover:pl-4'
+                                                        }`}
+                                                    >
+                                                        <span>{sub.label}</span>
+                                                        {subActive && (
+                                                            <span className="w-1.5 h-1.5 rounded-full bg-pub-primary shrink-0" />
+                                                        )}
+                                                    </Link>
+                                                );
+                                            })}
                                         </div>
                                     </div>
                                 </div>
@@ -226,10 +335,10 @@ export default function Navbar({
                     <div className={`${previewDesktop ? 'flex' : previewMobile ? 'hidden' : 'hidden lg:flex'} items-center gap-3 shrink-0`}>
                         <Link
                             href="/spmb/daftar"
-                            className="inline-flex items-center gap-2 pl-4 pr-1.5 py-1 xl:gap-2.5 xl:pl-5 xl:pr-2 xl:py-1.5 rounded-full bg-[#4F6BED] hover:bg-[#3D56C9] text-white font-heading text-xs xl:text-sm font-semibold shadow-md shadow-[#4F6BED]/25 transition-all shrink-0 whitespace-nowrap"
+                            className="group inline-flex items-center gap-2 pl-4 pr-1.5 py-1 xl:gap-2.5 xl:pl-5 xl:pr-2 xl:py-1.5 rounded-full bg-[#4F6BED] hover:bg-[#3D56C9] text-white font-heading text-xs xl:text-sm font-semibold shadow-md shadow-[#4F6BED]/25 hover:shadow-lg hover:shadow-[#4F6BED]/35 active:scale-[0.98] transition-all duration-200 shrink-0 whitespace-nowrap"
                         >
                             <span>Daftar</span>
-                            <span className="w-6 h-6 xl:w-7 xl:h-7 rounded-full bg-white text-[#4F6BED] flex items-center justify-center shrink-0">
+                            <span className="w-6 h-6 xl:w-7 xl:h-7 rounded-full bg-white text-[#4F6BED] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:translate-x-0.5">
                                 <IconArrowRight size={14} stroke={2.4} />
                             </span>
                         </Link>
@@ -239,7 +348,7 @@ export default function Navbar({
                     <div className={`${previewDesktop ? 'hidden' : previewMobile ? 'flex' : 'flex lg:hidden'} items-center ${previewMobile ? 'gap-1.5' : 'gap-1.5 sm:gap-2'} shrink-0`}>
                         <Link
                             href="/spmb/daftar"
-                            className={`inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-[#4F6DF5] text-white font-heading text-xs font-medium shadow-xs whitespace-nowrap ${
+                            className={`inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-[#4F6DF5] hover:bg-[#3D56C9] text-white font-heading text-xs font-medium shadow-xs transition-colors whitespace-nowrap ${
                                 previewMobile ? '' : 'sm:pl-3.5'
                             }`}
                         >
@@ -251,9 +360,9 @@ export default function Navbar({
                         <button
                             type="button"
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                            className={`p-2 rounded-xl transition ${
+                            className={`p-2 rounded-xl transition cursor-pointer ${
                                 isTransparent
-                                    ? 'text-white hover:bg-white/10'
+                                    ? 'text-white hover:bg-white/15'
                                     : 'text-content-primary hover:text-pub-primary hover:bg-pub-muted'
                             }`}
                             aria-label="Toggle Menu"
@@ -275,7 +384,7 @@ export default function Navbar({
                                         key={idx}
                                         href={item.href}
                                         onClick={() => setMobileMenuOpen(false)}
-                                        className={`block px-3 py-2.5 rounded-xl text-sm font-semibold ${
+                                        className={`block px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
                                             isCurrent(item.href)
                                                 ? 'bg-pub-soft text-pub-primary'
                                                 : 'text-content-primary hover:bg-pub-muted'
@@ -293,7 +402,7 @@ export default function Navbar({
                                     <button
                                         type="button"
                                         onClick={() => toggleDropdown(item.label)}
-                                        className="w-full flex items-center justify-between px-3 py-2 text-sm font-semibold text-content-primary"
+                                        className="w-full flex items-center justify-between px-3 py-2 text-sm font-semibold text-content-primary cursor-pointer"
                                     >
                                         <span>{item.label}</span>
                                         <IconChevronDown
@@ -309,10 +418,10 @@ export default function Navbar({
                                                     key={sIdx}
                                                     href={sub.href}
                                                     onClick={() => setMobileMenuOpen(false)}
-                                                    className={`block px-3 py-2 rounded-lg text-xs font-normal ${
+                                                    className={`block px-3 py-2 rounded-lg text-xs transition-colors ${
                                                         isCurrent(sub.href)
-                                                            ? 'text-pub-primary bg-surface-primary shadow-xs'
-                                                            : 'text-content-secondary hover:text-pub-primary'
+                                                            ? 'text-pub-primary font-semibold bg-surface-primary shadow-xs'
+                                                            : 'text-content-secondary font-medium hover:text-pub-primary'
                                                     }`}
                                                 >
                                                     {sub.label}
@@ -329,7 +438,7 @@ export default function Navbar({
                         <Link
                             href="/spmb/daftar"
                             onClick={() => setMobileMenuOpen(false)}
-                            className="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-pub-primary hover:bg-pub-hover text-white font-medium rounded-full shadow-md text-sm"
+                            className="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-pub-primary hover:bg-pub-hover text-white font-medium rounded-full shadow-md text-sm transition-colors"
                         >
                             <span>Daftar SPMB Online</span>
                             <IconArrowRight size={16} />
