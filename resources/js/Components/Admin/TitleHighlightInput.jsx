@@ -143,7 +143,7 @@ export default function TitleHighlightInput({
                                 <IconEye size={13} className="text-[#4F6BED]" />
                                 <span>Pratinjau Tampilan di Website Publik:</span>
                             </span>
-                            <span className="text-[10px] text-slate-400 font-mono uppercase tracking-wider">
+                            <span className="text-[10px] text-content-tertiary font-sans uppercase tracking-wider">
                                 Simulasi Kanvas
                             </span>
                         </div>

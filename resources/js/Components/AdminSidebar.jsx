@@ -215,7 +215,7 @@ export default function AdminSidebar({
                     {/* 1. SEKSI OVERVIEW */}
                     <div className="space-y-1.5">
                         {!isCollapsed && (
-                            <p className="px-3 text-[10.5px] font-semibold text-[#737373] uppercase tracking-wider font-inter">
+                            <p className="px-3 text-[10.5px] font-semibold text-[#737373] uppercase tracking-wider font-sans">
                                 OVERVIEW
                             </p>
                         )}
@@ -223,7 +223,7 @@ export default function AdminSidebar({
                         <Link
                             href="/admin/dashboard"
                             title="Dashboard"
-                            className={`flex items-center h-10 rounded-xl transition-all text-[13px] font-inter ${
+                            className={`flex items-center h-10 rounded-xl transition-all text-[13px] font-sans ${
                                 isCollapsed
                                     ? 'w-10 h-10 mx-auto justify-center'
                                     : 'w-full px-3 gap-3'
@@ -245,7 +245,7 @@ export default function AdminSidebar({
                     {/* 2. SEKSI MENU UTAMA (9 MODUL LENGKAP) */}
                     <div className="space-y-1.5">
                         {!isCollapsed && (
-                            <p className="px-3 text-[10.5px] font-semibold text-[#737373] uppercase tracking-wider font-inter">
+                            <p className="px-3 text-[10.5px] font-semibold text-[#737373] uppercase tracking-wider font-sans">
                                 MENU UTAMA
                             </p>
                         )}
@@ -261,7 +261,7 @@ export default function AdminSidebar({
                                         type="button"
                                         onClick={() => toggleGroup(group.key)}
                                         title={group.label}
-                                        className={`flex items-center h-10 rounded-xl transition-all text-[13px] font-inter cursor-pointer ${
+                                        className={`flex items-center h-10 rounded-xl transition-all text-[13px] font-sans cursor-pointer ${
                                             isCollapsed
                                                 ? 'w-10 h-10 mx-auto justify-center'
                                                 : 'w-full px-3 justify-between'
@@ -309,7 +309,7 @@ export default function AdminSidebar({
                                                     <Link
                                                         key={sIdx}
                                                         href={sub.href}
-                                                        className={`flex items-center justify-between px-2.5 h-8 rounded-lg text-[12.5px] font-inter transition-all group/sub ${
+                                                        className={`flex items-center justify-between px-2.5 h-8 rounded-lg text-[12.5px] font-sans transition-all group/sub ${
                                                             active
                                                                 ? 'bg-[#ecf3fe] text-[#0968f6] font-semibold'
                                                                 : 'text-[#525252] hover:text-[#1f1f1f] hover:bg-[#f8f9fa] font-normal'
@@ -338,7 +338,7 @@ export default function AdminSidebar({
                     {/* 3. SEKSI DUKUNGAN SISTEM (Tanpa Garis Pembatas Atas) */}
                     <div className="space-y-1.5 pt-2">
                         {!isCollapsed && (
-                            <p className="px-3 text-[10.5px] font-semibold text-[#737373] uppercase tracking-wider font-inter">
+                            <p className="px-3 text-[10.5px] font-semibold text-[#737373] uppercase tracking-wider font-sans">
                                 DUKUNGAN
                             </p>
                         )}
@@ -356,7 +356,7 @@ export default function AdminSidebar({
                                     confirmButtonColor: '#0968f6',
                                 });
                             }}
-                            className={`flex items-center h-10 rounded-xl text-[#525252] hover:text-[#1f1f1f] hover:bg-[#f8f9fa] transition-all text-[13px] font-inter font-medium ${
+                            className={`flex items-center h-10 rounded-xl text-[#525252] hover:text-[#1f1f1f] hover:bg-[#f8f9fa] transition-all text-[13px] font-sans font-medium ${
                                 isCollapsed
                                     ? 'w-10 h-10 mx-auto justify-center'
                                     : 'w-full px-3 gap-3'

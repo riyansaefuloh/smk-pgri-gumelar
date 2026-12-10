@@ -1,16 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import {
-    IconDeviceDesktop,
-    IconDeviceMobile,
     IconEye,
-    IconHierarchy2,
     IconPencil,
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import PublicPagePreviewFrame from '@/Components/Admin/PublicPagePreviewFrame';
 import ImageDropzoneField from '@/Components/Admin/ImageDropzoneField';
 import TitleHighlightInput from '@/Components/Admin/TitleHighlightInput';
+import StrukturContent from '@/Components/Public/StrukturContent';
 
 function inputClass(hasError) {
     return `w-full h-10 px-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${
@@ -42,7 +41,7 @@ function UnsavedBadge() {
  * - Mode Switcher: Mode Edit <-> Pratinjau Publik (Desktop / Mobile)
  * - Form informasi pengantar dan unggah gambar bagan struktur organisasi
  */
-export default function StrukturOrganisasiIndex({ title, struktur }) {
+export default function StrukturOrganisasiIndex({ title, struktur, header = null }) {
     const [pageMode, setPageMode] = useState('edit');
     const [previewDevice, setPreviewDevice] = useState('desktop');
 
@@ -71,6 +70,27 @@ export default function StrukturOrganisasiIndex({ title, struktur }) {
         setBaganPreviewUrl(objectUrl);
         return () => URL.revokeObjectURL(objectUrl);
     }, [form.data.gambar_bagan_struktur, struktur?.gambar_bagan_struktur]);
+
+    const previewStruktur = useMemo(
+        () => ({
+            ...struktur,
+            judul_halaman: form.data.judul_halaman,
+            subjudul_halaman: form.data.subjudul_halaman,
+            gambar_bagan_struktur: baganPreviewUrl,
+        }),
+        [struktur, form.data.judul_halaman, form.data.subjudul_halaman, baganPreviewUrl]
+    );
+
+    const previewHeader = useMemo(() => {
+        if (!header) return null;
+        return {
+            ...header,
+            judul_halaman: isDirty ? form.data.judul_halaman : header.judul_halaman,
+            judul_header: isDirty ? form.data.judul_halaman : header.judul_header,
+            sub_judul_halaman: isDirty ? form.data.subjudul_halaman : header.sub_judul_halaman,
+            subjudul_header: isDirty ? form.data.subjudul_halaman : header.subjudul_header,
+        };
+    }, [header, isDirty, form.data.judul_halaman, form.data.subjudul_halaman]);
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -132,7 +152,7 @@ export default function StrukturOrganisasiIndex({ title, struktur }) {
                 </div>
             }
         >
-            {isDirty && (
+            {pageMode === 'edit' && isDirty && (
                 <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-warning-100 border border-warning-500/30">
                     <UnsavedBadge />
                     <span className="text-xs text-content-warning">
@@ -238,83 +258,22 @@ export default function StrukturOrganisasiIndex({ title, struktur }) {
                     </section>
                 </div>
             ) : (
-                /* MODE PRATINJAU PUBLIK */
-                <div className="space-y-4">
-                    <div className="bg-surface-primary border border-stroke-card rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3 shadow-admin-card">
-                        <div>
-                            <h2 className="text-base font-bold text-content-primary">
-                                Pratinjau Tampilan Struktur Organisasi
-                            </h2>
-                            <p className="text-xs text-content-secondary">
-                                Menampilkan pratinjau langsung dari isian form saat ini.
-                            </p>
-                        </div>
-
-                        <div className="inline-flex rounded-lg border border-stroke-card p-1 bg-surface-secondary">
-                            <button
-                                type="button"
-                                onClick={() => setPreviewDevice('desktop')}
-                                className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded-md transition ${
-                                    previewDevice === 'desktop'
-                                        ? 'bg-surface-primary border border-brand-200 shadow-xs text-brand-600 font-semibold'
-                                        : 'text-content-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                <IconDeviceDesktop size={15} />
-                                <span>Desktop</span>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setPreviewDevice('mobile')}
-                                className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded-md transition ${
-                                    previewDevice === 'mobile'
-                                        ? 'bg-surface-primary border border-brand-200 shadow-xs text-brand-600 font-semibold'
-                                        : 'text-content-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                <IconDeviceMobile size={15} />
-                                <span>Mobile</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="flex justify-center">
-                        <div
-                            className={`w-full bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden transition-all p-6 sm:p-10 space-y-6 ${
-                                previewDevice === 'mobile' ? 'max-w-sm' : 'max-w-full'
-                            }`}
-                        >
-                            <div className="max-w-3xl space-y-2">
-                                <span className="inline-block px-2.5 py-1 rounded-md border border-brand-500/20 bg-brand-500/10 text-brand-600 text-xs font-medium">
-                                    Struktur Organisasi
-                                </span>
-                                <h3 className="text-xl sm:text-2xl font-bold text-content-primary leading-tight">
-                                    {form.data.judul_halaman || 'Judul halaman belum diisi'}
-                                </h3>
-                                <p className="text-sm text-content-secondary leading-relaxed whitespace-pre-line">
-                                    {form.data.subjudul_halaman || 'Keterangan pengantar belum diisi.'}
-                                </p>
-                            </div>
-
-                            <div className="rounded-xl border border-stroke-card bg-surface-secondary overflow-hidden flex items-center justify-center min-h-[260px]">
-                                {baganPreviewUrl ? (
-                                    <img
-                                        src={baganPreviewUrl}
-                                        alt="Pratinjau Bagan Struktur Organisasi"
-                                        className="w-full h-auto object-contain"
-                                    />
-                                ) : (
-                                    <div className="flex flex-col items-center gap-2 text-content-disabled p-8 text-center">
-                                        <IconHierarchy2 size={36} stroke={1.5} />
-                                        <span className="text-xs text-content-tertiary">
-                                            Gambar bagan struktur organisasi belum diunggah
-                                        </span>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <PublicPagePreviewFrame
+                    title="Pratinjau 1:1 Halaman Publik Struktur Organisasi"
+                    subtitle="Menampilkan tampilan identik dengan halaman publik /profil/struktur (termasuk Navbar & Footer)."
+                    previewDevice={previewDevice}
+                    onChangeDevice={setPreviewDevice}
+                    onBackToEdit={() => setPageMode('edit')}
+                    previewPath="/profil/struktur"
+                    hasUnsavedChanges={isDirty}
+                >
+                    <StrukturContent
+                        struktur={previewStruktur}
+                        header={previewHeader}
+                        preview
+                        isMobilePreview={previewDevice === 'mobile'}
+                    />
+                </PublicPagePreviewFrame>
             )}
         </AdminLayout>
     );

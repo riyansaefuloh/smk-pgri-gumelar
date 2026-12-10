@@ -5,6 +5,7 @@ import {
     IconChevronsLeft,
     IconChevronsRight,
 } from '@tabler/icons-react';
+import CmsSelect from '@/Components/Admin/CmsSelect';
 
 /**
  * Komponen pagination Tailwind murni mengikuti standar CMS IDDS & modul Admin.
@@ -84,20 +85,18 @@ export default function TailwindPagination({
                 <span className={`font-medium ${isLofi ? 'text-neutral-900' : 'text-content-primary'}`}>
                     Baris per halaman
                 </span>
-                <select
-                    value={pageSize}
+                <CmsSelect
+                    size="sm"
+                    value={String(pageSize)}
                     disabled={disabled}
-                    aria-label="Baris per halaman"
-                    onChange={(e) => onPageSizeChange?.(Number(e.target.value))}
-                    style={{ backgroundImage: 'none' }}
-                    className={`appearance-none bg-none min-w-[44px] h-8 px-2.5 text-center text-sm font-medium rounded-md border cursor-pointer transition focus:outline-none disabled:opacity-50 ${controlCls}`}
-                >
-                    {pageSizeOptions.map((opt) => (
-                        <option key={opt} value={opt}>
-                            {opt}
-                        </option>
-                    ))}
-                </select>
+                    ariaLabel="Baris per halaman"
+                    onChange={(val) => onPageSizeChange?.(Number(val))}
+                    className="w-[74px]"
+                    options={pageSizeOptions.map((opt) => ({
+                        value: String(opt),
+                        label: String(opt),
+                    }))}
+                />
             </div>
 
             <div className="flex flex-wrap items-center gap-4 sm:justify-end">
@@ -160,7 +159,7 @@ export default function TailwindPagination({
                                         : isLofi
                                           ? 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 font-medium'
                                           : 'text-content-secondary hover:bg-surface-secondary hover:text-content-primary font-medium'
-``                                }`}
+                                }`}
                             >
                                 {page}
                             </button>

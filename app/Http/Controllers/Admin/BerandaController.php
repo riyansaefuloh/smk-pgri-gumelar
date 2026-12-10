@@ -4,7 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\ManagesPublicMedia;
 use App\Http\Controllers\Controller;
+use App\Models\AlumniTracer;
 use App\Models\Beranda;
+use App\Models\Berita;
+use App\Models\KegiatanKesiswaan;
+use App\Models\MitraDudi;
+use App\Models\ProgramKeahlian;
+use App\Models\TefaKarya;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -18,8 +24,36 @@ class BerandaController extends Controller
     public function index()
     {
         return Inertia::render('Admin/Beranda/Index', [
-            'title'   => 'Beranda Website',
-            'beranda' => Beranda::first(),
+            'title'            => 'Beranda Website',
+            'beranda'          => Beranda::first(),
+            'jurusan'          => ProgramKeahlian::orderBy('urutan_tampil')->get(),
+            'berita_terbaru'   => Berita::with('kategoriBerita')
+                ->where('status_publikasi', true)
+                ->orderByDesc('tanggal_publikasi')
+                ->orderBy('id', 'desc')
+                ->take(3)
+                ->get(),
+            'karya_terbaru'    => TefaKarya::with('kategoriKarya')
+                ->where('status_publikasi', true)
+                ->orderBy('urutan_tampil')
+                ->orderBy('id', 'desc')
+                ->take(4)
+                ->get(),
+            'ekstrakurikuler'  => KegiatanKesiswaan::with('kategoriKesiswaan')
+                ->where('is_aktif', true)
+                ->orderBy('urutan')
+                ->orderByDesc('id')
+                ->take(3)
+                ->get(),
+            'mitra_dudi'       => MitraDudi::orderBy('urutan_tampil')
+                ->orderByDesc('id')
+                ->get(),
+            'testimoni_alumni' => AlumniTracer::where('status_tampil_beranda', true)
+                ->whereNotNull('isi_testimoni_alumni')
+                ->where('isi_testimoni_alumni', '!=', '')
+                ->orderByDesc('id')
+                ->take(6)
+                ->get(),
         ]);
     }
 

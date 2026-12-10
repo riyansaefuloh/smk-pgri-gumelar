@@ -63,7 +63,7 @@ export default function Dashboard() {
             desc: 'Hero banner, visi-misi, sejarah linimasa, struktur organisasi, direktori guru & GTK, dan sarana prasarana.',
             icon: IconSchool,
             href: '/admin/beranda',
-            count: '8 Sub-menu',
+            count: '6 Sub-menu',
             badge: 'Pondasi F-01',
             badgeClass: 'bg-slate-100 text-slate-700',
         },

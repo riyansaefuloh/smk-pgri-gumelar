@@ -329,7 +329,7 @@ export default function MapelPilihanIndex({ title, mapels, header, filters = {} 
                             />
                         ) : (
                             <table className="w-full text-left text-sm text-content-secondary">
-                                <thead className="bg-surface-secondary text-content-secondary text-xs font-semibold uppercase tracking-wider border-b border-stroke-card">
+                                <thead className="bg-surface-secondary text-content-primary text-xs font-semibold uppercase tracking-wider border-b border-stroke-card">
                                     <tr>
                                         <th className="py-3 px-5">Mata Pelajaran & Ringkasan</th>
                                         <th className="py-3 px-4">Materi Pembelajaran</th>
@@ -595,7 +595,7 @@ export default function MapelPilihanIndex({ title, mapels, header, filters = {} 
                                             value={form.data.materi}
                                             onChange={(e) => form.setData('materi', e.target.value)}
                                             placeholder="Tuliskan materi yang dipelajari. Pisahkan tiap poin dengan baris baru (Enter).&#10;Contoh:&#10;Pembukuan Kas Harian Bengkel&#10;Manajemen Stok Suku Cadang&#10;Administrasi Nota & Faktur"
-                                            className="w-full px-3 py-2 text-sm bg-surface-primary text-content-primary border border-stroke-input rounded-md shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 font-sans"
+                                            className="w-full px-3 py-2 text-sm bg-surface-primary text-content-primary border border-stroke-input rounded-md shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
                                         />
                                         <p className="text-xs text-content-tertiary mt-1">
                                             Tips: Satu baris mewakili satu poin materi yang akan tampil rapi di portal publik.
