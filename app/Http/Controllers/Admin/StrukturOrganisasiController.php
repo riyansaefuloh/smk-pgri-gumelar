@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\ManagesPublicMedia;
 use App\Http\Controllers\Controller;
+use App\Models\HalamanHeader;
 use App\Models\StrukturOrganisasi;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,6 +21,7 @@ class StrukturOrganisasiController extends Controller
         return Inertia::render('Admin/StrukturOrganisasi/Index', [
             'title'    => 'Struktur Organisasi',
             'struktur' => StrukturOrganisasi::first(),
+            'header'   => HalamanHeader::where('kode_halaman', 'struktur')->first(),
         ]);
     }
 

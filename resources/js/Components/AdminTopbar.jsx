@@ -33,7 +33,7 @@ export default function AdminTopbar({ title = 'Dashboard', user, onToggleSidebar
                     <IconMenu2 size={20} />
                 </button>
 
-                <div className="flex items-center gap-2 text-xs font-inter text-[#737373]">
+                <div className="flex items-center gap-2 text-xs font-sans text-[#737373]">
                     <span className="hidden sm:inline font-normal">Admin CMS</span>
                     <span className="hidden sm:inline text-[#a3a3a3]">/</span>
                     <span className="font-semibold text-sm sm:text-[15px] text-[#1f1f1f] tracking-tight">
@@ -49,7 +49,7 @@ export default function AdminTopbar({ title = 'Dashboard', user, onToggleSidebar
                     href="/"
                     target="_blank"
                     rel="noreferrer"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-inter font-medium text-[#525252] bg-white hover:bg-[#ecf3fe] hover:text-[#0968f6] border border-[#e2e8f0] shadow-xs transition"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-sans font-medium text-[#525252] bg-white hover:bg-[#ecf3fe] hover:text-[#0968f6] border border-[#e2e8f0] shadow-xs transition"
                 >
                     <IconExternalLink size={14} />
                     <span>Website Publik</span>

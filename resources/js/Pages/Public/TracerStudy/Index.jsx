@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useForm } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import ScrollReveal, {
@@ -24,6 +25,7 @@ import {
     IconSearch,
     IconShieldCheck,
     IconUpload,
+    IconUser,
     IconX,
 } from '@tabler/icons-react';
 
@@ -302,46 +304,198 @@ function AestheticSelect({ value, options, onChange, hasError = false, icon: Lea
     );
 }
 
-function DecorativeQuoteIcon({ className = '' }) {
-    return (
-        <span
-            aria-hidden="true"
-            className={`font-number font-bold text-[68px] sm:text-[78px] leading-[0.68] select-none inline-flex items-center justify-center translate-y-3 ${className}`}
-        >
-            “
-        </span>
-    );
+function getAlumniRoleText(alumni) {
+    if (alumni.nama_tempat_kerja) {
+        return alumni.posisi_pekerjaan
+            ? `${alumni.posisi_pekerjaan} ${alumni.nama_tempat_kerja}`
+            : alumni.nama_tempat_kerja;
+    }
+    if (alumni.nama_kampus) {
+        return alumni.program_studi
+            ? `${alumni.program_studi} - ${alumni.nama_kampus}`
+            : alumni.nama_kampus;
+    }
+    if (alumni.nama_usaha_bidang) {
+        return alumni.nama_usaha_bidang;
+    }
+    return '';
 }
 
-function AlumniQuoteAvatar({ src, name }) {
-    const [failed, setFailed] = useState(false);
+function getAlumniMetaLine(alumni) {
+    const alumniLabel = [
+        'Alumni',
+        alumni.program_keahlian || '',
+        alumni.tahun_kelulusan || '',
+    ]
+        .filter(Boolean)
+        .join(' ');
+    const roleLabel = getAlumniRoleText(alumni);
+    return roleLabel ? `${alumniLabel} | ${roleLabel}` : alumniLabel;
+}
 
-    useEffect(() => {
-        setFailed(false);
-    }, [src]);
+function buildWavyCardPath(seed = 1) {
+    const W = 540;
+    const H = 270;
+    const inset = 8;
+    const r = 18;
+    const x0 = inset;
+    const x1 = W - inset;
+    const y0 = inset;
+    const y1 = H - inset;
+    const pts = [];
 
-    const initials = String(name || 'A')
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((p) => p.charAt(0).toUpperCase())
-        .join('');
+    const pushEdge = (ax, ay, bx, by, nx, ny, steps) => {
+        for (let i = 0; i < steps; i++) {
+            const t = i / steps;
+            pts.push({
+                x: ax + (bx - ax) * t,
+                y: ay + (by - ay) * t,
+                nx,
+                ny,
+                corner: false,
+            });
+        }
+    };
 
-    if (src && !failed) {
-        return (
-            <img
-                src={src}
-                alt={name}
-                onError={() => setFailed(true)}
-                className="w-12 h-12 rounded-full object-cover shrink-0 border border-slate-200/80 shadow-xs"
-            />
-        );
+    const pushCorner = (cx, cy, startDeg, endDeg, steps) => {
+        for (let i = 0; i < steps; i++) {
+            const a = ((startDeg + (endDeg - startDeg) * (i / steps)) * Math.PI) / 180;
+            pts.push({
+                x: cx + r * Math.cos(a),
+                y: cy + r * Math.sin(a),
+                nx: Math.cos(a),
+                ny: Math.sin(a),
+                corner: true,
+            });
+        }
+    };
+
+    pushEdge(x0 + r, y0, x1 - r, y0, 0, -1, 44);
+    pushCorner(x1 - r, y0 + r, -90, 0, 3);
+    pushEdge(x1, y0 + r, x1, y1 - r, 1, 0, 20);
+    pushCorner(x1 - r, y1 - r, 0, 90, 3);
+    pushEdge(x1 - r, y1, x0 + r, y1, 0, 1, 44);
+    pushCorner(x0 + r, y1 - r, 90, 180, 3);
+    pushEdge(x0, y1 - r, x0, y0 + r, -1, 0, 20);
+    pushCorner(x0 + r, y0 + r, 180, 270, 3);
+
+    const displaced = pts.map((p, idx) => {
+        const w1 = Math.sin(idx * 1.05 + seed * 1.7);
+        const w2 = Math.sin(idx * 1.63 + seed * 3.1);
+        const w3 = Math.cos(idx * 0.47 + seed * 0.9);
+        const amp = p.corner ? 1.0 : 3.1;
+        const dn = (w1 * 0.5 + w2 * 0.32 + w3 * 0.18) * amp;
+        return {
+            x: p.x + p.nx * dn,
+            y: p.y + p.ny * dn,
+        };
+    });
+
+    const n = displaced.length;
+    let d = `M ${displaced[0].x.toFixed(2)} ${displaced[0].y.toFixed(2)}`;
+    for (let i = 0; i < n; i++) {
+        const p0 = displaced[(i - 1 + n) % n];
+        const p1 = displaced[i];
+        const p2 = displaced[(i + 1) % n];
+        const p3 = displaced[(i + 2) % n];
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        d += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
     }
+    return `${d} Z`;
+}
+
+const TESTIMONI_WAVY_PATHS = {
+    left: buildWavyCardPath(1.3),
+    center: buildWavyCardPath(2.7),
+    right: buildWavyCardPath(4.1),
+};
+
+function TestimoniQuoteCard({ alumni, featured = false, onClick = null, variant = 'center' }) {
+    const Wrapper = onClick ? 'button' : 'div';
+    const wavyPath = TESTIMONI_WAVY_PATHS[variant] || TESTIMONI_WAVY_PATHS.center;
 
     return (
-        <div className="w-12 h-12 rounded-full font-heading text-xs font-bold flex items-center justify-center shrink-0 bg-[#EEF2FF] text-[#4F6DF5] border border-[#4F6DF5]/20">
-            {initials || 'A'}
-        </div>
+        <Wrapper
+            {...(onClick ? { type: 'button', onClick } : {})}
+            className={`relative w-full flex flex-col justify-between text-left transition-[opacity,transform] duration-200 ${
+                featured
+                    ? `min-h-[250px] sm:min-h-[272px] p-8 sm:p-11 gap-6 ${
+                          onClick ? 'cursor-pointer hover:-translate-y-0.5' : ''
+                      }`
+                    : 'min-h-[234px] sm:min-h-[252px] p-7 sm:p-9 gap-5 opacity-90 hover:opacity-100 hover:-translate-y-1 cursor-pointer'
+            }`}
+        >
+            <svg
+                viewBox="0 0 540 270"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
+                style={
+                    featured
+                        ? {
+                              filter: 'drop-shadow(0 20px 36px rgba(68, 92, 168, 0.16)) drop-shadow(0 6px 14px rgba(68, 92, 168, 0.09)) drop-shadow(0 0 18px rgba(68, 92, 168, 0.05))',
+                          }
+                        : undefined
+                }
+            >
+                <path
+                    d={wavyPath}
+                    fill="#FFFFFF"
+                    stroke={featured ? '#DCE4F5' : '#D8E0EB'}
+                    strokeOpacity={featured ? '0.75' : '1'}
+                    strokeWidth={featured ? '1' : '1.35'}
+                    vectorEffect="non-scaling-stroke"
+                />
+            </svg>
+
+            <p
+                className={`relative z-10 font-body italic leading-relaxed line-clamp-5 ${
+                    featured
+                        ? 'text-sm sm:text-[15.5px] text-[#1E293B]'
+                        : 'text-sm sm:text-[15px] text-[#334155]'
+                }`}
+            >
+                <span className="font-number not-italic">“</span>
+                {alumni.isi_testimoni_alumni}
+                <span className="font-number not-italic">”</span>
+            </p>
+
+            <div className="relative z-10 flex items-center justify-between gap-4 pt-2">
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-11 h-11 rounded-full bg-[#EEF2FF] text-[#4F6DF5] overflow-hidden flex items-center justify-center shrink-0">
+                        {alumni.foto_profil_alumni ? (
+                            <img
+                                src={alumni.foto_profil_alumni}
+                                alt={alumni.nama_lengkap_alumni}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full h-full object-cover"
+                            />
+                        ) : (
+                            <IconUser size={20} />
+                        )}
+                    </div>
+                    <div className="min-w-0">
+                        <h3 className="font-heading text-sm sm:text-base font-bold text-[#1f1f1f] truncate">
+                            {alumni.nama_lengkap_alumni}
+                        </h3>
+                        <p className="font-body text-xs text-[#64748B] truncate">
+                            {getAlumniMetaLine(alumni)}
+                        </p>
+                    </div>
+                </div>
+
+                <span
+                    aria-hidden="true"
+                    className="font-number font-bold text-[76px] sm:text-[84px] leading-[0.68] text-[#DFE6FF] shrink-0 hidden sm:block select-none translate-y-3"
+                >
+                    “
+                </span>
+            </div>
+        </Wrapper>
     );
 }
 
@@ -367,13 +521,13 @@ export default function TracerStudyIndex({
     const [clientErrors, setClientErrors] = useState({});
     const [fotoPreviewUrl, setFotoPreviewUrl] = useState('');
     const [fotoClientError, setFotoClientError] = useState('');
-    const [activeQuoteIndex, setActiveQuoteIndex] = useState(0);
+    const [previewTestimoni, setPreviewTestimoni] = useState(null);
+    const [activeTestimoniIdx, setActiveTestimoniIdx] = useState(0);
+    const [testimoniDir, setTestimoniDir] = useState(null);
+    const [dragOffsetX, setDragOffsetX] = useState(0);
+    const dragStartXRef = useRef(null);
+    const dragMovedRef = useRef(false);
     const fotoInputRef = useRef(null);
-    const isQuotePausedRef = useRef(false);
-    const quoteOffsetRef = useRef(0);
-    const quoteNudgeRef = useRef(0);
-    const quoteCardRefs = useRef([]);
-    const lastRoundedQuoteRef = useRef(0);
 
     const passkeyForm = useForm({
         kode_validasi: '',
@@ -423,136 +577,80 @@ export default function TracerStudyIndex({
     }, [tracerForm.data.foto_profil_alumni]);
 
     const approvedQuotes = Array.isArray(testimonis) ? testimonis : [];
+    const totalTestimoni = approvedQuotes.length;
+    const safeTestimoniIdx = totalTestimoni > 0 ? activeTestimoniIdx % totalTestimoni : 0;
 
-    const marqueeSlides = useMemo(() => {
-        const total = approvedQuotes.length;
-        if (total === 0) return [];
-        if (total === 1) {
-            return [{ key: `${approvedQuotes[0].id}-single`, item: approvedQuotes[0], origIdx: 0 }];
+    const goToTestimoni = (nextIndex, dir = 'next') => {
+        if (totalTestimoni <= 1) return;
+        const normalized = ((nextIndex % totalTestimoni) + totalTestimoni) % totalTestimoni;
+        if (normalized === safeTestimoniIdx) return;
+        setTestimoniDir(dir);
+        setActiveTestimoniIdx(normalized);
+    };
+
+    const handlePrevTestimoni = () => {
+        if (totalTestimoni <= 1) return;
+        setTestimoniDir('prev');
+        setActiveTestimoniIdx((prev) => (prev - 1 + totalTestimoni) % totalTestimoni);
+    };
+
+    const handleNextTestimoni = () => {
+        if (totalTestimoni <= 1) return;
+        setTestimoniDir('next');
+        setActiveTestimoniIdx((prev) => (prev + 1) % totalTestimoni);
+    };
+
+    const handleTestimoniPointerDown = (event) => {
+        if (totalTestimoni <= 1) return;
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        dragStartXRef.current = event.clientX;
+        dragMovedRef.current = false;
+    };
+
+    const handleTestimoniPointerMove = (event) => {
+        if (dragStartXRef.current === null) return;
+        const deltaX = event.clientX - dragStartXRef.current;
+        if (Math.abs(deltaX) > 8) {
+            dragMovedRef.current = true;
+            setDragOffsetX(Math.max(-90, Math.min(90, deltaX * 0.45)));
         }
-        const repeatCount = total < 6 ? Math.ceil(6 / total) : 1;
-        const list = [];
-        for (let copy = 0; copy < repeatCount; copy += 1) {
-            for (let i = 0; i < total; i += 1) {
-                list.push({
-                    key: `${approvedQuotes[i].id}-copy-${copy}`,
-                    item: approvedQuotes[i],
-                    origIdx: i,
-                });
+    };
+
+    const handleTestimoniPointerEnd = (event) => {
+        if (dragStartXRef.current === null) return;
+        const deltaX = event.clientX - dragStartXRef.current;
+        dragStartXRef.current = null;
+        setDragOffsetX(0);
+
+        if (dragMovedRef.current) {
+            if (deltaX <= -45) {
+                handleNextTestimoni();
+            } else if (deltaX >= 45) {
+                handlePrevTestimoni();
             }
+            window.setTimeout(() => {
+                dragMovedRef.current = false;
+            }, 0);
         }
-        return list;
-    }, [approvedQuotes]);
+    };
 
     useEffect(() => {
-        if (approvedQuotes.length > 0 && activeQuoteIndex >= approvedQuotes.length) {
-            setActiveQuoteIndex(0);
-        }
-    }, [approvedQuotes.length, activeQuoteIndex]);
+        if (!previewTestimoni) return undefined;
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
 
-    useEffect(() => {
-        const ringLen = marqueeSlides.length;
-        const baseLen = approvedQuotes.length;
-        if (ringLen <= 1 || baseLen <= 1) {
-            quoteOffsetRef.current = 0;
-            quoteNudgeRef.current = 0;
-            return undefined;
-        }
-
-        const STEP_X = 490;
-        const CARDS_PER_SEC = 0.16;
-        let rafId = 0;
-        let lastTime = performance.now();
-
-        const applyFrame = (offset) => {
-            const half = ringLen / 2;
-            for (let i = 0; i < ringLen; i += 1) {
-                const el = quoteCardRefs.current[i];
-                if (!el) continue;
-
-                let rel = (((i - offset) % ringLen) + ringLen) % ringLen;
-                if (rel >= half) rel -= ringLen;
-
-                const absRel = Math.abs(rel);
-                const clampRel = Math.min(1, absRel);
-                const archEase = 0.5 - 0.5 * Math.cos(Math.PI * clampRel);
-                const x = rel * STEP_X;
-                const y = -26 + 56 * archEase + Math.max(0, absRel - 1) * 20;
-                const scale = 1 - 0.09 * archEase - Math.max(0, absRel - 1) * 0.04;
-
-                let opacity = 0;
-                if (absRel <= 1.25) {
-                    opacity = 1 - 0.24 * archEase;
-                } else if (absRel <= 2.15) {
-                    opacity = Math.max(0, 0.76 * (1 - (absRel - 1.25) / 0.9));
-                }
-
-                const zIndex = Math.max(1, Math.round(30 - absRel * 10));
-                const isPeak = absRel < 0.35;
-
-                el.style.transform = `translateX(${x.toFixed(2)}px) translateY(${y.toFixed(2)}px) scale(${scale.toFixed(4)})`;
-                el.style.opacity = opacity.toFixed(3);
-                el.style.zIndex = String(zIndex);
-                el.style.pointerEvents = opacity < 0.08 ? 'none' : 'auto';
-                el.style.border = isPeak
-                    ? '1.5px solid rgba(79, 109, 245, 0.16)'
-                    : '1px solid rgba(226, 232, 240, 0.78)';
-                el.style.boxShadow = isPeak
-                    ? '0 22px 54px -14px rgba(79, 109, 245, 0.16), 0 6px 20px -6px rgba(15, 23, 42, 0.05)'
-                    : '0 10px 28px -14px rgba(15, 23, 42, 0.07)';
+        const onKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setPreviewTestimoni(null);
             }
         };
-
-        const tick = (now) => {
-            const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
-            lastTime = now;
-
-            if (Math.abs(quoteNudgeRef.current) > 0.001) {
-                const delta = quoteNudgeRef.current * Math.min(1, dt * 8.5);
-                quoteOffsetRef.current += delta;
-                quoteNudgeRef.current -= delta;
-            } else {
-                quoteNudgeRef.current = 0;
-                if (!isQuotePausedRef.current) {
-                    quoteOffsetRef.current += CARDS_PER_SEC * dt;
-                }
-            }
-
-            quoteOffsetRef.current = ((quoteOffsetRef.current % ringLen) + ringLen) % ringLen;
-            applyFrame(quoteOffsetRef.current);
-
-            const rounded = ((Math.round(quoteOffsetRef.current) % baseLen) + baseLen) % baseLen;
-            if (rounded !== lastRoundedQuoteRef.current) {
-                lastRoundedQuoteRef.current = rounded;
-                setActiveQuoteIndex(rounded);
-            }
-
-            rafId = window.requestAnimationFrame(tick);
-        };
-
-        applyFrame(quoteOffsetRef.current);
-        rafId = window.requestAnimationFrame(tick);
+        window.addEventListener('keydown', onKeyDown);
 
         return () => {
-            if (rafId) window.cancelAnimationFrame(rafId);
+            document.body.style.overflow = prevOverflow;
+            window.removeEventListener('keydown', onKeyDown);
         };
-    }, [marqueeSlides, approvedQuotes.length]);
-
-    const handleNudgeQuote = (direction) => {
-        if (approvedQuotes.length <= 1) return;
-        quoteNudgeRef.current += direction;
-        setActiveQuoteIndex(
-            (prev) => (prev + direction + approvedQuotes.length) % approvedQuotes.length
-        );
-    };
-
-    const handleCenterSlideIndex = (slideIdx) => {
-        const ringLen = marqueeSlides.length;
-        if (ringLen <= 1) return;
-        let rel = (((slideIdx - quoteOffsetRef.current) % ringLen) + ringLen) % ringLen;
-        if (rel >= ringLen / 2) rel -= ringLen;
-        quoteNudgeRef.current = rel;
-    };
+    }, [previewTestimoni]);
 
     const selectedStatuses = tracerForm.data.status_alumni;
     const isWorking = selectedStatuses.includes('Bekerja');
@@ -734,30 +832,6 @@ export default function TracerStudyIndex({
     const subjudulTestimoni =
         testimoni_header?.subjudul_header ||
         'Simak pengalaman alumni SMK PGRI Gumelar setelah lulus dan bagaimana pembelajaran di sekolah menjadi bekal untuk melangkah ke masa depan.';
-
-    const renderAlumniHeadline = (item) => {
-        const shortProg = item.program_keahlian?.includes('TSM')
-            ? 'Alumni TSM'
-            : item.program_keahlian || 'Alumni';
-        const base = `${shortProg} ${item.tahun_kelulusan || ''}`.trim();
-
-        if (item.nama_tempat_kerja) {
-            const job = item.posisi_pekerjaan
-                ? `${item.posisi_pekerjaan} ${item.nama_tempat_kerja}`
-                : item.nama_tempat_kerja;
-            return `${base} | ${job}`;
-        }
-        if (item.nama_kampus) {
-            const study = item.program_studi
-                ? `${item.program_studi} ${item.nama_kampus}`
-                : item.nama_kampus;
-            return `${base} | ${study}`;
-        }
-        if (item.nama_usaha_bidang) {
-            return `${base} | ${item.nama_usaha_bidang}`;
-        }
-        return base;
-    };
 
     return (
         <PublicLayout title="Tracer Study Alumni">
@@ -1515,16 +1589,16 @@ export default function TracerStudyIndex({
                     </div>
                 </section>
 
-                {/* 2. SEKSI SUARA ALUMNI: "PENGALAMAN MEREKA, INSPIRASI UNTUK KITA" */}
+                {/* 2. SEKSI SUARA ALUMNI (KODE & TAMPILAN 1:1 SEPERTI BERANDA) */}
                 <section className="py-16 lg:py-24 bg-white overflow-hidden">
                     <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
-                        <div className="text-center max-w-3xl mx-auto space-y-3 mb-12 sm:mb-14">
+                        <div className="text-center max-w-2xl mx-auto space-y-3">
                             <ScrollReveal variant="fade-in" delay={40}>
-                                <span className="font-badge text-xs font-medium text-[#4F6DF5] block">
+                                <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
                                     Suara Alumni
                                 </span>
                             </ScrollReveal>
-                            <h2 className="font-heading text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#252525] leading-tight tracking-tight">
+                            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1f1f1f] tracking-tight">
                                 <SplitTextReveal baseDelay={80} stagger={45}>
                                     {renderHeroTitle(
                                         judulTestimoni,
@@ -1535,228 +1609,268 @@ export default function TracerStudyIndex({
                             </h2>
                             {subjudulTestimoni && (
                                 <ScrollReveal variant="blur-up" delay={160}>
-                                    <p className="font-body text-sm sm:text-base text-[rgba(37,37,37,0.7)] leading-relaxed max-w-2xl mx-auto">
+                                    <p className="font-body text-sm sm:text-base text-[#525252] leading-relaxed">
                                         {subjudulTestimoni}
                                     </p>
                                 </ScrollReveal>
                             )}
                         </div>
 
-                        {approvedQuotes.length > 0 ? (
-                            <ScrollReveal variant="fade-up" delay={140} className="space-y-8">
-                                {/* Carousel Kartu Putih Melengkung (Arch) + Running Halus Tanpa Jeda (Berhenti Saat Disentuh) */}
-                                <div
-                                    style={{ height: '365px' }}
-                                    className="hidden md:flex relative items-center justify-center overflow-hidden"
-                                >
-                                    {marqueeSlides.map(({ key, item }, slideIdx) => {
-                                        const isSingle = marqueeSlides.length === 1;
-
-                                        return (
-                                            <button
-                                                key={key}
-                                                ref={(el) => {
-                                                    quoteCardRefs.current[slideIdx] = el;
-                                                }}
-                                                type="button"
-                                                onClick={() => handleCenterSlideIndex(slideIdx)}
-                                                onMouseEnter={() => {
-                                                    isQuotePausedRef.current = true;
-                                                }}
-                                                onMouseLeave={() => {
-                                                    isQuotePausedRef.current = false;
-                                                }}
-                                                onTouchStart={() => {
-                                                    isQuotePausedRef.current = true;
-                                                }}
-                                                onTouchEnd={() => {
-                                                    isQuotePausedRef.current = false;
-                                                }}
-                                                onFocus={() => {
-                                                    isQuotePausedRef.current = true;
-                                                }}
-                                                onBlur={() => {
-                                                    isQuotePausedRef.current = false;
-                                                }}
-                                                style={{
-                                                    transform: isSingle
-                                                        ? 'translateX(0px) translateY(-20px) scale(1)'
-                                                        : 'translateX(0px) translateY(-26px) scale(1)',
-                                                    zIndex: isSingle ? 20 : 1,
-                                                    opacity: isSingle ? 1 : 0,
-                                                    willChange: 'transform, opacity',
-                                                    width: '485px',
-                                                    minHeight: '246px',
-                                                    borderRadius: '18px',
-                                                    padding: '2rem 2.25rem',
-                                                    border: '1.5px solid rgba(79, 109, 245, 0.14)',
-                                                    boxShadow:
-                                                        '0 22px 54px -14px rgba(79, 109, 245, 0.16), 0 6px 20px -6px rgba(15, 23, 42, 0.05)',
-                                                }}
-                                                className="absolute bg-white text-left flex flex-col justify-between cursor-pointer select-none"
-                                            >
-                                                <p
-                                                    style={{ lineHeight: 1.7 }}
-                                                    className="font-body text-[15px] italic text-[#252525] line-clamp-4"
-                                                >
-                                                    <span className="font-number not-italic">&ldquo;</span>
-                                                    {item.isi_testimoni_alumni}
-                                                    <span className="font-number not-italic">&rdquo;</span>
-                                                </p>
-
-                                                <div className="flex items-end justify-between gap-4 pt-7">
-                                                    <div className="flex items-center gap-3.5 min-w-0">
-                                                        <AlumniQuoteAvatar
-                                                            src={item.foto_profil_alumni}
-                                                            name={item.nama_lengkap_alumni}
-                                                        />
-                                                        <div className="min-w-0">
-                                                            <p className="font-heading text-[15px] font-bold text-[#1f1f1f] truncate">
-                                                                {item.nama_lengkap_alumni}
-                                                            </p>
-                                                            <p className="font-body text-xs text-slate-500 truncate mt-0.5">
-                                                                {renderAlumniHeadline(item)}
-                                                            </p>
-                                                        </div>
-                                                    </div>
-
-                                                    <span
-                                                        style={{
-                                                            color: '#E0E7FF',
-                                                            width: '3.25rem',
-                                                            height: '2.5rem',
-                                                        }}
-                                                        className="shrink-0 flex items-center justify-center"
-                                                    >
-                                                        <DecorativeQuoteIcon className="w-full h-full" />
-                                                    </span>
-                                                </div>
-                                            </button>
-                                        );
-                                    })}
-
-                                    {/* Efek Memudar Putih di Tepi Kiri & Kanan */}
-                                    <div
-                                        aria-hidden="true"
-                                        style={{
-                                            width: '10rem',
-                                            background:
-                                                'linear-gradient(to right, #ffffff 0%, rgba(255,255,255,0.82) 50%, rgba(255,255,255,0) 100%)',
-                                        }}
-                                        className="pointer-events-none absolute inset-y-0 left-0 z-30"
-                                    />
-                                    <div
-                                        aria-hidden="true"
-                                        style={{
-                                            width: '10rem',
-                                            background:
-                                                'linear-gradient(to left, #ffffff 0%, rgba(255,255,255,0.82) 50%, rgba(255,255,255,0) 100%)',
-                                        }}
-                                        className="pointer-events-none absolute inset-y-0 right-0 z-30"
-                                    />
-                                </div>
-
-                                {/* Tampilan Mobile */}
-                                <div className="md:hidden">
-                                    {(() => {
-                                        const activeItem = approvedQuotes[activeQuoteIndex];
-                                        if (!activeItem) return null;
-                                        return (
-                                            <div
-                                                onMouseEnter={() => {
-                                                    isQuotePausedRef.current = true;
-                                                }}
-                                                onMouseLeave={() => {
-                                                    isQuotePausedRef.current = false;
-                                                }}
-                                                onTouchStart={() => {
-                                                    isQuotePausedRef.current = true;
-                                                }}
-                                                onTouchEnd={() => {
-                                                    isQuotePausedRef.current = false;
-                                                }}
-                                                style={{
-                                                    borderRadius: '18px',
-                                                    border: '1.5px solid rgba(79, 109, 245, 0.14)',
-                                                    boxShadow:
-                                                        '0 18px 46px -14px rgba(79, 109, 245, 0.15), 0 4px 14px -4px rgba(15, 23, 42, 0.04)',
-                                                }}
-                                                className="bg-white p-6 space-y-5 text-left"
-                                            >
-                                                <p
-                                                    style={{ lineHeight: 1.7 }}
-                                                    className="font-body text-sm italic text-[#252525]"
-                                                >
-                                                    <span className="font-number not-italic">&ldquo;</span>
-                                                    {activeItem.isi_testimoni_alumni}
-                                                    <span className="font-number not-italic">&rdquo;</span>
-                                                </p>
-                                                <div className="flex items-end justify-between gap-3 pt-3">
-                                                    <div className="flex items-center gap-3 min-w-0">
-                                                        <AlumniQuoteAvatar
-                                                            src={activeItem.foto_profil_alumni}
-                                                            name={activeItem.nama_lengkap_alumni}
-                                                        />
-                                                        <div className="min-w-0">
-                                                            <p className="font-heading text-sm font-bold text-[#1f1f1f] truncate">
-                                                                {activeItem.nama_lengkap_alumni}
-                                                            </p>
-                                                            <p className="font-body text-xs text-slate-500 truncate mt-0.5">
-                                                                {renderAlumniHeadline(activeItem)}
-                                                            </p>
-                                                        </div>
-                                                    </div>
-
-                                                    <span
-                                                        style={{
-                                                            color: '#E0E7FF',
-                                                            width: '2.75rem',
-                                                            height: '2.1rem',
-                                                        }}
-                                                        className="shrink-0 flex items-center justify-center"
-                                                    >
-                                                        <DecorativeQuoteIcon className="w-full h-full" />
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        );
-                                    })()}
-                                </div>
-
-                                {/* Kontrol Panah Lingkaran Biru Lembut */}
-                                {approvedQuotes.length > 1 && (
-                                    <div className="flex items-center justify-center gap-4 pt-1">
-                                        <button
-                                            type="button"
-                                            onClick={() => handleNudgeQuote(-1)}
-                                            aria-label="Testimoni sebelumnya"
-                                            className="w-10 h-10 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white flex items-center justify-center transition cursor-pointer"
-                                        >
-                                            <IconArrowLeft size={17} stroke={2} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleNudgeQuote(1)}
-                                            aria-label="Testimoni berikutnya"
-                                            className="w-10 h-10 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white flex items-center justify-center transition cursor-pointer"
-                                        >
-                                            <IconArrowRight size={17} stroke={2} />
-                                        </button>
-                                    </div>
-                                )}
-                            </ScrollReveal>
-                        ) : (
+                        {totalTestimoni === 0 && (
                             <ScrollReveal variant="scale-up" delay={120}>
-                                <div className="max-w-lg mx-auto rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-6 py-8 text-center">
-                                    <p className="font-body text-xs sm:text-sm text-slate-500">
-                                        Belum ada testimoni alumni yang ditampilkan. Alumni dapat menyertakan cerita pengalamannya saat mengisi Tracer Study di atas.
-                                    </p>
+                                <div className="mt-10 rounded-2xl border border-dashed border-stroke-card bg-[#F8FAFC] p-8 text-center text-sm text-[#525252]">
+                                    Belum ada testimoni alumni yang ditampilkan. Alumni dapat menyertakan cerita pengalamannya saat mengisi Tracer Study di atas.
                                 </div>
                             </ScrollReveal>
                         )}
                     </div>
+
+                    {totalTestimoni > 0 && (
+                        <div
+                            className="mt-6 lg:mt-8 outline-none"
+                            tabIndex={0}
+                            onKeyDown={(event) => {
+                                if (event.key === 'ArrowLeft') {
+                                    event.preventDefault();
+                                    handlePrevTestimoni();
+                                } else if (event.key === 'ArrowRight') {
+                                    event.preventDefault();
+                                    handleNextTestimoni();
+                                }
+                            }}
+                        >
+                            <div
+                                onPointerDown={handleTestimoniPointerDown}
+                                onPointerMove={handleTestimoniPointerMove}
+                                onPointerUp={handleTestimoniPointerEnd}
+                                onPointerCancel={handleTestimoniPointerEnd}
+                                className={`relative w-full py-10 sm:py-12 touch-pan-y select-none ${
+                                    totalTestimoni > 1 ? 'cursor-grab active:cursor-grabbing' : ''
+                                }`}
+                            >
+                                <div className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-28 xl:w-48 bg-gradient-to-r from-white via-white/85 to-transparent z-20" />
+                                <div className="hidden lg:block pointer-events-none absolute inset-y-0 right-0 w-28 xl:w-48 bg-gradient-to-l from-white via-white/85 to-transparent z-20" />
+
+                                <div
+                                    style={
+                                        dragOffsetX
+                                            ? { transform: `translate3d(${dragOffsetX}px, 0, 0)` }
+                                            : undefined
+                                    }
+                                    className={
+                                        dragOffsetX
+                                            ? ''
+                                            : 'transition-transform duration-200 ease-out'
+                                    }
+                                >
+                                    <div
+                                        key={safeTestimoniIdx}
+                                        className={`flex items-center justify-center gap-8 lg:gap-12 px-4 sm:px-6 lg:px-0 ${
+                                            testimoniDir === 'next'
+                                                ? 'animate-testimoni-next'
+                                                : testimoniDir === 'prev'
+                                                  ? 'animate-testimoni-prev'
+                                                  : ''
+                                        }`}
+                                    >
+                                        <div className="hidden lg:block w-[460px] shrink-0 translate-y-6">
+                                            <TestimoniQuoteCard
+                                                alumni={
+                                                    approvedQuotes[
+                                                        (safeTestimoniIdx - 1 + totalTestimoni) % totalTestimoni
+                                                    ]
+                                                }
+                                                onClick={() => {
+                                                    if (dragMovedRef.current) return;
+                                                    handlePrevTestimoni();
+                                                }}
+                                                variant="left"
+                                            />
+                                        </div>
+
+                                        <div className="w-full max-w-[560px] shrink-0 relative z-10 lg:-translate-y-4">
+                                            <TestimoniQuoteCard
+                                                alumni={approvedQuotes[safeTestimoniIdx]}
+                                                featured
+                                                onClick={() => {
+                                                    if (dragMovedRef.current) return;
+                                                    setPreviewTestimoni(approvedQuotes[safeTestimoniIdx]);
+                                                }}
+                                                variant="center"
+                                            />
+                                        </div>
+
+                                        <div className="hidden lg:block w-[460px] shrink-0 translate-y-6">
+                                            <TestimoniQuoteCard
+                                                alumni={
+                                                    approvedQuotes[(safeTestimoniIdx + 1) % totalTestimoni]
+                                                }
+                                                onClick={() => {
+                                                    if (dragMovedRef.current) return;
+                                                    handleNextTestimoni();
+                                                }}
+                                                variant="right"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="mt-2 flex items-center justify-center gap-4">
+                                <button
+                                    type="button"
+                                    onClick={handlePrevTestimoni}
+                                    disabled={totalTestimoni <= 1}
+                                    aria-label="Testimoni sebelumnya"
+                                    className="w-10 h-10 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white active:scale-95 transition-all flex items-center justify-center cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-default disabled:hover:bg-[#EEF2FF] disabled:hover:text-[#4F6DF5] disabled:active:scale-100"
+                                >
+                                    <IconArrowLeft size={18} stroke={2.2} />
+                                </button>
+
+                                {totalTestimoni > 1 && (
+                                    <div
+                                        className="flex items-center gap-1.5"
+                                        role="tablist"
+                                        aria-label="Pilih testimoni alumni"
+                                    >
+                                        {approvedQuotes.map((item, idx) => {
+                                            const isActive = idx === safeTestimoniIdx;
+                                            return (
+                                                <button
+                                                    key={item.id || idx}
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-selected={isActive}
+                                                    aria-label={`Testimoni ${idx + 1}: ${item.nama_lengkap_alumni}`}
+                                                    onClick={() =>
+                                                        goToTestimoni(
+                                                            idx,
+                                                            idx >= safeTestimoniIdx ? 'next' : 'prev'
+                                                        )
+                                                    }
+                                                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                                                        isActive
+                                                            ? 'w-6 bg-[#4F6DF5]'
+                                                            : 'w-2 bg-[#CBD5E1] hover:bg-[#94A3B8]'
+                                                    }`}
+                                                />
+                                            );
+                                        })}
+                                    </div>
+                                )}
+
+                                <button
+                                    type="button"
+                                    onClick={handleNextTestimoni}
+                                    disabled={totalTestimoni <= 1}
+                                    aria-label="Testimoni berikutnya"
+                                    className="w-10 h-10 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white active:scale-95 transition-all flex items-center justify-center cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-default disabled:hover:bg-[#EEF2FF] disabled:hover:text-[#4F6DF5] disabled:active:scale-100"
+                                >
+                                    <IconArrowRight size={18} stroke={2.2} />
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </section>
             </div>
+
+            {previewTestimoni &&
+                createPortal(
+                    <div
+                        className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-4"
+                        onClick={() => setPreviewTestimoni(null)}
+                    >
+                        <div
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="tracer-testimoni-detail-title"
+                            onClick={(e) => e.stopPropagation()}
+                            className="relative z-10 w-full max-w-xl bg-white border border-stroke-card rounded-3xl overflow-hidden shadow-2xl p-6 sm:p-8 flex flex-col gap-5 max-h-[90vh]"
+                        >
+                            <div className="flex items-start justify-between gap-4">
+                                <div className="flex items-center gap-3.5 min-w-0">
+                                    <div className="w-14 h-14 rounded-full bg-[#EEF2FF] text-[#4F6DF5] overflow-hidden flex items-center justify-center shrink-0">
+                                        {previewTestimoni.foto_profil_alumni ? (
+                                            <img
+                                                src={previewTestimoni.foto_profil_alumni}
+                                                alt={previewTestimoni.nama_lengkap_alumni}
+                                                className="w-full h-full object-cover"
+                                            />
+                                        ) : (
+                                            <IconUser size={24} />
+                                        )}
+                                    </div>
+                                    <div className="min-w-0">
+                                        <span className="font-badge inline-block text-[11px] font-semibold text-[#4F6DF5]">
+                                            Suara Alumni
+                                        </span>
+                                        <h3
+                                            id="tracer-testimoni-detail-title"
+                                            className="font-heading text-lg sm:text-xl font-bold text-[#1f1f1f] truncate"
+                                        >
+                                            {previewTestimoni.nama_lengkap_alumni}
+                                        </h3>
+                                        <p className="font-body text-xs sm:text-sm text-[#64748B]">
+                                            {getAlumniMetaLine(previewTestimoni)}
+                                        </p>
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setPreviewTestimoni(null)}
+                                    aria-label="Tutup detail testimoni"
+                                    className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition shrink-0 cursor-pointer"
+                                >
+                                    <IconX size={18} />
+                                </button>
+                            </div>
+
+                            <div className="overflow-y-auto pr-1">
+                                <p className="font-body italic text-sm sm:text-base text-[#1E293B] leading-relaxed whitespace-pre-line">
+                                    <span className="font-number not-italic">“</span>
+                                    {previewTestimoni.isi_testimoni_alumni}
+                                    <span className="font-number not-italic">”</span>
+                                </p>
+                            </div>
+
+                            {totalTestimoni > 1 && (
+                                <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                                    <span className="font-body text-xs text-[#64748B]">
+                                        {safeTestimoniIdx + 1} dari {totalTestimoni} testimoni
+                                    </span>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                const nextIdx =
+                                                    (safeTestimoniIdx - 1 + totalTestimoni) % totalTestimoni;
+                                                goToTestimoni(nextIdx, 'prev');
+                                                setPreviewTestimoni(approvedQuotes[nextIdx]);
+                                            }}
+                                            aria-label="Testimoni sebelumnya"
+                                            className="w-9 h-9 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white transition-colors flex items-center justify-center cursor-pointer"
+                                        >
+                                            <IconArrowLeft size={16} stroke={2.2} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                const nextIdx = (safeTestimoniIdx + 1) % totalTestimoni;
+                                                goToTestimoni(nextIdx, 'next');
+                                                setPreviewTestimoni(approvedQuotes[nextIdx]);
+                                            }}
+                                            aria-label="Testimoni berikutnya"
+                                            className="w-9 h-9 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white transition-colors flex items-center justify-center cursor-pointer"
+                                        >
+                                            <IconArrowRight size={16} stroke={2.2} />
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>,
+                    document.body
+                )}
         </PublicLayout>
     );
 }

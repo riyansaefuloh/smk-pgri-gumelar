@@ -464,7 +464,7 @@ export default function KesiswaanIndex({
                             />
                         ) : (
                             <table className="w-full text-left text-sm text-content-secondary">
-                                <thead className="bg-surface-secondary text-content-secondary text-xs font-semibold uppercase tracking-wider border-b border-stroke-card">
+                                <thead className="bg-surface-secondary text-content-primary text-xs font-semibold uppercase tracking-wider border-b border-stroke-card">
                                     <tr>
                                         <th className="py-3 px-5">Nama Kegiatan & Deskripsi</th>
                                         <th className="py-3 px-4">Kategori</th>
