@@ -2,16 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { router, useForm } from '@inertiajs/react';
 import {
-    IconAlertCircle,
     IconArrowDown,
-    IconArrowRight,
     IconArrowUp,
-    IconDeviceDesktop,
-    IconDeviceMobile,
     IconEdit,
     IconEye,
     IconPencil,
-    IconPhoto,
     IconPlus,
     IconTrash,
     IconUpload,
@@ -20,8 +15,9 @@ import {
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
+import PublicPagePreviewFrame from '@/Components/Admin/PublicPagePreviewFrame';
+import TefaContent from '@/Components/Public/TefaContent';
 import EmptyState from '@/Components/EmptyState';
-import { renderHeroTitle } from '@/Utils/textHighlight';
 
 const MAX_LAYANAN = 20;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -719,215 +715,31 @@ export default function TefaBengkelIndex({ title, bengkel, header }) {
                     </section>
                 </div>
             ) : (
-                /* MODE PRATINJAU 1:1 HALAMAN PUBLIK (HI-FI IDDS) */
-                <div className="space-y-4 text-content-primary">
-                    {/* Bar Kontrol Pratinjau */}
-                    <div className="bg-surface-primary border border-stroke-card rounded-xl shadow-xs px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex items-center gap-2 text-xs">
-                            <span className="w-2 h-2 rounded-full bg-brand-500" />
-                            <span className="font-semibold text-content-primary">Simulasi 1:1 Halaman Publik TEFA</span>
-                            <span className="text-content-tertiary hidden sm:inline">
-                                • Menggunakan input aktif dari Mode Edit
-                            </span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            <div className="inline-flex rounded-md border border-stroke-card p-0.5 bg-surface-secondary">
-                                <button
-                                    type="button"
-                                    onClick={() => setPreviewDevice('desktop')}
-                                    className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 ${
-                                        previewDevice === 'desktop'
-                                            ? 'bg-surface-primary border border-brand-200 text-brand-600 font-semibold shadow-xs'
-                                            : 'text-content-secondary hover:text-content-primary font-medium'
-                                    }`}
-                                >
-                                    <IconDeviceDesktop size={14} />
-                                    <span>Desktop</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setPreviewDevice('mobile')}
-                                    className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 ${
-                                        previewDevice === 'mobile'
-                                            ? 'bg-surface-primary border border-brand-200 text-brand-600 font-semibold shadow-xs'
-                                            : 'text-content-secondary hover:text-content-primary font-medium'
-                                    }`}
-                                >
-                                    <IconDeviceMobile size={14} />
-                                    <span>Mobile</span>
-                                </button>
-                            </div>
-
-                            <CmsButton
-                                hierarchy="secondary"
-                                size="sm"
-                                onClick={() => setPageMode('edit')}
-                            >
-                                ← Kembali Edit
-                            </CmsButton>
-                        </div>
-                    </div>
-
-                    {/* Peringatan jika ada perubahan yang belum disimpan */}
-                    {hasUnsavedChanges && (
-                        <div className="bg-warning-100 border border-warning-500/40 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <div className="flex items-center gap-2 text-content-warning">
-                                <IconAlertCircle size={15} className="shrink-0" />
-                                <span>
-                                    Pratinjau ini menampilkan{' '}
-                                    <strong>perubahan yang belum disimpan</strong> ke database.
-                                </span>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setPageMode('edit')}
-                                className="font-semibold underline text-content-warning hover:opacity-80"
-                            >
-                                Kembali ke Mode Edit untuk Simpan
-                            </button>
-                        </div>
-                    )}
-
-                    {/* Kanvas Pratinjau */}
-                    <div className="bg-surface-secondary border border-stroke-card rounded-xl p-3 sm:p-6 flex justify-center">
-                        <div
-                            className={`w-full bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden transition-all duration-200 ${
-                                previewDevice === 'mobile' ? 'max-w-[390px]' : ''
-                            }`}
-                        >
-                            {/* Simulasi Navbar Web Publik */}
-                            <div className="px-5 sm:px-8 py-3.5 border-b border-stroke-shell flex items-center justify-between gap-4">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="w-7 h-7 rounded-full border border-brand-200 bg-brand-50 text-brand-600 flex items-center justify-center text-xs font-bold">
-                                        P
-                                    </div>
-                                    <div>
-                                        <div className="text-xs font-bold leading-tight text-content-primary">SMK PGRI Gumelar</div>
-                                        <div className="text-[11px] text-content-tertiary leading-tight hidden sm:block">
-                                            YPLP DM PGRI JT Cabang Banyumas
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {previewDevice === 'desktop' && (
-                                    <div className="hidden md:flex items-center gap-4 text-xs text-content-secondary">
-                                        <span>Beranda</span>
-                                        <span>Profile</span>
-                                        <span>PPDB</span>
-                                        <span>Akademik</span>
-                                        <span className="font-semibold text-brand-600 underline decoration-brand-500 underline-offset-4">
-                                            TEFA &amp; Karya
-                                        </span>
-                                        <span>Karier &amp; Alumni</span>
-                                    </div>
-                                )}
-
-                                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-500 text-white shadow-xs">
-                                    <span>Daftar</span>
-                                    <IconArrowRight size={12} />
-                                </span>
-                            </div>
-
-                            {/* Simulasi Konten Halaman Publik TEFA */}
-                            <div className="px-5 sm:px-10 py-8 sm:py-10 space-y-8">
-                                <div className="max-w-2xl mx-auto text-center space-y-2.5">
-                                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-content-primary">
-                                        {renderHeroTitle(header?.judul_header, ['Teaching Factory', 'TEFA', 'Bengkel Motor']) || 'Judul Header Belum Diisi'}
-                                    </h2>
-                                    <p className="text-xs sm:text-sm text-content-secondary leading-relaxed whitespace-pre-line">
-                                        {header?.subjudul_header || 'Subjudul pengantar halaman TEFA belum diisi.'}
-                                    </p>
-                                </div>
-
-                                <div
-                                    className={`grid gap-7 items-start ${
-                                        previewDevice === 'mobile'
-                                            ? 'grid-cols-1'
-                                            : 'grid-cols-1 md:grid-cols-12'
-                                    }`}
-                                >
-                                    <div className={previewDevice === 'mobile' ? '' : 'md:col-span-5'}>
-                                        <div className="w-full aspect-[4/5] rounded-2xl border border-stroke-card bg-surface-secondary overflow-hidden flex items-center justify-center">
-                                            {previewUrl ? (
-                                                <img
-                                                    src={previewUrl}
-                                                    alt={profilForm.data.nama_unit_bengkel || 'Foto Bengkel TEFA'}
-                                                    className="w-full h-full object-cover"
-                                                />
-                                            ) : (
-                                                <div className="flex flex-col items-center gap-1.5 text-content-disabled px-6 text-center">
-                                                    <IconPhoto size={28} stroke={1.5} />
-                                                    <span className="text-xs font-semibold">Foto Bengkel TEFA</span>
-                                                    <span className="text-xs">(Portrait 4:5)</span>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    <div className={`${previewDevice === 'mobile' ? '' : 'md:col-span-7'} space-y-5`}>
-                                        <div className="space-y-2">
-                                            <h3 className="text-lg sm:text-xl font-bold tracking-tight text-content-primary">
-                                                {profilForm.data.nama_unit_bengkel || 'Nama Unit Bengkel Belum Diisi'}
-                                            </h3>
-                                            <p className="text-xs sm:text-sm text-content-secondary leading-relaxed whitespace-pre-line">
-                                                {profilForm.data.deskripsi_bengkel || 'Deskripsi bengkel belum diisi.'}
-                                            </p>
-                                        </div>
-
-                                        <div className="space-y-3">
-                                            <div className="text-xs font-bold text-content-primary">
-                                                Daftar Layanan:
-                                            </div>
-
-                                            {daftarLayanan.length > 0 ? (
-                                                <div className="space-y-3">
-                                                    {daftarLayanan.map((item, idx) => (
-                                                        <div key={idx} className="flex items-start gap-3">
-                                                            <div className="w-8 h-8 rounded-full border border-brand-200 bg-brand-100 flex items-center justify-center shrink-0 text-xs font-bold text-brand-600">
-                                                                {idx + 1}
-                                                            </div>
-                                                            <div className="min-w-0">
-                                                                <div className="text-xs sm:text-sm font-bold text-content-primary">
-                                                                    {item.nama_layanan}
-                                                                </div>
-                                                                {item.deskripsi_layanan && (
-                                                                    <p className="text-xs text-content-secondary leading-relaxed mt-0.5">
-                                                                        {item.deskripsi_layanan}
-                                                                    </p>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            ) : (
-                                                <p className="text-xs text-content-tertiary italic">
-                                                    Belum ada daftar layanan ditambahkan.
-                                                </p>
-                                            )}
-                                        </div>
-
-                                        <div className="space-y-1 pt-1">
-                                            <div className="text-xs font-bold text-content-primary">
-                                                Jadwal Operasional:
-                                            </div>
-                                            <p className="text-xs sm:text-sm text-content-secondary">
-                                                {profilForm.data.jadwal_operasional || 'Jadwal operasional belum diisi.'}
-                                            </p>
-                                        </div>
-
-                                        <div className="pt-1">
-                                            <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-brand-500 text-white shadow-xs">
-                                                <span>Hubungi Kami</span>
-                                                <IconArrowRight size={14} />
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <PublicPagePreviewFrame
+                    title="Pratinjau 1:1 Halaman Publik TEFA"
+                    subtitle="Tampilan persis halaman publik TEFA menggunakan input live dari Mode Edit."
+                    previewDevice={previewDevice}
+                    onChangeDevice={setPreviewDevice}
+                    onBackToEdit={() => setPageMode('edit')}
+                    publicUrl="/tefa"
+                    previewPath="/tefa"
+                    hasUnsavedChanges={hasUnsavedChanges}
+                >
+                    <TefaContent
+                        bengkel={{
+                            ...bengkel,
+                            nama_unit_bengkel: profilForm.data.nama_unit_bengkel,
+                            jadwal_operasional: profilForm.data.jadwal_operasional,
+                            deskripsi_bengkel: profilForm.data.deskripsi_bengkel,
+                            foto_bengkel: previewUrl,
+                            daftar_layanan: daftarLayanan,
+                        }}
+                        header={header}
+                        preview
+                        isMobilePreview={previewDevice === 'mobile'}
+                        onBackToEdit={() => setPageMode('edit')}
+                    />
+                </PublicPagePreviewFrame>
             )}
 
             {/* Slide-Over Drawer: Tambah / Edit Layanan Servis (Portal ke body sesuai standar Overlay IDDN) */}

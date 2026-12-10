@@ -20,7 +20,13 @@ import {
     IconX,
 } from '@tabler/icons-react';
 
-export default function Navbar({ transparent = false }) {
+export default function Navbar({
+    transparent = false,
+    preview = false,
+    previewPath = null,
+    previewMobile = false,
+}) {
+    const previewDesktop = preview && !previewMobile;
     const { url } = usePage();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [openDropdown, setOpenDropdown] = useState(null);
@@ -28,11 +34,15 @@ export default function Navbar({ transparent = false }) {
     const [logoFailed, setLogoFailed] = useState(false);
 
     useEffect(() => {
+        if (preview) {
+            setScrolled(false);
+            return undefined;
+        }
         const handleScroll = () => setScrolled(window.scrollY > 24);
         handleScroll();
         window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
+    }, [preview]);
 
     const isTransparent = transparent && !scrolled && !mobileMenuOpen;
 
@@ -40,9 +50,10 @@ export default function Navbar({ transparent = false }) {
         setOpenDropdown(openDropdown === name ? null : name);
     };
 
+    const currentUrl = previewPath ?? url;
     const isCurrent = (path) => {
-        if (path === '/' && url === '/') return true;
-        if (path !== '/' && url.startsWith(path)) return true;
+        if (path === '/' && currentUrl === '/') return true;
+        if (path !== '/' && currentUrl.startsWith(path)) return true;
         return false;
     };
 
@@ -89,19 +100,30 @@ export default function Navbar({ transparent = false }) {
 
     return (
         <header
-            className={`w-full z-50 transition-all duration-200 ${
-                transparent ? 'fixed top-0 inset-x-0' : 'sticky top-0'
+            className={`w-full z-30 transition-all duration-200 ${
+                preview
+                    ? transparent
+                        ? 'absolute top-0 inset-x-0'
+                        : 'relative'
+                    : transparent
+                        ? 'fixed top-0 inset-x-0 z-50'
+                        : 'sticky top-0 z-50'
             } ${
                 isTransparent
                     ? 'bg-transparent text-white'
                     : 'bg-white/95 backdrop-blur-md border-b border-stroke-card text-content-primary shadow-xs'
             }`}
         >
-            <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
-                <div className="flex justify-between items-center gap-2 h-20">
+            <div className={`max-w-screen-2xl mx-auto px-4 ${previewMobile ? '' : 'sm:px-6 lg:px-10'}`}>
+                <div className={`flex justify-between items-center gap-2 ${previewMobile ? 'h-16' : 'h-20'}`}>
                     {/* Brand Logo & Nama Sekolah */}
-                    <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0 lg:shrink-0">
-                        <div className="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden shrink-0">
+                    <Link
+                        href="/"
+                        className={`flex items-center group min-w-0 ${
+                            previewMobile ? 'gap-2 flex-1' : 'gap-2.5 sm:gap-3 lg:shrink-0'
+                        }`}
+                    >
+                        <div className={`${previewMobile ? 'w-9 h-9' : 'w-10 h-10'} rounded-xl flex items-center justify-center overflow-hidden shrink-0`}>
                             {!logoFailed ? (
                                 <img
                                     src="/images/logo-pgri.png"
@@ -110,21 +132,25 @@ export default function Navbar({ transparent = false }) {
                                     onError={() => setLogoFailed(true)}
                                 />
                             ) : (
-                                <div className="w-10 h-10 rounded-xl bg-pub-primary text-white flex items-center justify-center">
-                                    <IconSchool size={22} stroke={1.8} />
+                                <div className={`${previewMobile ? 'w-9 h-9' : 'w-10 h-10'} rounded-xl bg-pub-primary text-white flex items-center justify-center`}>
+                                    <IconSchool size={previewMobile ? 20 : 22} stroke={1.8} />
                                 </div>
                             )}
                         </div>
                         <div className="flex flex-col min-w-0">
                             <span
-                                className={`font-heading font-bold text-sm xl:text-lg leading-tight tracking-tight truncate sm:whitespace-nowrap transition-colors ${
+                                className={`font-heading font-bold text-sm leading-tight tracking-tight truncate transition-colors ${
+                                    previewMobile ? '' : 'xl:text-lg sm:whitespace-nowrap'
+                                } ${
                                     isTransparent ? 'text-white' : 'text-content-primary'
                                 }`}
                             >
                                 SMK PGRI Gumelar
                             </span>
                             <span
-                                className={`font-body text-[10px] sm:text-[11px] xl:text-xs font-normal leading-tight truncate sm:whitespace-nowrap transition-colors ${
+                                className={`font-body text-[10px] font-normal leading-tight truncate transition-colors ${
+                                    previewMobile ? '' : 'sm:text-[11px] xl:text-xs sm:whitespace-nowrap'
+                                } ${
                                     isTransparent ? 'text-white/80' : 'text-content-secondary'
                                 }`}
                             >
@@ -134,7 +160,7 @@ export default function Navbar({ transparent = false }) {
                     </Link>
 
                     {/* Navigasi Desktop */}
-                    <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1.5 font-body shrink-0">
+                    <nav className={`${previewDesktop ? 'flex' : previewMobile ? 'hidden' : 'hidden lg:flex'} items-center gap-0.5 xl:gap-1.5 font-body shrink-0`}>
                         {navItems.map((item, idx) => {
                             if (!item.dropdown) {
                                 const active = isCurrent(item.href);
@@ -223,7 +249,7 @@ export default function Navbar({ transparent = false }) {
                     </nav>
 
                     {/* Tombol CTA Pill Desktop */}
-                    <div className="hidden lg:flex items-center gap-3 shrink-0">
+                    <div className={`${previewDesktop ? 'flex' : previewMobile ? 'hidden' : 'hidden lg:flex'} items-center gap-3 shrink-0`}>
                         <Link
                             href="/spmb"
                             className="inline-flex items-center gap-2 pl-4 pr-1.5 py-1 xl:gap-2.5 xl:pl-5 xl:pr-2 xl:py-1.5 rounded-full bg-[#4F6BED] hover:bg-[#3D56C9] text-white font-body text-xs xl:text-sm font-semibold shadow-md shadow-[#4F6BED]/25 transition-all shrink-0 whitespace-nowrap"
@@ -236,10 +262,12 @@ export default function Navbar({ transparent = false }) {
                     </div>
 
                     {/* Hamburger Button Mobile */}
-                    <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
+                    <div className={`${previewDesktop ? 'hidden' : previewMobile ? 'flex' : 'flex lg:hidden'} items-center ${previewMobile ? 'gap-1.5' : 'gap-1.5 sm:gap-2'} shrink-0`}>
                         <Link
                             href="/spmb"
-                            className="inline-flex items-center gap-1.5 pl-3 pr-1.5 sm:pl-3.5 py-1 rounded-full bg-[#4F6DF5] text-white font-body text-xs font-medium shadow-xs whitespace-nowrap"
+                            className={`inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-[#4F6DF5] text-white font-body text-xs font-medium shadow-xs whitespace-nowrap ${
+                                previewMobile ? '' : 'sm:pl-3.5'
+                            }`}
                         >
                             <span>Daftar</span>
                             <span className="w-5 h-5 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">

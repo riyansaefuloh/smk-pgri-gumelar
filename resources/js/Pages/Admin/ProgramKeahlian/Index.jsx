@@ -5,8 +5,6 @@ import {
     IconArrowDown,
     IconArrowUp,
     IconBook,
-    IconDeviceDesktop,
-    IconDeviceMobile,
     IconEdit,
     IconEye,
     IconPencil,
@@ -19,6 +17,8 @@ import {
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
+import PublicPagePreviewFrame from '@/Components/Admin/PublicPagePreviewFrame';
+import JurusanContent from '@/Components/Public/JurusanContent';
 import EmptyState from '@/Components/EmptyState';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -327,11 +327,10 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                         <button
                             type="button"
                             onClick={() => setPageMode('edit')}
-                            className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs sm:text-sm rounded-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 ${
-                                pageMode === 'edit'
-                                    ? 'bg-surface-primary border border-brand-200 shadow-xs text-brand-600 font-semibold'
-                                    : 'text-content-secondary hover:text-content-primary font-medium'
-                            }`}
+                            className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs sm:text-sm rounded-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 ${pageMode === 'edit'
+                                ? 'bg-surface-primary border border-brand-200 shadow-xs text-brand-600 font-semibold'
+                                : 'text-content-secondary hover:text-content-primary font-medium'
+                                }`}
                         >
                             <IconPencil size={15} className={pageMode === 'edit' ? 'text-brand-500' : 'text-content-warning'} />
                             <span>Mode Edit</span>
@@ -339,11 +338,10 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                         <button
                             type="button"
                             onClick={() => setPageMode('preview')}
-                            className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs sm:text-sm rounded-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 ${
-                                pageMode === 'preview'
-                                    ? 'bg-surface-primary border border-brand-200 shadow-xs text-brand-600 font-semibold'
-                                    : 'text-content-secondary hover:text-content-primary font-medium'
-                            }`}
+                            className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs sm:text-sm rounded-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 ${pageMode === 'preview'
+                                ? 'bg-surface-primary border border-brand-200 shadow-xs text-brand-600 font-semibold'
+                                : 'text-content-secondary hover:text-content-primary font-medium'
+                                }`}
                         >
                             <IconEye size={15} className="text-brand-500" />
                             <span>Pratinjau Publik</span>
@@ -473,122 +471,23 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                     </section>
                 </div>
             ) : (
-                /* MODE PRATINJAU PUBLIK (HI-FI) */
-                <div className="space-y-4 text-content-primary">
-                    <div className="bg-surface-primary border border-stroke-card rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-admin-card">
-                        <div className="flex items-center gap-2 text-xs">
-                            <span className="w-2 h-2 rounded-full bg-brand-500" />
-                            <span className="font-semibold text-content-primary">Simulasi Halaman Publik Program Keahlian</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <div className="inline-flex rounded-lg border border-stroke-card p-0.5 bg-surface-secondary">
-                                <button
-                                    type="button"
-                                    onClick={() => setPreviewDevice('desktop')}
-                                    className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded-md transition ${
-                                        previewDevice === 'desktop'
-                                            ? 'bg-surface-primary border border-brand-200 text-brand-600 font-semibold shadow-xs'
-                                            : 'text-content-secondary hover:text-content-primary font-medium'
-                                    }`}
-                                >
-                                    <IconDeviceDesktop size={14} className={previewDevice === 'desktop' ? 'text-brand-500' : ''} />
-                                    <span>Desktop</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setPreviewDevice('mobile')}
-                                    className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded-md transition ${
-                                        previewDevice === 'mobile'
-                                            ? 'bg-surface-primary border border-brand-200 text-brand-600 font-semibold shadow-xs'
-                                            : 'text-content-secondary hover:text-content-primary font-medium'
-                                    }`}
-                                >
-                                    <IconDeviceMobile size={14} className={previewDevice === 'mobile' ? 'text-brand-500' : ''} />
-                                    <span>Mobile</span>
-                                </button>
-                            </div>
-
-                            <CmsButton hierarchy="secondary" size="sm" onClick={() => setPageMode('edit')}>
-                                ← Kembali Edit
-                            </CmsButton>
-                        </div>
-                    </div>
-
-                    <div className="bg-surface-secondary border border-stroke-card rounded-xl p-3 sm:p-6 flex justify-center">
-                        <div className={`w-full bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden ${previewDevice === 'mobile' ? 'max-w-[390px]' : ''}`}>
-                            <div className="px-5 sm:px-10 py-8 space-y-8">
-                                <div className="max-w-2xl mx-auto text-center space-y-2.5">
-                                    <h2 className="text-xl sm:text-2xl font-bold text-content-primary">
-                                        {header?.judul_header || 'Program Keahlian'}
-                                    </h2>
-                                    <p className="text-xs sm:text-sm text-content-secondary leading-relaxed">
-                                        {header?.subjudul_header || 'Subjudul pengantar program keahlian belum diisi.'}
-                                    </p>
-                                </div>
-
-                                {programs.length === 0 ? (
-                                    <EmptyState
-                                        compact
-                                        title="Belum Ada Program Keahlian"
-                                        description="Daftar program keahlian akan tampil di halaman publik setelah data ditambahkan di Mode Edit."
-                                        actionText="Kembali ke Mode Edit"
-                                        actionVariant="outline"
-                                        onAction={() => setPageMode('edit')}
-                                    />
-                                ) : (
-                                    <div className="space-y-8">
-                                        {programs.map((prog) => {
-                                            const poinList = Array.isArray(prog.poin_kompetensi) ? prog.poin_kompetensi : [];
-                                            return (
-                                                <div key={prog.id} className="border border-stroke-card rounded-xl p-5 sm:p-6 space-y-6">
-                                                    <div className={`grid gap-6 items-start ${previewDevice === 'mobile' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'}`}>
-                                                        <div className={previewDevice === 'mobile' ? '' : 'md:col-span-5'}>
-                                                            <ProgramThumbnail
-                                                                src={prog.foto_jurusan}
-                                                                alt={prog.nama_program_keahlian}
-                                                                className="w-full aspect-[4/5] rounded-lg"
-                                                            />
-                                                        </div>
-                                                        <div className={`${previewDevice === 'mobile' ? '' : 'md:col-span-7'} space-y-3`}>
-                                                            <h3 className="text-lg sm:text-xl font-bold text-content-primary">
-                                                                {prog.nama_program_keahlian}
-                                                            </h3>
-                                                            <p className="text-xs sm:text-sm text-content-secondary leading-relaxed whitespace-pre-line">
-                                                                {prog.deskripsi_jurusan}
-                                                            </p>
-                                                            <div className="pt-1">
-                                                                <p className="text-xs font-bold text-content-primary mb-1">Prospek Karier:</p>
-                                                                <p className="text-xs sm:text-sm text-content-secondary leading-relaxed whitespace-pre-line">
-                                                                    {prog.prospek_karier}
-                                                                </p>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    {poinList.length > 0 && (
-                                                        <div className={`grid gap-3 pt-4 border-t border-stroke-card ${previewDevice === 'mobile' ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-3'}`}>
-                                                            {poinList.map((poin, idx) => (
-                                                                <div key={idx} className="p-3.5 rounded-lg border border-stroke-card bg-surface-secondary space-y-1.5">
-                                                                    <div className="w-8 h-8 rounded-full bg-[#EEF2FF] text-[#4F6BED] font-bold text-xs flex items-center justify-center">
-                                                                        {String(idx + 1).padStart(2, '0')}
-                                                                    </div>
-                                                                    <div className="text-sm font-bold text-content-primary">{poin.judul}</div>
-                                                                    {poin.deskripsi && (
-                                                                        <p className="text-xs text-content-secondary leading-relaxed">{poin.deskripsi}</p>
-                                                                    )}
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <PublicPagePreviewFrame
+                    title="Pratinjau 1:1 Halaman Publik Program Keahlian"
+                    subtitle="Menampilkan tampilan identik dengan halaman publik /jurusan."
+                    previewDevice={previewDevice}
+                    onChangeDevice={setPreviewDevice}
+                    onBackToEdit={() => setPageMode('edit')}
+                    publicUrl="/jurusan"
+                    previewPath="/jurusan"
+                >
+                    <JurusanContent
+                        jurusan={programs}
+                        header={header}
+                        preview
+                        isMobilePreview={previewDevice === 'mobile'}
+                        onBackToEdit={() => setPageMode('edit')}
+                    />
+                </PublicPagePreviewFrame>
             )}
 
             {/* Slide-Over Drawer: Tambah / Edit Program Keahlian */}
@@ -642,11 +541,10 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                             value={programForm.data.nama_program_keahlian}
                                             onChange={(e) => programForm.setData('nama_program_keahlian', e.target.value)}
                                             placeholder="Masukkan nama program keahlian..."
-                                            className={`w-full h-10 px-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${
-                                                programForm.errors.nama_program_keahlian
-                                                    ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
-                                                    : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
-                                            }`}
+                                            className={`w-full h-10 px-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${programForm.errors.nama_program_keahlian
+                                                ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
+                                                : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
+                                                }`}
                                         />
                                         {programForm.errors.nama_program_keahlian && (
                                             <p className="mt-1 text-xs font-medium text-content-negative">
@@ -686,9 +584,8 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                             setIsDraggingPhoto(false);
                                             validateAndSetPhoto(e.dataTransfer?.files?.[0]);
                                         }}
-                                        className={`p-5 rounded-xl border border-dashed flex flex-col justify-center items-center text-center transition-colors ${
-                                            isDraggingPhoto ? 'border-brand-500 bg-brand-50/50' : 'border-stroke-input bg-surface-secondary/40 hover:bg-surface-secondary/70'
-                                        }`}
+                                        className={`p-5 rounded-xl border border-dashed flex flex-col justify-center items-center text-center transition-colors ${isDraggingPhoto ? 'border-brand-500 bg-brand-50/50' : 'border-stroke-input bg-surface-secondary/40 hover:bg-surface-secondary/70'
+                                            }`}
                                     >
                                         {previewUrl ? (
                                             <div className="w-full space-y-3">
@@ -782,11 +679,10 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                         value={programForm.data.deskripsi_jurusan}
                                         onChange={(e) => programForm.setData('deskripsi_jurusan', e.target.value)}
                                         placeholder="Jelaskan fokus pembelajaran, fasilitas praktik, dan keunggulan program keahlian..."
-                                        className={`w-full p-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${
-                                            programForm.errors.deskripsi_jurusan
-                                                ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
-                                                : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
-                                        }`}
+                                        className={`w-full p-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${programForm.errors.deskripsi_jurusan
+                                            ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
+                                            : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
+                                            }`}
                                     />
                                     {programForm.errors.deskripsi_jurusan && (
                                         <p className="mt-1 text-xs font-medium text-content-negative">
@@ -811,11 +707,10 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                         value={programForm.data.prospek_karier}
                                         onChange={(e) => programForm.setData('prospek_karier', e.target.value)}
                                         placeholder="Jelaskan peluang kerja dan jalur karier setelah lulus..."
-                                        className={`w-full p-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${
-                                            programForm.errors.prospek_karier
-                                                ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
-                                                : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
-                                        }`}
+                                        className={`w-full p-3 text-sm rounded-md border bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none ${programForm.errors.prospek_karier
+                                            ? 'border-negative-600 focus:border-negative-600 focus:ring-2 focus:ring-negative-500/15'
+                                            : 'border-stroke-input focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15'
+                                            }`}
                                     />
                                     {programForm.errors.prospek_karier && (
                                         <p className="mt-1 text-xs font-medium text-content-negative">
@@ -970,8 +865,8 @@ export default function ProgramKeahlianIndex({ title, programs = [], header }) {
                                     {programForm.processing
                                         ? 'Menyimpan...'
                                         : editingProgram
-                                          ? 'Simpan Perubahan'
-                                          : 'Tambah Program'}
+                                            ? 'Simpan Perubahan'
+                                            : 'Tambah Program'}
                                 </CmsButton>
                             </div>
                         </form>
