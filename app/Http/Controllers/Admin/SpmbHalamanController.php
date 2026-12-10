@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\SpmbGelombang;
 use App\Models\SpmbHalaman;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -34,9 +35,26 @@ class SpmbHalamanController extends Controller
             ]
         );
 
+        $gelombangAktif = SpmbGelombang::where('status_gelombang_buka', true)
+            ->whereDate('tanggal_buka', '<=', now())
+            ->whereDate('tanggal_tutup', '>=', now())
+            ->orderBy('tanggal_buka', 'asc')
+            ->first();
+
+        $tahunAjaranTampil = $gelombangAktif?->tahun_ajaran
+            ?? SpmbGelombang::where('status_gelombang_buka', true)->value('tahun_ajaran');
+
+        $semuaGelombang = $tahunAjaranTampil
+            ? SpmbGelombang::where('tahun_ajaran', $tahunAjaranTampil)
+                ->orderBy('tanggal_buka', 'asc')
+                ->get()
+            : collect();
+
         return Inertia::render('Admin/SpmbHalaman/Index', [
-            'title'   => 'Pengaturan Halaman SPMB',
-            'halaman' => $halaman,
+            'title'           => 'Pengaturan Halaman SPMB',
+            'halaman'         => $halaman,
+            'gelombang_aktif' => $gelombangAktif,
+            'semua_gelombang' => $semuaGelombang,
         ]);
     }
 

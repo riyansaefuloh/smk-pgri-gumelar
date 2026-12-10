@@ -1,162 +1,118 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import {
-    IconPhone,
-    IconMail,
-    IconMapPin,
-    IconBrandWhatsapp,
+    IconBrandFacebook,
     IconBrandInstagram,
     IconBrandTiktok,
     IconBrandYoutube,
+    IconMail,
+    IconPhone,
     IconSchool,
-    IconArrowRight,
-    IconClock,
 } from '@tabler/icons-react';
+
+function extractMapEmbedUrl(rawEmbed) {
+    const str = String(rawEmbed || '').trim();
+    if (!str) {
+        return 'https://www.google.com/maps?q=SMK+PGRI+Gumelar&output=embed';
+    }
+    if (str.startsWith('https://')) {
+        return str;
+    }
+    const match = str.match(/src=["'](https:\/\/[^"']+)["']/i);
+    return match ? match[1] : 'https://www.google.com/maps?q=SMK+PGRI+Gumelar&output=embed';
+}
 
 export default function Footer({ previewMobile = false }) {
     const { props } = usePage();
     const kontak = props.kontak_sekolah || {};
+    const [logoFailed, setLogoFailed] = useState(false);
+
+    const mapEmbedUrl = useMemo(
+        () => extractMapEmbedUrl(kontak.embed_google_maps),
+        [kontak.embed_google_maps]
+    );
+
+    const emailText = kontak.alamat_email || 'smkpgridm.gumelar@gmail.com';
+    const phoneText = kontak.nomor_telepon || kontak.nomor_whatsapp || '(0281) 657xxxx';
 
     return (
-        <footer className={`bg-slate-950 text-slate-300 border-t border-slate-800 ${previewMobile ? 'pt-10 pb-6' : 'pt-16 pb-8'}`}>
-            <div className={`max-w-screen-2xl mx-auto px-4 ${previewMobile ? '' : 'sm:px-6 lg:px-10'}`}>
-                <div className={`grid grid-cols-1 border-b border-slate-800/80 ${previewMobile ? 'gap-8 pb-8' : 'md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12'}`}>
-                    {/* Kolom 1: Profil Sekolah */}
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md">
-                                <IconSchool size={24} />
-                            </div>
-                            <div>
-                                <h3 className="font-extrabold text-white text-base tracking-tight leading-tight">
-                                    SMK PGRI GUMELAR
-                                </h3>
-                                <p className="text-xs text-slate-400">
-                                    YPLP DM PGRI JT Cabang Banyumas
-                                </p>
-                            </div>
-                        </div>
-                        <p className="text-xs text-slate-400 leading-relaxed">
-                            Membina generasi muda berkarakter, terampil, mandiri, dan siap kerja di industri otomotif modern maupun berwirausaha.
-                        </p>
-                        <div className="pt-2">
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-blue-900/40 text-blue-300 border border-blue-700/50">
-                                Izin Operasional: SK No. 422/217
-                            </span>
-                        </div>
-                    </div>
+        <footer className="relative overflow-hidden bg-white border-t border-slate-100 text-content-primary font-heading">
+            {/* Latar Belakang Glow Lembut Biru-Lavender seperti Desain Referensi */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                <div className="absolute -top-24 -left-24 w-96 h-72 rounded-full bg-[#4F6BED]/[0.08] blur-3xl" />
+                <div className="absolute -top-24 -right-24 w-96 h-72 rounded-full bg-[#4F6BED]/[0.08] blur-3xl" />
+                <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#EEF2FF]/60 to-transparent" />
+            </div>
 
-                    {/* Kolom 2: Tautan Pintas */}
-                    <div className="space-y-3">
-                        <h4 className="font-bold text-white text-sm tracking-wide uppercase">
-                            Tautan Pintas
-                        </h4>
-                        <ul className="space-y-2 text-xs">
-                            <li>
-                                <Link href="/spmb" className="hover:text-blue-400 transition flex items-center gap-1.5">
-                                    <IconArrowRight size={13} className="text-blue-500" />
-                                    <span>Pendaftaran SPMB Online</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/jurusan" className="hover:text-blue-400 transition flex items-center gap-1.5">
-                                    <IconArrowRight size={13} className="text-blue-500" />
-                                    <span>Program Keahlian TBSM</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/tefa" className="hover:text-blue-400 transition flex items-center gap-1.5">
-                                    <IconArrowRight size={13} className="text-blue-500" />
-                                    <span>Teaching Factory & Servis</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/berita" className="hover:text-blue-400 transition flex items-center gap-1.5">
-                                    <IconArrowRight size={13} className="text-blue-500" />
-                                    <span>Berita & Informasi Terkini</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/kalender" className="hover:text-blue-400 transition flex items-center gap-1.5">
-                                    <IconArrowRight size={13} className="text-blue-500" />
-                                    <span>Kalender Akademik</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/tracer-study" className="hover:text-blue-400 transition flex items-center gap-1.5">
-                                    <IconArrowRight size={13} className="text-blue-500" />
-                                    <span>Tracer Study Alumni</span>
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
-
-                    {/* Kolom 3: Kontak & Alamat */}
-                    <div className="space-y-3">
-                        <h4 className="font-bold text-white text-sm tracking-wide uppercase">
-                            Kontak & Lokasi
-                        </h4>
-                        <ul className="space-y-3 text-xs">
-                            <li className="flex items-start gap-2.5">
-                                <IconMapPin size={18} className="text-amber-400 shrink-0 mt-0.5" />
-                                <span className="leading-relaxed">
-                                    {kontak.alamat_lengkap || 'Jl. Raya Gumelar, Kecamatan Gumelar, Kabupaten Banyumas, Jawa Tengah 53165'}
+            <div className={`relative z-10 max-w-screen-2xl mx-auto px-4 ${previewMobile ? 'pt-10 pb-4' : 'sm:px-6 lg:px-10 pt-14 pb-4'}`}>
+                <div className={`grid grid-cols-1 ${previewMobile ? 'gap-8 pb-8' : 'sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-12'}`}>
+                    {/* Kolom 1: Identitas Sekolah, Deskripsi & Sosial Media */}
+                    <div className={`${previewMobile ? '' : 'sm:col-span-2 lg:col-span-5'} space-y-5`}>
+                        <Link href="/" className="inline-flex items-center gap-3 group">
+                            <div className="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden shrink-0">
+                                {!logoFailed ? (
+                                    <img
+                                        src="/images/logo-pgri.png"
+                                        alt="Logo SMK PGRI Gumelar"
+                                        className="w-full h-full object-contain"
+                                        onError={() => setLogoFailed(true)}
+                                    />
+                                ) : (
+                                    <div className="w-10 h-10 rounded-xl bg-pub-primary text-white flex items-center justify-center shadow-xs">
+                                        <IconSchool size={22} stroke={1.8} />
+                                    </div>
+                                )}
+                            </div>
+                            <div className="flex flex-col">
+                                <span className="font-heading font-bold text-base sm:text-lg leading-tight tracking-tight text-content-primary">
+                                    SMK PGRI Gumelar
                                 </span>
-                            </li>
-                            <li className="flex items-center gap-2.5">
-                                <IconPhone size={16} className="text-amber-400 shrink-0" />
-                                <span>{kontak.nomor_telepon || '(0281) 657xxxx'}</span>
-                            </li>
-                            <li className="flex items-center gap-2.5">
-                                <IconBrandWhatsapp size={16} className="text-emerald-400 shrink-0" />
-                                <a
-                                    href={`https://wa.me/${(kontak.nomor_whatsapp || '081234567890').replace(/[^0-9]/g, '')}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="hover:text-emerald-400 transition"
-                                >
-                                    {kontak.nomor_whatsapp || '0812-3456-7890'} (WhatsApp)
-                                </a>
-                            </li>
-                            <li className="flex items-center gap-2.5">
-                                <IconMail size={16} className="text-amber-400 shrink-0" />
-                                <a href={`mailto:${kontak.alamat_email || 'smkpgridm.gumelar@gmail.com'}`} className="hover:text-amber-300 transition">
-                                    {kontak.alamat_email || 'smkpgridm.gumelar@gmail.com'}
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-
-                    {/* Kolom 4: Jam Layanan & Media Sosial */}
-                    <div className="space-y-4">
-                        <h4 className="font-bold text-white text-sm tracking-wide uppercase">
-                            Jam Operasional
-                        </h4>
-                        <div className="text-xs space-y-1.5 text-slate-400 bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
-                            <div className="flex items-center gap-2 text-slate-300 font-semibold">
-                                <IconClock size={15} className="text-blue-400" />
-                                <span>Senin - Jumat</span>
+                                <span className="font-heading text-xs font-normal text-content-secondary leading-tight">
+                                    YPLP DM PGRI JT Cabang Banyumas
+                                </span>
                             </div>
-                            <p className="pl-6">07.00 - 15.30 WIB</p>
-                            <div className="flex items-center gap-2 text-slate-300 font-semibold pt-1">
-                                <IconClock size={15} className="text-blue-400" />
-                                <span>Sabtu (Ekstrakurikuler/Piket)</span>
-                            </div>
-                            <p className="pl-6">07.30 - 12.00 WIB</p>
-                        </div>
+                        </Link>
 
-                        <div>
-                            <h5 className="text-xs font-semibold text-slate-300 mb-2">Media Sosial Resmi:</h5>
-                            <div className="flex items-center gap-2.5">
+                        <p className="text-xs sm:text-sm text-content-secondary leading-relaxed max-w-md font-normal">
+                            SMK PGRI Gumelar merupakan sekolah kejuruan yang berkomitmen mencetak generasi muda yang unggul, kompeten, dan siap menghadapi dunia kerja melalui pendidikan berkualitas, keterampilan, serta pengembangan karakter.
+                        </p>
+
+                        <div className="pt-1 space-y-3">
+                            <h4 className="font-badge text-xs font-semibold text-pub-primary">
+                                Sosial Media
+                            </h4>
+                            <div className="flex items-center gap-3.5 text-content-primary">
+                                {kontak.link_youtube && (
+                                    <a
+                                        href={kontak.link_youtube}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        aria-label="YouTube"
+                                        className="hover:text-pub-primary transition-colors"
+                                    >
+                                        <IconBrandYoutube size={20} stroke={1.9} />
+                                    </a>
+                                )}
+                                {kontak.link_facebook && (
+                                    <a
+                                        href={kontak.link_facebook}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        aria-label="Facebook"
+                                        className="hover:text-pub-primary transition-colors"
+                                    >
+                                        <IconBrandFacebook size={20} stroke={1.9} />
+                                    </a>
+                                )}
                                 {kontak.link_instagram && (
                                     <a
                                         href={kontak.link_instagram}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="w-9 h-9 rounded-lg bg-slate-800 hover:bg-pink-600 text-slate-300 hover:text-white flex items-center justify-center transition-colors shadow-sm"
                                         aria-label="Instagram"
+                                        className="hover:text-pub-primary transition-colors"
                                     >
-                                        <IconBrandInstagram size={18} />
+                                        <IconBrandInstagram size={20} stroke={1.9} />
                                     </a>
                                 )}
                                 {kontak.link_tiktok && (
@@ -164,36 +120,123 @@ export default function Footer({ previewMobile = false }) {
                                         href={kontak.link_tiktok}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="w-9 h-9 rounded-lg bg-slate-800 hover:bg-black text-slate-300 hover:text-white flex items-center justify-center transition-colors shadow-sm"
                                         aria-label="TikTok"
+                                        className="hover:text-pub-primary transition-colors"
                                     >
-                                        <IconBrandTiktok size={18} />
-                                    </a>
-                                )}
-                                {kontak.link_youtube && (
-                                    <a
-                                        href={kontak.link_youtube}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="w-9 h-9 rounded-lg bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white flex items-center justify-center transition-colors shadow-sm"
-                                        aria-label="YouTube"
-                                    >
-                                        <IconBrandYoutube size={18} />
+                                        <IconBrandTiktok size={20} stroke={1.9} />
                                     </a>
                                 )}
                             </div>
                         </div>
                     </div>
+
+                    {/* Kolom 2: Tautan Cepat */}
+                    <div className={`${previewMobile ? '' : 'lg:col-span-2 lg:text-right'} space-y-4`}>
+                        <h4 className="font-badge text-xs font-semibold text-pub-primary">
+                            Tautan Cepat
+                        </h4>
+                        <ul className="space-y-2.5 text-xs sm:text-sm font-normal text-content-secondary">
+                            <li>
+                                <Link href="/profil/tentang" className="hover:text-pub-primary transition-colors">
+                                    Profil Sekolah
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/spmb" className="hover:text-pub-primary transition-colors">
+                                    SPMB
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/jurusan" className="hover:text-pub-primary transition-colors">
+                                    Program Keahlian
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/berita" className="hover:text-pub-primary transition-colors">
+                                    Berita Sekolah
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/kalender" className="hover:text-pub-primary transition-colors">
+                                    Kalender Akademik
+                                </Link>
+                            </li>
+                        </ul>
+                    </div>
+
+                    {/* Kolom 3: Layanan */}
+                    <div className={`${previewMobile ? '' : 'lg:col-span-2 lg:text-right'} space-y-4`}>
+                        <h4 className="font-badge text-xs font-semibold text-pub-primary">
+                            Layanan
+                        </h4>
+                        <ul className="space-y-2.5 text-xs sm:text-sm font-normal text-content-secondary">
+                            <li>
+                                <Link href="/tefa" className="hover:text-pub-primary transition-colors">
+                                    Teaching Factory (TEFA)
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/karya" className="hover:text-pub-primary transition-colors">
+                                    Karya Siswa
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/spmb/cek-status" className="hover:text-pub-primary transition-colors">
+                                    Cek Status SPMB
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/tracer-study" className="hover:text-pub-primary transition-colors">
+                                    Tracer Study
+                                </Link>
+                            </li>
+                        </ul>
+                    </div>
+
+                    {/* Kolom 4: Informasi Kontak & Peta */}
+                    <div className={`${previewMobile ? '' : 'sm:col-span-2 lg:col-span-3 lg:text-right'} space-y-4`}>
+                        <h4 className="font-badge text-xs font-semibold text-pub-primary">
+                            Informasi Kontak
+                        </h4>
+
+                        <div className={`w-full max-w-[260px] h-28 rounded-xl overflow-hidden border border-stroke-card bg-surface-secondary shadow-xs ${previewMobile ? '' : 'lg:ml-auto'}`}>
+                            <iframe
+                                title="Lokasi SMK PGRI Gumelar"
+                                src={mapEmbedUrl}
+                                className="w-full h-full border-0"
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                                allowFullScreen
+                            />
+                        </div>
+
+                        <div className="space-y-2.5 text-xs sm:text-sm text-content-secondary font-normal">
+                            <a
+                                href={`mailto:${emailText}`}
+                                className={`flex items-center ${previewMobile ? '' : 'lg:justify-end'} gap-2.5 hover:text-pub-primary transition-colors group`}
+                            >
+                                <span className="truncate">{emailText}</span>
+                                <span className="w-7 h-7 rounded-full bg-pub-soft text-pub-primary flex items-center justify-center shrink-0 group-hover:bg-pub-primary group-hover:text-white transition-colors">
+                                    <IconMail size={14} stroke={2} />
+                                </span>
+                            </a>
+
+                            <a
+                                href={`tel:${phoneText.replace(/[^0-9+]/g, '')}`}
+                                className={`flex items-center ${previewMobile ? '' : 'lg:justify-end'} gap-2.5 hover:text-pub-primary transition-colors group`}
+                            >
+                                <span>{phoneText}</span>
+                                <span className="w-7 h-7 rounded-full bg-pub-soft text-pub-primary flex items-center justify-center shrink-0 group-hover:bg-pub-primary group-hover:text-white transition-colors">
+                                    <IconPhone size={14} stroke={2} />
+                                </span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
-                {/* Baris Bawah: Copyright & Acknowledgement */}
-                <div className={`flex flex-col justify-between items-center text-xs text-slate-500 ${previewMobile ? 'pt-6 gap-2 text-center' : 'pt-8 sm:flex-row gap-4'}`}>
-                    <p>
-                        © {new Date().getFullYear()} SMK PGRI Gumelar. Seluruh hak cipta dilindungi.
-                    </p>
-                    <p className={`text-[11px] text-slate-400 text-center ${previewMobile ? '' : 'sm:text-right'}`}>
-                        Dikembangkan bersama Tim PKM-TTG 2026 Telkom University Purwokerto
-                    </p>
+                {/* Baris Bawah: Copyright Rata Tengah */}
+                <div className="pt-6 pb-4 border-t border-slate-200/80 text-center text-xs text-content-tertiary font-normal">
+                    © {new Date().getFullYear()} SMK PGRI Gumelar. Seluruh hak cipta dilindungi.
                 </div>
             </div>
         </footer>

@@ -8,19 +8,20 @@ import {
     IconBuildingStore,
     IconEye,
     IconFileSpreadsheet,
+    IconLayoutGrid,
+    IconList,
     IconMail,
     IconQuote,
     IconRefresh,
     IconSchool,
     IconSearch,
-    IconSparkles,
     IconTrash,
     IconUserSearch,
-    IconUsers,
     IconX,
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import CmsSelect from '@/Components/Admin/CmsSelect';
 import HeaderSectionCard from '@/Components/Admin/HeaderSectionCard';
 import TailwindPagination from '@/Components/Admin/TailwindPagination';
 import EmptyState from '@/Components/EmptyState';
@@ -101,6 +102,7 @@ export default function AlumniTracerIndex({
     const [selectedTahun, setSelectedTahun] = useState(filters.tahun || '');
     const [selectedTestimoni, setSelectedTestimoni] = useState(filters.testimoni || '');
     const [perPage, setPerPage] = useState(Number(filters.per_page) || 10);
+    const [viewMode, setViewMode] = useState('table'); // 'table' | 'grid'
     const [tableLoading, setTableLoading] = useState(false);
 
     const [activeItem, setActiveItem] = useState(null);
@@ -290,63 +292,51 @@ export default function AlumniTracerIndex({
                     />
                 </div>
 
-                {/* 2. KARTU RINGKASAN METRIK ALUMNI */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="bg-surface-primary p-4 rounded-xl border border-stroke-card shadow-admin-card flex items-center gap-3.5">
-                        <IconUsers size={26} stroke={1.5} className="text-content-tertiary shrink-0" />
-                        <div>
-                            <p className="text-xs font-medium text-content-tertiary">Total Responden</p>
-                            <p className="text-xl font-bold text-content-primary mt-0.5">
-                                {stats?.total || 0}
-                            </p>
+                {/* 2. KATALOG RESPON TRACER STUDY (View Switcher + Toolbar + Tabel/Grid) */}
+                <section className="bg-surface-primary rounded-xl border border-stroke-card shadow-admin-card overflow-hidden">
+                    {/* Baris View Switcher */}
+                    <div className="px-5 py-2.5 border-b border-stroke-card flex items-center justify-end">
+                        <div className="inline-flex rounded-md border border-stroke-card p-0.5 bg-surface-secondary">
+                            <button
+                                type="button"
+                                onClick={() => setViewMode('table')}
+                                className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 ${
+                                    viewMode === 'table'
+                                        ? 'bg-surface-primary border border-brand-200 text-brand-600 font-semibold shadow-xs'
+                                        : 'text-content-secondary hover:text-content-primary font-medium'
+                                }`}
+                            >
+                                <IconList size={14} className={viewMode === 'table' ? 'text-brand-500' : 'text-content-tertiary'} />
+                                <span>Tabel</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setViewMode('grid')}
+                                className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 ${
+                                    viewMode === 'grid'
+                                        ? 'bg-surface-primary border border-brand-200 text-brand-600 font-semibold shadow-xs'
+                                        : 'text-content-secondary hover:text-content-primary font-medium'
+                                }`}
+                            >
+                                <IconLayoutGrid size={14} className={viewMode === 'grid' ? 'text-brand-500' : 'text-content-tertiary'} />
+                                <span>Galeri Grid</span>
+                            </button>
                         </div>
                     </div>
 
-                    <div className="bg-surface-primary p-4 rounded-xl border border-stroke-card shadow-admin-card flex items-center gap-3.5">
-                        <IconBriefcase size={26} stroke={1.5} className="text-content-tertiary shrink-0" />
-                        <div>
-                            <p className="text-xs font-medium text-content-tertiary">Bekerja / Wirausaha</p>
-                            <p className="text-xl font-bold text-content-primary mt-0.5">
-                                {(stats?.bekerja || 0) + (stats?.wirausaha || 0)}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-surface-primary p-4 rounded-xl border border-stroke-card shadow-admin-card flex items-center gap-3.5">
-                        <IconSchool size={26} stroke={1.5} className="text-content-tertiary shrink-0" />
-                        <div>
-                            <p className="text-xs font-medium text-content-tertiary">Melanjutkan Kuliah</p>
-                            <p className="text-xl font-bold text-content-primary mt-0.5">
-                                {stats?.kuliah || 0}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-surface-primary p-4 rounded-xl border border-stroke-card shadow-admin-card flex items-center gap-3.5">
-                        <IconSparkles size={26} stroke={1.5} className="text-content-tertiary shrink-0" />
-                        <div>
-                            <p className="text-xs font-medium text-content-tertiary">Testimoni Tampil</p>
-                            <p className="text-xl font-bold text-content-primary mt-0.5">
-                                {stats?.tampil_beranda || 0}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 3. TOOLBAR PENCARIAN, FILTER, & EKSPOR EXCEL */}
-                <div className="bg-surface-primary rounded-xl border border-stroke-card shadow-admin-card p-4 sm:p-5 space-y-4">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                        <div className="relative flex-1 max-w-md">
+                    {/* Toolbar Pencarian, Filter & Export */}
+                    <div className="px-5 py-3 bg-surface-primary border-b border-stroke-card flex flex-wrap items-center justify-between gap-2.5">
+                        <div className="relative w-full sm:w-64">
                             <IconSearch
-                                size={18}
-                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-content-tertiary pointer-events-none"
+                                size={16}
+                                className="absolute left-3 top-1/2 -translate-y-1/2 text-content-tertiary pointer-events-none"
                             />
                             <input
                                 type="text"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Cari nama alumni, tahun lulus, tempat kerja, atau kampus..."
-                                className="w-full h-10 pl-10 pr-9 text-sm rounded-md border border-stroke-input bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
+                                placeholder="Cari nama alumni, tahun lulus, tempat kerja..."
+                                className="w-full h-10 pl-9 pr-9 text-sm rounded-md border border-stroke-input bg-surface-primary text-content-primary placeholder:text-content-disabled shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
                             />
                             {search && (
                                 <button
@@ -359,114 +349,120 @@ export default function AlumniTracerIndex({
                             )}
                         </div>
 
-                        <div className="shrink-0">
-                            <a
-                                href={exportUrl}
-                                className="inline-flex items-center gap-2 h-10 px-4 rounded-md bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-semibold shadow-xs transition"
-                                title="Ekspor Data Akreditasi Tracer Study ke Excel (.xlsx)"
-                            >
-                                <IconFileSpreadsheet size={17} className="text-white" />
-                                <span>Ekspor Data Akreditasi (Excel)</span>
-                            </a>
-                        </div>
-                    </div>
+                        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                            <CmsSelect
+                                value={selectedStatus}
+                                onChange={(val) => {
+                                    setSelectedStatus(val);
+                                    applyFilters({ status: val, page: 1 });
+                                }}
+                                ariaLabel="Filter status alumni"
+                                menuAlign="right"
+                                className="w-full sm:w-44"
+                                options={[
+                                    { value: '', label: 'Semua Status' },
+                                    { value: 'Bekerja', label: `Bekerja (${stats?.bekerja || 0})` },
+                                    { value: 'Kuliah', label: `Kuliah (${stats?.kuliah || 0})` },
+                                    { value: 'Wirausaha', label: `Wirausaha (${stats?.wirausaha || 0})` },
+                                    {
+                                        value: 'Mencari Kerja',
+                                        label: `Mencari Kerja (${stats?.mencari_kerja || 0})`,
+                                    },
+                                ]}
+                            />
 
-                    {/* Chip Filter Status & Dropdown Tahun Lulus / Moderasi Testimoni */}
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-stroke-card">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-medium text-content-tertiary mr-1">
-                                Status:
-                            </span>
-                            {[
-                                { value: '', label: `Semua (${stats?.total || 0})` },
-                                { value: 'Bekerja', label: `Bekerja (${stats?.bekerja || 0})` },
-                                { value: 'Kuliah', label: `Kuliah (${stats?.kuliah || 0})` },
-                                { value: 'Wirausaha', label: `Wirausaha (${stats?.wirausaha || 0})` },
-                                {
-                                    value: 'Mencari Kerja',
-                                    label: `Mencari Kerja (${stats?.mencari_kerja || 0})`,
-                                },
-                            ].map((chip) => (
-                                <button
-                                    key={chip.value || 'all'}
-                                    type="button"
-                                    onClick={() => {
-                                        setSelectedStatus(chip.value);
-                                        applyFilters({ status: chip.value, page: 1 });
-                                    }}
-                                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition border cursor-pointer ${
-                                        selectedStatus === chip.value
-                                            ? 'border-slate-900 bg-slate-900 text-white font-semibold shadow-xs'
-                                            : 'border-stroke-card bg-surface-primary text-content-secondary hover:bg-surface-secondary hover:text-content-primary font-medium'
-                                    }`}
-                                >
-                                    <span>{chip.label}</span>
-                                </button>
-                            ))}
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2 shrink-0">
-                            <select
-                                value={selectedTahun}
-                                onChange={(e) => {
-                                    const val = e.target.value;
+                            <CmsSelect
+                                value={selectedTahun ? String(selectedTahun) : ''}
+                                onChange={(val) => {
                                     setSelectedTahun(val);
                                     applyFilters({ tahun: val, page: 1 });
                                 }}
-                                aria-label="Filter Tahun Kelulusan"
-                                className="h-9 px-3 text-xs rounded-md border border-stroke-input bg-surface-primary text-content-primary shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-                            >
-                                <option value="">Semua Angkatan</option>
-                                {tahunOptions.map((tahun) => (
-                                    <option key={tahun} value={tahun}>
-                                        Lulus {tahun}
-                                    </option>
-                                ))}
-                            </select>
+                                ariaLabel="Filter Tahun Kelulusan"
+                                menuAlign="right"
+                                className="w-full sm:w-40"
+                                options={[
+                                    { value: '', label: 'Semua Lulusan' },
+                                    ...tahunOptions.map((tahun) => ({
+                                        value: String(tahun),
+                                        label: String(tahun),
+                                    })),
+                                ]}
+                            />
 
-                            <select
+                            <CmsSelect
                                 value={selectedTestimoni}
-                                onChange={(e) => {
-                                    const val = e.target.value;
+                                onChange={(val) => {
                                     setSelectedTestimoni(val);
                                     applyFilters({ testimoni: val, page: 1 });
                                 }}
-                                aria-label="Filter Moderasi Testimoni"
-                                className="h-9 px-3 text-xs rounded-md border border-stroke-input bg-surface-primary text-content-primary shadow-xs transition focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-                            >
-                                <option value="">Semua Testimoni</option>
-                                <option value="tampil">Tampil di Beranda</option>
-                                <option value="sembunyi">Disembunyikan / Arsip</option>
-                            </select>
+                                ariaLabel="Filter Moderasi Testimoni"
+                                menuAlign="right"
+                                className="w-full sm:w-44"
+                                options={[
+                                    { value: '', label: 'Semua Testimoni' },
+                                    { value: 'tampil', label: 'Tampil di Beranda' },
+                                    { value: 'sembunyi', label: 'Disembunyikan / Arsip' },
+                                ]}
+                            />
 
                             {hasActiveFilter && (
                                 <CmsButton
                                     type="button"
                                     hierarchy="tertiary"
-                                    size="sm"
-                                    prefixIcon={<IconRefresh size={13} />}
+                                    tone="brand"
+                                    size="md"
+                                    prefixIcon={<IconRefresh size={15} />}
                                     onClick={handleResetAllFilters}
                                 >
-                                    Reset
+                                    Reset Filter
                                 </CmsButton>
                             )}
                         </div>
                     </div>
-                </div>
 
-                {/* 4. TABEL RESPON & MODERASI TESTIMONI */}
-                <div className="bg-surface-primary rounded-xl border border-stroke-card shadow-admin-card overflow-hidden">
+                    {/* Baris Bawah Toolbar: Export Excel di Pojok Kanan */}
+                    <div className="px-5 py-3 bg-surface-primary border-b border-stroke-card flex items-center justify-end">
+                        <a
+                            href={exportUrl}
+                            className="inline-flex items-center gap-2 h-10 px-4 rounded-md bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-semibold shadow-xs transition shrink-0"
+                            title="Ekspor Data Akreditasi Tracer Study ke Excel (.xlsx)"
+                        >
+                            <IconFileSpreadsheet size={17} className="text-white" />
+                            <span>Export Excel</span>
+                        </a>
+                    </div>
+
+                    {/* Tabel Respon & Moderasi Testimoni / Galeri Grid */}
                     <div className={`overflow-x-auto ${tableLoading ? 'opacity-60' : ''}`}>
-                        {rows.length > 0 ? (
-                            <table className="w-full text-left border-collapse text-sm">
+                        {rows.length === 0 ? (
+                            <EmptyState
+                                compact
+                                title={
+                                    hasActiveFilter
+                                        ? 'Data Respon Tidak Ditemukan'
+                                        : 'Belum Ada Respon Tracer Study'
+                                }
+                                description={
+                                    hasActiveFilter
+                                        ? 'Tidak ada data alumni yang sesuai dengan pencarian atau filter yang dipilih.'
+                                        : 'Belum ada alumni yang mengisi kuesioner Tracer Study. Bagikan kode validasi alumni agar alumni dapat mulai mengisi.'
+                                }
+                                actionText={hasActiveFilter ? 'Reset Filter' : null}
+                                actionIcon={hasActiveFilter ? <IconRefresh size={15} /> : null}
+                                actionVariant="outline"
+                                onAction={hasActiveFilter ? handleResetAllFilters : undefined}
+                                className="py-10 sm:py-12 px-4"
+                            />
+                        ) : viewMode === 'table' ? (
+                            <table className="w-full min-w-[960px] table-fixed text-center border-collapse text-sm">
                                 <thead>
-                                    <tr className="border-b border-stroke-card bg-surface-secondary text-content-secondary text-xs uppercase tracking-wider font-semibold">
-                                        <th className="py-3 px-4">Alumni</th>
-                                        <th className="py-3 px-4">Lulusan</th>
-                                        <th className="py-3 px-4">Status</th>
-                                        <th className="py-3 px-4">Karier / Pendidikan</th>
-                                        <th className="py-3 px-4">Tampil Beranda</th>
-                                        <th className="py-3 px-4 text-right">Aksi</th>
+                                    <tr className="border-b border-stroke-card bg-surface-secondary text-content-primary text-xs uppercase tracking-wider font-semibold">
+                                        <th style={{ width: 'calc(100% / 6)' }} className="py-3 px-3 text-center">Alumni</th>
+                                        <th style={{ width: 'calc(100% / 6)' }} className="py-3 px-3 text-center">Lulusan</th>
+                                        <th style={{ width: 'calc(100% / 6)' }} className="py-3 px-3 text-center">Status</th>
+                                        <th style={{ width: 'calc(100% / 6)' }} className="py-3 px-3 text-center">Karier / Pendidikan</th>
+                                        <th style={{ width: 'calc(100% / 6)' }} className="py-3 px-3 text-center">Tampil Beranda</th>
+                                        <th style={{ width: 'calc(100% / 6)' }} className="py-3 px-3 text-center">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-stroke-card text-content-primary">
@@ -484,8 +480,8 @@ export default function AlumniTracerIndex({
                                                 className="hover:bg-surface-secondary/50 transition-colors"
                                             >
                                                 {/* Alumni */}
-                                                <td className="py-3.5 px-4">
-                                                    <div className="flex items-center gap-3 min-w-[200px]">
+                                                <td className="py-3.5 px-3 text-center">
+                                                    <div className="inline-flex items-center justify-center gap-2.5 max-w-full text-left">
                                                         <AlumniAvatar
                                                             src={row.foto_profil_alumni}
                                                             name={row.nama_lengkap_alumni}
@@ -494,7 +490,7 @@ export default function AlumniTracerIndex({
                                                             <div className="font-semibold text-content-primary truncate">
                                                                 {row.nama_lengkap_alumni}
                                                             </div>
-                                                            <div className="text-xs text-content-secondary">
+                                                            <div className="text-xs text-content-secondary truncate">
                                                                 {row.nomor_whatsapp_alumni || '-'}
                                                             </div>
                                                         </div>
@@ -502,18 +498,18 @@ export default function AlumniTracerIndex({
                                                 </td>
 
                                                 {/* Tahun Lulus */}
-                                                <td className="py-3.5 px-4 whitespace-nowrap">
+                                                <td className="py-3.5 px-3 text-center whitespace-nowrap">
                                                     <div className="text-sm font-semibold text-content-primary">
                                                         {row.tahun_kelulusan}
                                                     </div>
-                                                    <div className="text-xs text-content-tertiary truncate max-w-[160px]">
+                                                    <div className="text-xs text-content-tertiary truncate">
                                                         {row.program_keahlian || 'TSM'}
                                                     </div>
                                                 </td>
 
                                                 {/* Status Multi-Label */}
-                                                <td className="py-3.5 px-4">
-                                                    <div className="flex flex-wrap gap-1.5 max-w-[210px]">
+                                                <td className="py-3.5 px-3 text-center">
+                                                    <div className="flex flex-wrap items-center justify-center gap-1.5">
                                                         {Array.isArray(row.status_alumni) &&
                                                         row.status_alumni.length > 0 ? (
                                                             row.status_alumni.map((st, idx) => (
@@ -534,9 +530,9 @@ export default function AlumniTracerIndex({
                                                 </td>
 
                                                 {/* Rincian Karier / Studi */}
-                                                <td className="py-3.5 px-4">
+                                                <td className="py-3.5 px-3 text-center">
                                                     {careerSummary.length > 0 ? (
-                                                        <div className="space-y-0.5 max-w-[240px]">
+                                                        <div className="space-y-0.5 text-center">
                                                             {careerSummary.map((line, i) => (
                                                                 <p
                                                                     key={i}
@@ -555,9 +551,9 @@ export default function AlumniTracerIndex({
                                                 </td>
 
                                                 {/* Toggle Switch Moderasi Testimoni Beranda */}
-                                                <td className="py-3.5 px-4 whitespace-nowrap">
+                                                <td className="py-3.5 px-3 text-center whitespace-nowrap">
                                                     {hasTestimoni ? (
-                                                        <div className="inline-flex items-center gap-2">
+                                                        <div className="inline-flex items-center justify-center gap-2">
                                                             <button
                                                                 type="button"
                                                                 role="switch"
@@ -601,8 +597,8 @@ export default function AlumniTracerIndex({
                                                 </td>
 
                                                 {/* Aksi */}
-                                                <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                                                    <div className="inline-flex items-center justify-end gap-1">
+                                                <td className="py-3.5 px-3 text-center whitespace-nowrap">
+                                                    <div className="inline-flex items-center justify-center gap-1">
                                                         <CmsButton
                                                             type="button"
                                                             hierarchy="tertiary"
@@ -650,24 +646,172 @@ export default function AlumniTracerIndex({
                                 </tbody>
                             </table>
                         ) : (
-                            <EmptyState
-                                compact
-                                title={
-                                    hasActiveFilter
-                                        ? 'Data Respon Tidak Ditemukan'
-                                        : 'Belum Ada Respon Tracer Study'
-                                }
-                                description={
-                                    hasActiveFilter
-                                        ? 'Tidak ada data alumni yang sesuai dengan pencarian atau filter yang dipilih.'
-                                        : 'Belum ada alumni yang mengisi kuesioner Tracer Study. Bagikan kode validasi alumni agar alumni dapat mulai mengisi.'
-                                }
-                                actionText={hasActiveFilter ? 'Reset Filter' : null}
-                                actionIcon={hasActiveFilter ? <IconRefresh size={15} /> : null}
-                                actionVariant="outline"
-                                onAction={hasActiveFilter ? handleResetAllFilters : undefined}
-                                className="py-10 sm:py-12 px-4"
-                            />
+                            /* Mode Galeri Grid */
+                            <div className="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {rows.map((row) => {
+                                    const careerSummary = summarizeCareer(row);
+                                    const hasTestimoni = Boolean(
+                                        String(row.isi_testimoni_alumni || '').trim()
+                                    );
+                                    const isApproved = Boolean(row.status_tampil_beranda);
+                                    const isToggling = togglingId === row.id;
+
+                                    return (
+                                        <div
+                                            key={row.id}
+                                            className="rounded-xl border border-stroke-card bg-surface-primary p-4 flex flex-col justify-between gap-4 shadow-xs hover:border-brand-300 transition-colors"
+                                        >
+                                            <div className="space-y-3">
+                                                <div className="flex items-center gap-3">
+                                                    <AlumniAvatar
+                                                        src={row.foto_profil_alumni}
+                                                        name={row.nama_lengkap_alumni}
+                                                    />
+                                                    <div className="min-w-0 flex-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setActiveItem(row);
+                                                                setDrawerOpen(true);
+                                                            }}
+                                                            className="text-left focus:outline-none group w-full"
+                                                        >
+                                                            <h3 className="text-sm font-bold text-content-primary truncate group-hover:text-brand-600 group-hover:underline">
+                                                                {row.nama_lengkap_alumni}
+                                                            </h3>
+                                                        </button>
+                                                        <p className="text-xs text-content-tertiary truncate">
+                                                            Lulusan {row.tahun_kelulusan} &bull; {row.program_keahlian || 'TSM'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {Array.isArray(row.status_alumni) &&
+                                                    row.status_alumni.length > 0 ? (
+                                                        row.status_alumni.map((st, idx) => (
+                                                            <span
+                                                                key={idx}
+                                                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${
+                                                                    STATUS_BADGE_MAP[st] ||
+                                                                    'border-stroke-card bg-surface-secondary text-content-secondary'
+                                                                }`}
+                                                            >
+                                                                {st}
+                                                            </span>
+                                                        ))
+                                                    ) : (
+                                                        <span className="text-xs text-content-tertiary">-</span>
+                                                    )}
+                                                </div>
+
+                                                <div className="space-y-0.5">
+                                                    {careerSummary.length > 0 ? (
+                                                        careerSummary.map((line, i) => (
+                                                            <p
+                                                                key={i}
+                                                                className="text-xs text-content-secondary truncate"
+                                                                title={line}
+                                                            >
+                                                                {line}
+                                                            </p>
+                                                        ))
+                                                    ) : (
+                                                        <p className="text-xs text-content-tertiary">
+                                                            Belum ada rincian
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="pt-3 border-t border-stroke-card flex items-center justify-between gap-2">
+                                                {hasTestimoni ? (
+                                                    <div className="inline-flex items-center gap-2">
+                                                        <button
+                                                            type="button"
+                                                            role="switch"
+                                                            aria-checked={isApproved}
+                                                            disabled={isToggling}
+                                                            onClick={() => handleToggleBeranda(row)}
+                                                            title={
+                                                                isApproved
+                                                                    ? 'Sembunyikan testimoni dari Beranda'
+                                                                    : 'Tampilkan testimoni di Beranda'
+                                                            }
+                                                            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors cursor-pointer disabled:opacity-50 ${
+                                                                isApproved
+                                                                    ? 'bg-positive-500 border-positive-600'
+                                                                    : 'bg-stroke-input border-stroke-input'
+                                                            }`}
+                                                        >
+                                                            <span
+                                                                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+                                                                    isApproved ? 'translate-x-4' : 'translate-x-0.5'
+                                                                }`}
+                                                            />
+                                                        </button>
+                                                        <span
+                                                            className={`text-xs font-medium ${
+                                                                isApproved
+                                                                    ? 'text-content-positive'
+                                                                    : 'text-content-tertiary'
+                                                            }`}
+                                                        >
+                                                            {isApproved ? 'Tampil' : 'Arsip'}
+                                                        </span>
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-xs text-content-disabled italic">
+                                                        Tanpa testimoni
+                                                    </span>
+                                                )}
+
+                                                <div className="inline-flex items-center gap-1">
+                                                    <CmsButton
+                                                        type="button"
+                                                        hierarchy="tertiary"
+                                                        tone="brand"
+                                                        size="icon-sm"
+                                                        title="Lihat rincian respon & testimoni"
+                                                        onClick={() => {
+                                                            setActiveItem(row);
+                                                            setDrawerOpen(true);
+                                                        }}
+                                                    >
+                                                        <IconEye size={16} />
+                                                    </CmsButton>
+
+                                                    {row.nomor_whatsapp_alumni && (
+                                                        <a
+                                                            href={buildWhatsAppUrl(
+                                                                row.nomor_whatsapp_alumni,
+                                                                row.nama_lengkap_alumni
+                                                            )}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            title="Hubungi via WhatsApp"
+                                                            className="w-8 h-8 rounded-md inline-flex items-center justify-center text-emerald-600 hover:bg-emerald-500/10 transition select-none"
+                                                        >
+                                                            <IconBrandWhatsapp size={16} />
+                                                        </a>
+                                                    )}
+
+                                                    <CmsButton
+                                                        type="button"
+                                                        hierarchy="tertiary"
+                                                        tone="danger"
+                                                        size="icon-sm"
+                                                        title="Hapus respon alumni"
+                                                        onClick={() => setDeleteTarget(row)}
+                                                    >
+                                                        <IconTrash size={16} />
+                                                    </CmsButton>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
                         )}
                     </div>
 
@@ -688,7 +832,7 @@ export default function AlumniTracerIndex({
                             />
                         </div>
                     )}
-                </div>
+                </section>
             </div>
 
             {/* Slide-Over Drawer: Detail Respon & Moderasi Testimoni */}

@@ -6,7 +6,10 @@ import {
     IconAlertCircle,
     IconCalendar,
     IconEdit,
+    IconLayoutGrid,
+    IconList,
     IconPlus,
+    IconRefresh,
     IconSearch,
     IconTrash,
     IconUsers,
@@ -15,10 +18,8 @@ import {
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
 import CmsDatePicker from '@/Components/Admin/CmsDatePicker';
-
-const FILTER_CHIP_BASE =
-    'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border border-brand-500/20 bg-brand-500/10 text-brand-600 font-medium hover:bg-brand-500/15 transition';
-const FILTER_CHIP_ACTIVE = 'ring-1 ring-brand-500/40 font-semibold';
+import CmsSelect from '@/Components/Admin/CmsSelect';
+import EmptyState from '@/Components/EmptyState';
 
 function formatTanggalIndo(dateValue) {
     if (!dateValue) return '-';
@@ -39,6 +40,7 @@ function toInputDate(dateValue) {
 export default function Gelombang({ title = 'Jadwal Gelombang', gelombangs = [] }) {
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState('semua'); // 'semua' | 'buka' | 'tutup'
+    const [viewMode, setViewMode] = useState('table'); // 'table' | 'grid'
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [editingItem, setEditingItem] = useState(null);
     const [deleteTarget, setDeleteTarget] = useState(null);
@@ -238,9 +240,39 @@ export default function Gelombang({ title = 'Jadwal Gelombang', gelombangs = [] 
                     </div>
                 )}
 
+                {/* Baris View Switcher */}
+                <div className="px-5 py-2.5 border-b border-stroke-card flex items-center justify-end">
+                    <div className="inline-flex rounded-md border border-stroke-card p-0.5 bg-surface-secondary">
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('table')}
+                            className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 ${
+                                viewMode === 'table'
+                                    ? 'bg-surface-primary border border-brand-200 text-brand-600 font-semibold shadow-xs'
+                                    : 'text-content-secondary hover:text-content-primary font-medium'
+                            }`}
+                        >
+                            <IconList size={14} className={viewMode === 'table' ? 'text-brand-500' : 'text-content-tertiary'} />
+                            <span>Tabel</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('grid')}
+                            className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 ${
+                                viewMode === 'grid'
+                                    ? 'bg-surface-primary border border-brand-200 text-brand-600 font-semibold shadow-xs'
+                                    : 'text-content-secondary hover:text-content-primary font-medium'
+                            }`}
+                        >
+                            <IconLayoutGrid size={14} className={viewMode === 'grid' ? 'text-brand-500' : 'text-content-tertiary'} />
+                            <span>Galeri Grid</span>
+                        </button>
+                    </div>
+                </div>
+
                 {/* Toolbar Pencarian & Filter */}
-                <div className="p-4 sm:p-5 border-b border-stroke-card bg-surface-primary flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div className="relative w-full lg:max-w-xs">
+                <div className="px-5 py-3 bg-surface-primary border-b border-stroke-card flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="relative w-full sm:w-72">
                         <IconSearch
                             size={16}
                             className="absolute left-3 top-1/2 -translate-y-1/2 text-content-tertiary pointer-events-none"
@@ -254,59 +286,93 @@ export default function Gelombang({ title = 'Jadwal Gelombang', gelombangs = [] 
                         />
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={() => setStatusFilter('semua')}
-                            className={`${FILTER_CHIP_BASE} ${
-                                statusFilter === 'semua' ? FILTER_CHIP_ACTIVE : ''
-                            }`}
-                        >
-                            <span>Semua</span>
-                            <span className="text-xs">({gelombangs.length})</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setStatusFilter('buka')}
-                            className={`${FILTER_CHIP_BASE} ${
-                                statusFilter === 'buka' ? FILTER_CHIP_ACTIVE : ''
-                            }`}
-                        >
-                            <span>Dibuka</span>
-                            <span className="text-xs">({totalBuka})</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setStatusFilter('tutup')}
-                            className={`${FILTER_CHIP_BASE} ${
-                                statusFilter === 'tutup' ? FILTER_CHIP_ACTIVE : ''
-                            }`}
-                        >
-                            <span>Ditutup</span>
-                            <span className="text-xs">({totalTutup})</span>
-                        </button>
+                    <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <CmsSelect
+                            value={statusFilter}
+                            onChange={(val) => setStatusFilter(val)}
+                            ariaLabel="Filter status gelombang"
+                            menuAlign="right"
+                            className="w-full sm:w-48"
+                            options={[
+                                { value: 'semua', label: 'Semua Status' },
+                                { value: 'buka', label: `Dibuka (${totalBuka})` },
+                                { value: 'tutup', label: `Ditutup (${totalTutup})` },
+                            ]}
+                        />
+
+                        {(searchQuery || statusFilter !== 'semua') && (
+                            <CmsButton
+                                type="button"
+                                hierarchy="tertiary"
+                                tone="brand"
+                                size="md"
+                                prefixIcon={<IconRefresh size={15} />}
+                                onClick={() => {
+                                    setSearchQuery('');
+                                    setStatusFilter('semua');
+                                }}
+                            >
+                                Reset Filter
+                            </CmsButton>
+                        )}
                     </div>
                 </div>
 
-                {/* Tabel Data */}
-                {filteredGelombangs.length > 0 ? (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
+                {/* Tabel Data / Galeri Grid */}
+                <div className="overflow-x-auto">
+                    {filteredGelombangs.length === 0 ? (
+                        <EmptyState
+                            compact
+                            title={
+                                gelombangs.length === 0
+                                    ? 'Belum Ada Jadwal Gelombang'
+                                    : 'Gelombang Tidak Ditemukan'
+                            }
+                            description={
+                                gelombangs.length === 0
+                                    ? 'Mulai tambahkan gelombang pendaftaran baru agar calon siswa dapat mengisi formulir SPMB online.'
+                                    : 'Tidak ada jadwal gelombang yang sesuai dengan kata kunci pencarian atau filter status yang dipilih.'
+                            }
+                            actionText={
+                                gelombangs.length === 0
+                                    ? 'Tambah Gelombang Pertama'
+                                    : 'Reset Filter'
+                            }
+                            actionIcon={
+                                gelombangs.length === 0 ? (
+                                    <IconPlus size={15} />
+                                ) : (
+                                    <IconRefresh size={15} />
+                                )
+                            }
+                            actionVariant="outline"
+                            onAction={
+                                gelombangs.length === 0
+                                    ? openCreateDrawer
+                                    : () => {
+                                          setSearchQuery('');
+                                          setStatusFilter('semua');
+                                      }
+                            }
+                            className="py-10 sm:py-12 px-4"
+                        />
+                    ) : viewMode === 'table' ? (
+                        <table className="w-full min-w-[800px] table-fixed text-center border-collapse">
                             <thead>
-                                <tr className="bg-surface-secondary border-b border-stroke-card">
-                                    <th className="py-3 px-4 sm:px-5 text-xs font-semibold text-content-secondary uppercase tracking-wider">
+                                <tr className="bg-surface-secondary border-b border-stroke-card text-content-primary">
+                                    <th style={{ width: '20%' }} className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-center">
                                         Gelombang
                                     </th>
-                                    <th className="py-3 px-4 text-xs font-semibold text-content-secondary uppercase tracking-wider">
+                                    <th style={{ width: '20%' }} className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-center">
                                         Jadwal Pendaftaran
                                     </th>
-                                    <th className="py-3 px-4 text-xs font-semibold text-content-secondary uppercase tracking-wider">
+                                    <th style={{ width: '20%' }} className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-center">
                                         Pendaftar
                                     </th>
-                                    <th className="py-3 px-4 text-xs font-semibold text-content-secondary uppercase tracking-wider">
+                                    <th style={{ width: '20%' }} className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-center">
                                         Status Buka/Tutup
                                     </th>
-                                    <th className="py-3 px-4 sm:px-5 text-xs font-semibold text-content-secondary uppercase tracking-wider text-right">
+                                    <th style={{ width: '20%' }} className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-center">
                                         Aksi
                                     </th>
                                 </tr>
@@ -321,7 +387,7 @@ export default function Gelombang({ title = 'Jadwal Gelombang', gelombangs = [] 
                                             key={item.id}
                                             className="hover:bg-surface-secondary/50 transition"
                                         >
-                                            <td className="py-3.5 px-4 sm:px-5">
+                                            <td className="py-3.5 px-4 text-center">
                                                 <div className="text-xs font-semibold text-content-primary">
                                                     {item.nama_gelombang}
                                                 </div>
@@ -330,8 +396,8 @@ export default function Gelombang({ title = 'Jadwal Gelombang', gelombangs = [] 
                                                 </div>
                                             </td>
 
-                                            <td className="py-3.5 px-4">
-                                                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-content-primary">
+                                            <td className="py-3.5 px-4 text-center">
+                                                <div className="inline-flex items-center justify-center gap-1.5 text-xs font-medium text-content-primary">
                                                     <IconCalendar
                                                         size={14}
                                                         className="text-content-tertiary shrink-0"
@@ -343,15 +409,15 @@ export default function Gelombang({ title = 'Jadwal Gelombang', gelombangs = [] 
                                                 </div>
                                             </td>
 
-                                            <td className="py-3.5 px-4">
+                                            <td className="py-3.5 px-4 text-center">
                                                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border border-brand-500/20 bg-brand-500/10 text-brand-600 font-medium">
                                                     <IconUsers size={13} />
                                                     <span>{item.spmb_pendaftars_count ?? 0} siswa</span>
                                                 </span>
                                             </td>
 
-                                            <td className="py-3.5 px-4">
-                                                <div className="inline-flex items-center gap-2">
+                                            <td className="py-3.5 px-4 text-center">
+                                                <div className="inline-flex items-center justify-center gap-2">
                                                     <button
                                                         type="button"
                                                         role="switch"
@@ -389,8 +455,8 @@ export default function Gelombang({ title = 'Jadwal Gelombang', gelombangs = [] 
                                                 </div>
                                             </td>
 
-                                            <td className="py-3.5 px-4 sm:px-5 text-right">
-                                                <div className="inline-flex items-center justify-end gap-1">
+                                            <td className="py-3.5 px-4 text-center">
+                                                <div className="inline-flex items-center justify-center gap-1">
                                                     <CmsButton
                                                         hierarchy="tertiary"
                                                         tone="warning"
@@ -416,37 +482,108 @@ export default function Gelombang({ title = 'Jadwal Gelombang', gelombangs = [] 
                                 })}
                             </tbody>
                         </table>
-                    </div>
-                ) : (
-                    /* Empty State */
-                    <div className="py-12 px-6 text-center">
-                        <div className="w-12 h-12 mx-auto rounded-xl bg-surface-secondary border border-stroke-card flex items-center justify-center text-content-disabled mb-3">
-                            <IconCalendar size={22} />
+                    ) : (
+                        /* Mode Galeri Grid */
+                        <div className="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {filteredGelombangs.map((item) => {
+                                const isOpen = Boolean(item.status_gelombang_buka);
+                                const isToggling = togglingId === item.id;
+
+                                return (
+                                    <div
+                                        key={item.id}
+                                        className="rounded-xl border border-stroke-card bg-surface-primary p-4 flex flex-col justify-between gap-4 shadow-xs hover:border-brand-300 transition-colors"
+                                    >
+                                        <div className="space-y-3">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="text-xs font-medium text-content-tertiary">
+                                                    Tahun Ajaran {item.tahun_ajaran}
+                                                </span>
+                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs border border-brand-500/20 bg-brand-500/10 text-brand-600 font-medium">
+                                                    <IconUsers size={12} />
+                                                    <span>{item.spmb_pendaftars_count ?? 0} siswa</span>
+                                                </span>
+                                            </div>
+
+                                            <div>
+                                                <h3 className="text-base font-bold text-content-primary line-clamp-1">
+                                                    {item.nama_gelombang}
+                                                </h3>
+                                                <p className="text-xs text-content-secondary mt-1.5 flex items-center gap-1.5">
+                                                    <IconCalendar size={13} className="text-content-tertiary shrink-0" />
+                                                    <span>
+                                                        {formatTanggalIndo(item.tanggal_buka)} –{' '}
+                                                        {formatTanggalIndo(item.tanggal_tutup)}
+                                                    </span>
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div className="pt-3 border-t border-stroke-card flex items-center justify-between gap-2">
+                                            <div className="inline-flex items-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    role="switch"
+                                                    aria-checked={isOpen}
+                                                    disabled={isToggling}
+                                                    onClick={() => handleToggleStatus(item)}
+                                                    title={
+                                                        isOpen
+                                                            ? 'Klik untuk menutup gelombang'
+                                                            : activeGelombang && activeGelombang.id !== item.id
+                                                            ? `Tidak dapat dibuka: ${activeGelombang.nama_gelombang} masih aktif`
+                                                            : 'Klik untuk membuka gelombang'
+                                                    }
+                                                    className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50 ${
+                                                        isOpen
+                                                            ? 'bg-positive-600 border-positive-600'
+                                                            : 'bg-stroke-input border-stroke-input'
+                                                    }`}
+                                                >
+                                                    <span
+                                                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+                                                            isOpen ? 'translate-x-4' : 'translate-x-0.5'
+                                                        }`}
+                                                    />
+                                                </button>
+                                                <span
+                                                    className={`text-xs font-medium ${
+                                                        isOpen
+                                                            ? 'text-content-positive'
+                                                            : 'text-content-tertiary'
+                                                    }`}
+                                                >
+                                                    {isOpen ? 'Dibuka' : 'Ditutup'}
+                                                </span>
+                                            </div>
+
+                                            <div className="inline-flex items-center gap-1">
+                                                <CmsButton
+                                                    hierarchy="tertiary"
+                                                    tone="warning"
+                                                    size="icon-sm"
+                                                    title="Ubah jadwal gelombang"
+                                                    onClick={() => openEditDrawer(item)}
+                                                >
+                                                    <IconEdit size={16} />
+                                                </CmsButton>
+                                                <CmsButton
+                                                    hierarchy="tertiary"
+                                                    tone="danger"
+                                                    size="icon-sm"
+                                                    title="Hapus gelombang"
+                                                    onClick={() => setDeleteTarget(item)}
+                                                >
+                                                    <IconTrash size={16} />
+                                                </CmsButton>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
                         </div>
-                        <h3 className="text-base font-semibold text-content-primary">
-                            {gelombangs.length === 0
-                                ? 'Belum ada jadwal gelombang'
-                                : 'Gelombang tidak ditemukan'}
-                        </h3>
-                        <p className="text-xs text-content-secondary mt-1 max-w-sm mx-auto">
-                            {gelombangs.length === 0
-                                ? 'Tambahkan gelombang pendaftaran baru agar calon siswa dapat mengisi formulir SPMB online.'
-                                : 'Coba ubah kata kunci pencarian atau filter status untuk melihat jadwal gelombang lainnya.'}
-                        </p>
-                        {gelombangs.length === 0 && (
-                            <div className="mt-4">
-                                <CmsButton
-                                    hierarchy="primary"
-                                    size="sm"
-                                    prefixIcon={<IconPlus size={15} />}
-                                    onClick={openCreateDrawer}
-                                >
-                                    Tambah Gelombang
-                                </CmsButton>
-                            </div>
-                        )}
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
 
             {/* Slide-Over Drawer: Tambah / Edit Gelombang */}
