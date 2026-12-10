@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import ScrollReveal, {
+    ParallaxBox,
+    SplitTextReveal,
+    TiltCard,
+} from '@/Components/Public/ScrollReveal';
 import {
     IconArrowLeft,
     IconArrowRight,
@@ -71,48 +76,64 @@ export default function Sejarah({ sejarah, header }) {
                         {/* Kolom Kiri: Eyebrow, Judul, Deskripsi */}
                         <div className="lg:col-span-6 space-y-5">
                             <div className="space-y-3">
-                                <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
-                                    {eyebrowTampil}
-                                </span>
+                                <ScrollReveal variant="blur-up" immediate delay={40}>
+                                    <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                                        {eyebrowTampil}
+                                    </span>
+                                </ScrollReveal>
 
                                 <h1 className="font-heading text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-[#1f1f1f] tracking-tight leading-[1.2]">
-                                    {renderHighlightedTitle(judulTampil, [
-                                        'Satu Atap',
-                                        'Gedung Sendiri',
-                                    ])}
+                                    <SplitTextReveal immediate baseDelay={90} stagger={40}>
+                                        {renderHighlightedTitle(judulTampil, [
+                                            'Satu Atap',
+                                            'Gedung Sendiri',
+                                        ])}
+                                    </SplitTextReveal>
                                 </h1>
                             </div>
 
-                            <div className="font-body text-sm sm:text-[15px] text-[#525252] leading-relaxed whitespace-pre-line">
-                                {data.deskripsi_sejarah}
-                            </div>
+                            <ScrollReveal variant="fade-up" immediate delay={200}>
+                                <div className="font-body text-sm sm:text-[15px] text-[#525252] leading-relaxed whitespace-pre-line">
+                                    {data.deskripsi_sejarah}
+                                </div>
+                            </ScrollReveal>
                         </div>
 
                         {/* Kolom Kanan: Foto Gedung / Sejarah Sekolah */}
-                        <div className="lg:col-span-6">
-                            <div className="rounded-2xl sm:rounded-3xl overflow-hidden bg-[#F8FAFC] h-[260px] sm:h-[360px] lg:h-[460px] xl:h-[500px]">
-                                {data.foto_sekolah && !imgFailed ? (
-                                    <img
-                                        src={data.foto_sekolah}
-                                        alt={judulTampil}
-                                        className="w-full h-full object-cover"
-                                        onError={() => setImgFailed(true)}
-                                    />
-                                ) : (
-                                    <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-3">
-                                        <div className="w-16 h-16 rounded-full bg-[#EEF2FF] text-[#4F6DF5] flex items-center justify-center">
-                                            <IconBuilding size={32} stroke={1.6} />
+                        <ScrollReveal
+                            variant="curtain-up"
+                            immediate
+                            delay={180}
+                            duration={900}
+                            className="lg:col-span-6"
+                        >
+                            <TiltCard maxTilt={3}>
+                                <div className="rounded-2xl sm:rounded-3xl overflow-hidden bg-[#F8FAFC] h-[260px] sm:h-[360px] lg:h-[460px] xl:h-[500px]">
+                                    {data.foto_sekolah && !imgFailed ? (
+                                        <ParallaxBox speed={0.1} className="w-full h-full">
+                                            <img
+                                                src={data.foto_sekolah}
+                                                alt={judulTampil}
+                                                className="w-full h-full object-cover"
+                                                onError={() => setImgFailed(true)}
+                                            />
+                                        </ParallaxBox>
+                                    ) : (
+                                        <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-3">
+                                            <div className="w-16 h-16 rounded-full bg-[#EEF2FF] text-[#4F6DF5] flex items-center justify-center">
+                                                <IconBuilding size={32} stroke={1.6} />
+                                            </div>
+                                            <p className="font-heading text-base font-bold text-[#1f1f1f]">
+                                                SMK PGRI Gumelar
+                                            </p>
+                                            <p className="font-body text-xs text-[#525252]">
+                                                Foto sejarah sekolah dapat diatur melalui Panel Admin CMS.
+                                            </p>
                                         </div>
-                                        <p className="font-heading text-base font-bold text-[#1f1f1f]">
-                                            SMK PGRI Gumelar
-                                        </p>
-                                        <p className="font-body text-xs text-[#525252]">
-                                            Foto sejarah sekolah dapat diatur melalui Panel Admin CMS.
-                                        </p>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
+                                    )}
+                                </div>
+                            </TiltCard>
+                        </ScrollReveal>
                     </div>
                 </div>
             </section>
@@ -131,17 +152,21 @@ export default function Sejarah({ sejarah, header }) {
                         {/* Header + Tahun Aktif + Tombol Navigasi */}
                         <div className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
                             <div className="space-y-2">
-                                <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
-                                    Jejak Langkah
-                                </span>
+                                <ScrollReveal variant="blur-up" delay={40}>
+                                    <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                                        Jejak Langkah
+                                    </span>
+                                </ScrollReveal>
                                 <h2 className="font-heading text-xl sm:text-2xl lg:text-[26px] font-bold text-[#1f1f1f] tracking-tight">
-                                    {renderHighlightedTitle(judulMilestoneTampil, [
-                                        'Sejarah',
-                                    ])}
+                                    <SplitTextReveal baseDelay={80} stagger={40}>
+                                        {renderHighlightedTitle(judulMilestoneTampil, [
+                                            'Sejarah',
+                                        ])}
+                                    </SplitTextReveal>
                                 </h2>
                             </div>
 
-                            <div className="mt-8 sm:mt-10 flex items-end justify-between gap-6">
+                            <ScrollReveal variant="fade-up" delay={140} className="mt-8 sm:mt-10 flex items-end justify-between gap-6">
                                 <div className="font-number text-6xl sm:text-8xl lg:text-[112px] font-light tracking-tight text-[#4F6DF5] leading-none tabular-nums select-none">
                                     {currentMilestone.tahun || '—'}
                                 </div>
@@ -185,11 +210,11 @@ export default function Sejarah({ sejarah, header }) {
                                         </button>
                                     </div>
                                 )}
-                            </div>
+                            </ScrollReveal>
                         </div>
 
                         {/* Garis Timeline Horizontal Full-Width + Node */}
-                        <div className="relative mt-4 sm:mt-6">
+                        <ScrollReveal variant="fade-up" delay={200} className="relative mt-4 sm:mt-6">
                             {/* Garis horizontal memanjang penuh */}
                             <div
                                 className="absolute inset-x-0 top-[36px] h-px bg-[#E2E8F0] pointer-events-none"
@@ -272,7 +297,7 @@ export default function Sejarah({ sejarah, header }) {
                                     </div>
                                 )}
                             </div>
-                        </div>
+                        </ScrollReveal>
                     </section>
                 );
             })()}

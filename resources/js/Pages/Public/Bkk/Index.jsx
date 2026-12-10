@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PublicLayout from '@/Layouts/PublicLayout';
+import ScrollReveal, {
+    MagneticWrap,
+    SplitTextReveal,
+    SpotlightCard,
+} from '@/Components/Public/ScrollReveal';
 import { renderHeroTitle } from '@/Utils/textHighlight';
 import {
     IconBriefcase,
@@ -68,7 +73,8 @@ function LowonganCard({ item, onSelect }) {
     const expired = isPastDeadline(item.batas_akhir_lamaran);
 
     return (
-        <article className="bg-white rounded-3xl border border-slate-200/80 p-6 flex flex-col justify-between gap-5 shadow-xs hover:shadow-md transition-shadow duration-200">
+        <SpotlightCard className="h-full rounded-3xl" color="rgba(79, 109, 245, 0.08)">
+            <article className="h-full bg-white rounded-3xl border border-slate-200/80 p-6 flex flex-col justify-between gap-5 shadow-xs hover:shadow-md transition-shadow duration-200">
             <div className="space-y-4">
                 {/* Bar Atas: Tipe Pekerjaan & Status Batas Waktu */}
                 <div className="flex items-center justify-between gap-2">
@@ -138,22 +144,25 @@ function LowonganCard({ item, onSelect }) {
                 </button>
 
                 {item.link_pendaftaran && (
-                    <a
-                        href={item.link_pendaftaran}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition-colors ${
-                            expired
-                                ? 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-                                : 'bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white shadow-xs'
-                        }`}
-                    >
-                        <span>Lamar</span>
-                        <IconExternalLink size={14} />
-                    </a>
+                    <MagneticWrap strength={0.18}>
+                        <a
+                            href={item.link_pendaftaran}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition-colors ${
+                                expired
+                                    ? 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                                    : 'bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white shadow-xs'
+                            }`}
+                        >
+                            <span>Lamar</span>
+                            <IconExternalLink size={14} />
+                        </a>
+                    </MagneticWrap>
                 )}
             </div>
         </article>
+        </SpotlightCard>
     );
 }
 
@@ -229,24 +238,30 @@ export default function BkkIndex({ lowongans = [], header = null }) {
                 {/* HEADER HALAMAN */}
                 <section className="pt-14 pb-10 lg:pt-16 lg:pb-12 bg-white">
                     <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-3">
-                        <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
-                            Karier &amp; Alumni
-                        </span>
+                        <ScrollReveal variant="fade-in" delay={40} immediate>
+                            <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                                Karier &amp; Alumni
+                            </span>
+                        </ScrollReveal>
                         <h1 className="font-heading text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-[#1f1f1f] tracking-tight leading-tight">
-                            {renderHighlightedTitle(judulTampil, [
-                                'Bursa Kerja',
-                                'Lowongan Kerja',
-                                '(BKK)',
-                                'BKK',
-                            ])}
+                            <SplitTextReveal immediate baseDelay={80} stagger={45}>
+                                {renderHighlightedTitle(judulTampil, [
+                                    'Bursa Kerja',
+                                    'Lowongan Kerja',
+                                    '(BKK)',
+                                    'BKK',
+                                ])}
+                            </SplitTextReveal>
                         </h1>
-                        <p className="font-body text-sm sm:text-base text-[#525252] max-w-2xl mx-auto leading-relaxed whitespace-pre-line">
-                            {subjudulTampil}
-                        </p>
+                        <ScrollReveal variant="blur-up" delay={160} immediate>
+                            <p className="font-body text-sm sm:text-base text-[#525252] max-w-2xl mx-auto leading-relaxed whitespace-pre-line">
+                                {subjudulTampil}
+                            </p>
+                        </ScrollReveal>
 
                         {/* PENCARIAN & FILTER TIPE PEKERJAAN */}
                         {daftarLowongan.length > 0 && (
-                            <div className="pt-5 space-y-4">
+                            <ScrollReveal variant="fade-up" delay={240} immediate className="pt-5 space-y-4">
                                 <div className="max-w-xl mx-auto flex items-center gap-2.5 bg-white px-4 py-2.5 rounded-full border border-slate-200/90 shadow-xs focus-within:border-[#4F6DF5] focus-within:ring-2 focus-within:ring-[#4F6DF5]/20 transition-all">
                                     <IconSearch size={18} className="text-[#4F6DF5] shrink-0" />
                                     <input
@@ -300,7 +315,7 @@ export default function BkkIndex({ lowongans = [], header = null }) {
                                         })}
                                     </div>
                                 )}
-                            </div>
+                            </ScrollReveal>
                         )}
                     </div>
                 </section>
@@ -309,46 +324,56 @@ export default function BkkIndex({ lowongans = [], header = null }) {
                 <section className="py-12 lg:py-16 bg-[#F8FAFC] border-t border-stroke-card">
                     <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
                         {daftarLowongan.length === 0 ? (
-                            <div className="max-w-3xl mx-auto rounded-3xl border border-dashed border-stroke-card bg-white p-12 text-center space-y-3">
-                                <div className="w-16 h-16 mx-auto rounded-full bg-[#EEF2FF] text-[#4F6DF5] flex items-center justify-center">
-                                    <IconBriefcase size={30} stroke={1.6} />
+                            <ScrollReveal variant="scale-up" delay={80}>
+                                <div className="max-w-3xl mx-auto rounded-3xl border border-dashed border-stroke-card bg-white p-12 text-center space-y-3">
+                                    <div className="w-16 h-16 mx-auto rounded-full bg-[#EEF2FF] text-[#4F6DF5] flex items-center justify-center">
+                                        <IconBriefcase size={30} stroke={1.6} />
+                                    </div>
+                                    <h2 className="font-heading text-lg font-bold text-[#1f1f1f]">
+                                        Belum Ada Lowongan Kerja Aktif
+                                    </h2>
+                                    <p className="font-body text-sm text-[#525252] max-w-md mx-auto leading-relaxed">
+                                        Informasi lowongan kerja dari perusahaan mitra industri akan ditampilkan di halaman ini.
+                                    </p>
                                 </div>
-                                <h2 className="font-heading text-lg font-bold text-[#1f1f1f]">
-                                    Belum Ada Lowongan Kerja Aktif
-                                </h2>
-                                <p className="font-body text-sm text-[#525252] max-w-md mx-auto leading-relaxed">
-                                    Informasi lowongan kerja dari perusahaan mitra industri akan ditampilkan di halaman ini.
-                                </p>
-                            </div>
+                            </ScrollReveal>
                         ) : filteredLowongans.length === 0 ? (
-                            <div className="max-w-xl mx-auto rounded-3xl border border-dashed border-stroke-card bg-white p-10 text-center space-y-3">
-                                <p className="font-heading text-base font-bold text-[#1f1f1f]">
-                                    Tidak Ada Lowongan yang Cocok
-                                </p>
-                                <p className="font-body text-sm text-[#525252]">
-                                    Coba ubah kata kunci pencarian atau pilih tipe pekerjaan lain.
-                                </p>
-                                {hasActiveFilter && (
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setSearchQuery('');
-                                            setSelectedTipe('all');
-                                        }}
-                                        className="inline-flex items-center px-4 py-2 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white text-xs font-semibold transition-colors cursor-pointer"
-                                    >
-                                        Reset Filter
-                                    </button>
-                                )}
-                            </div>
+                            <ScrollReveal variant="scale-up" delay={80}>
+                                <div className="max-w-xl mx-auto rounded-3xl border border-dashed border-stroke-card bg-white p-10 text-center space-y-3">
+                                    <p className="font-heading text-base font-bold text-[#1f1f1f]">
+                                        Tidak Ada Lowongan yang Cocok
+                                    </p>
+                                    <p className="font-body text-sm text-[#525252]">
+                                        Coba ubah kata kunci pencarian atau pilih tipe pekerjaan lain.
+                                    </p>
+                                    {hasActiveFilter && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setSearchQuery('');
+                                                setSelectedTipe('all');
+                                            }}
+                                            className="inline-flex items-center px-4 py-2 rounded-full bg-[#EEF2FF] hover:bg-[#4F6DF5] text-[#4F6DF5] hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+                                        >
+                                            Reset Filter
+                                        </button>
+                                    )}
+                                </div>
+                            </ScrollReveal>
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
                                 {filteredLowongans.map((item, idx) => (
-                                    <LowonganCard
+                                    <ScrollReveal
                                         key={item.id || idx}
-                                        item={item}
-                                        onSelect={setPreviewLowongan}
-                                    />
+                                        variant="fade-up"
+                                        delay={(idx % 6) * 70}
+                                        className="h-full"
+                                    >
+                                        <LowonganCard
+                                            item={item}
+                                            onSelect={setPreviewLowongan}
+                                        />
+                                    </ScrollReveal>
                                 ))}
                             </div>
                         )}

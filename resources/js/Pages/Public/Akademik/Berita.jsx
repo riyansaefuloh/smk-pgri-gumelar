@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import EmptyState from '@/Components/EmptyState';
+import ScrollReveal, { SplitTextReveal, SpotlightCard } from '@/Components/Public/ScrollReveal';
 import { renderHeroTitle } from '@/Utils/textHighlight';
 import {
     IconArrowRight,
@@ -106,14 +107,18 @@ export default function Berita({
                 {/* HERO TITLE SECTION - PRESISI FIGMA (Node 1983:1427) */}
                 <section className="pt-16 pb-10 lg:pt-20 lg:pb-12 text-center max-w-4xl mx-auto px-4 sm:px-6">
                     <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#252525] leading-tight font-heading">
-                        {renderHeroTitle(judulHalaman, ['Informasi Terbaru', 'Terbaru'])}
+                        <SplitTextReveal immediate>
+                            {renderHeroTitle(judulHalaman, ['Informasi Terbaru', 'Terbaru'])}
+                        </SplitTextReveal>
                     </h1>
-                    <p className="text-sm sm:text-base text-[rgba(37,37,37,0.7)] max-w-2xl mx-auto mt-4 leading-relaxed font-body">
-                        {subjudulHalaman}
-                    </p>
+                    <ScrollReveal immediate variant="blur-up" delay={140}>
+                        <p className="text-sm sm:text-base text-[rgba(37,37,37,0.7)] max-w-2xl mx-auto mt-4 leading-relaxed font-body">
+                            {subjudulHalaman}
+                        </p>
+                    </ScrollReveal>
 
                     {/* SEARCH & FILTER BAR */}
-                    <div className="mt-8 max-w-3xl mx-auto">
+                    <ScrollReveal immediate variant="fade-up" delay={220} className="mt-8 max-w-3xl mx-auto relative z-30">
                         <form
                             onSubmit={handleSearchSubmit}
                             className="flex flex-col sm:flex-row items-center gap-3 bg-white p-2 rounded-2xl sm:rounded-full border border-slate-200/90 shadow-xs focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all"
@@ -228,7 +233,7 @@ export default function Berita({
                                 </button>
                             </div>
                         </form>
-                    </div>
+                    </ScrollReveal>
                 </section>
 
                 {/* GRID DAFTAR BERITA */}
@@ -262,10 +267,16 @@ export default function Berita({
                                     const tanggalTampil = formatTanggalIndo(item.tanggal_publikasi);
 
                                     return (
-                                        <article
+                                        <ScrollReveal
                                             key={item.id || idx}
-                                            className="bg-white border border-stroke-card rounded-3xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group hover:border-blue-200"
+                                            variant="tilt-up"
+                                            delay={(idx % 3) * 80}
+                                            className="h-full"
                                         >
+                                            <SpotlightCard className="h-full rounded-3xl">
+                                                <article
+                                                    className="h-full bg-white border border-stroke-card rounded-3xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group hover:border-blue-200"
+                                                >
                                             <div>
                                                 {/* Thumbnail Gambar */}
                                                 <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
@@ -324,6 +335,8 @@ export default function Berita({
                                                 </Link>
                                             </div>
                                         </article>
+                                            </SpotlightCard>
+                                        </ScrollReveal>
                                     );
                                 })}
                             </div>
@@ -331,7 +344,8 @@ export default function Berita({
 
                         {/* PAGINATION LINKS */}
                         {paginationLinks.length > 3 && (
-                            <div className="mt-14 flex items-center justify-center gap-1.5">
+                            <ScrollReveal variant="fade-up" delay={80}>
+                                <div className="mt-14 flex items-center justify-center gap-1.5">
                                 {paginationLinks.map((link, lIdx) => {
                                     if (!link.url && link.label === '&laquo; Previous') {
                                         return (
@@ -377,7 +391,8 @@ export default function Berita({
                                         </Link>
                                     );
                                 })}
-                            </div>
+                                </div>
+                            </ScrollReveal>
                         )}
                     </div>
                 </section>

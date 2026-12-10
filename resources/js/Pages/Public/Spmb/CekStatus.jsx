@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import ScrollReveal, {
+    SplitTextReveal,
+    SpotlightCard,
+    MagneticWrap,
+} from '@/Components/Public/ScrollReveal';
 import {
     IconSearch,
     IconCopy,
@@ -116,19 +121,26 @@ export default function CekStatus({ keyword = '', pendaftar = null, searched = f
                 <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
                     {/* Header Halaman Utama */}
                     <div className="text-center space-y-2">
-                        <span className="font-badge text-xs uppercase tracking-wider text-[#4F6DF5] font-semibold block">
-                            Penerimaan Peserta Didik Baru
-                        </span>
+                        <ScrollReveal immediate variant="fade-up" delay={40}>
+                            <span className="font-badge text-xs uppercase tracking-wider text-[#4F6DF5] font-semibold block">
+                                Penerimaan Peserta Didik Baru
+                            </span>
+                        </ScrollReveal>
                         <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-[#1f1f1f] tracking-tight">
-                            Cek Status <span className="text-[#4F6DF5]">Pendaftaran Calon Siswa</span>
+                            <SplitTextReveal immediate baseDelay={90} stagger={35}>
+                                Cek Status <span className="text-[#4F6DF5]">Pendaftaran Calon Siswa</span>
+                            </SplitTextReveal>
                         </h1>
-                        <p className="text-xs sm:text-sm text-[#525252] max-w-lg mx-auto leading-relaxed">
-                            Pantau proses verifikasi berkas dan hasil seleksi SPMB SMK PGRI Gumelar secara langsung dan transparan.
-                        </p>
+                        <ScrollReveal immediate variant="fade-up" delay={160}>
+                            <p className="text-xs sm:text-sm text-[#525252] max-w-lg mx-auto leading-relaxed">
+                                Pantau proses verifikasi berkas dan hasil seleksi SPMB SMK PGRI Gumelar secara langsung dan transparan.
+                            </p>
+                        </ScrollReveal>
                     </div>
 
                     {/* Card Form Pencarian */}
-                    <div className="bg-white rounded-3xl border border-[#e2e8f0] shadow-xl shadow-slate-200/50 p-6 sm:p-8">
+                    <ScrollReveal immediate variant="scale-up" delay={200} distance={14}>
+                        <div className="bg-white rounded-3xl border border-[#e2e8f0] shadow-xl shadow-slate-200/50 p-6 sm:p-8">
                         <form onSubmit={handleSearch} className="space-y-4">
                             <label className="block text-xs sm:text-sm font-semibold text-[#1f1f1f]">
                                 Masukkan Nomor Registrasi atau NISN Calon Siswa:
@@ -149,15 +161,17 @@ export default function CekStatus({ keyword = '', pendaftar = null, searched = f
                                     />
                                 </div>
 
-                                <button
-                                    type="submit"
-                                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 pl-6 pr-2 py-2.5 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] active:bg-[#3B5BDB] text-white font-body text-xs sm:text-sm font-semibold shadow-lg shadow-[#4F6DF5]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all shrink-0 cursor-pointer"
-                                >
-                                    <span>Cari Status</span>
-                                    <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
-                                        <IconArrowRight size={15} stroke={2.4} />
-                                    </span>
-                                </button>
+                                <MagneticWrap strength={0.2} className="w-full sm:w-auto">
+                                    <button
+                                        type="submit"
+                                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 pl-6 pr-2 py-2.5 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] active:bg-[#3B5BDB] text-white font-body text-xs sm:text-sm font-semibold shadow-lg shadow-[#4F6DF5]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all shrink-0 cursor-pointer"
+                                    >
+                                        <span>Cari Status</span>
+                                        <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
+                                            <IconArrowRight size={15} stroke={2.4} />
+                                        </span>
+                                    </button>
+                                </MagneticWrap>
                             </div>
 
                             <p className="text-[11px] text-[#525252] flex items-center gap-1.5 pt-1">
@@ -166,10 +180,12 @@ export default function CekStatus({ keyword = '', pendaftar = null, searched = f
                             </p>
                         </form>
                     </div>
+                    </ScrollReveal>
 
                     {/* Hasil Pencarian: Data Ditemukan */}
                     {searched && pendaftar && statusConfig && (
-                        <div className="bg-white rounded-3xl border border-[#e2e8f0] shadow-xl shadow-slate-200/50 p-6 sm:p-10 space-y-6 animate-fadeIn">
+                        <ScrollReveal immediate variant="fade-up" delay={60} distance={16}>
+                        <SpotlightCard className="bg-white rounded-3xl border border-[#e2e8f0] shadow-xl shadow-slate-200/50 p-6 sm:p-10 space-y-6 animate-fadeIn">
                             {/* Kotak Status Utama */}
                             <div className={`p-5 sm:p-6 rounded-2xl border ${statusConfig.boxClass} flex flex-col sm:flex-row items-start sm:items-center gap-4`}>
                                 <div className="p-3 bg-white rounded-2xl shadow-sm shrink-0 border border-slate-100">
@@ -262,17 +278,19 @@ export default function CekStatus({ keyword = '', pendaftar = null, searched = f
 
                             {/* Tombol Tindakan */}
                             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-                                <a
-                                    href={`/spmb/bukti/${pendaftar.nomor_registrasi}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 pl-6 pr-2 py-2.5 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] active:bg-[#3B5BDB] text-white font-body text-xs sm:text-sm font-semibold shadow-lg shadow-[#4F6DF5]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
-                                >
-                                    <span>Cetak Ulang Tanda Bukti (PDF)</span>
-                                    <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
-                                        <IconDownload size={15} stroke={2.4} />
-                                    </span>
-                                </a>
+                                <MagneticWrap strength={0.2} className="w-full sm:w-auto">
+                                    <a
+                                        href={`/spmb/bukti/${pendaftar.nomor_registrasi}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 pl-6 pr-2 py-2.5 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] active:bg-[#3B5BDB] text-white font-body text-xs sm:text-sm font-semibold shadow-lg shadow-[#4F6DF5]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
+                                    >
+                                        <span>Cetak Ulang Tanda Bukti (PDF)</span>
+                                        <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
+                                            <IconDownload size={15} stroke={2.4} />
+                                        </span>
+                                    </a>
+                                </MagneticWrap>
 
                                 <Link
                                     href="/spmb"
@@ -281,11 +299,13 @@ export default function CekStatus({ keyword = '', pendaftar = null, searched = f
                                     <span>Kembali ke Beranda SPMB</span>
                                 </Link>
                             </div>
-                        </div>
+                        </SpotlightCard>
+                        </ScrollReveal>
                     )}
 
                     {/* Hasil Pencarian: Data Tidak Ditemukan */}
                     {searched && !pendaftar && (
+                        <ScrollReveal immediate variant="scale-up" delay={60}>
                         <div className="bg-white rounded-3xl border border-rose-200 shadow-xl shadow-rose-100/50 p-6 sm:p-10 text-center space-y-4 animate-fadeIn">
                             <div className="w-14 h-14 rounded-full bg-rose-50 text-rose-500 border border-rose-200 flex items-center justify-center mx-auto">
                                 <IconAlertCircle size={28} />
@@ -307,6 +327,7 @@ export default function CekStatus({ keyword = '', pendaftar = null, searched = f
                                 </ul>
                             </div>
                         </div>
+                        </ScrollReveal>
                     )}
                 </div>
             </div>

@@ -3,6 +3,11 @@ import { createPortal } from 'react-dom';
 import { Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import EmptyState from '@/Components/EmptyState';
+import ScrollReveal, {
+    MagneticWrap,
+    SplitTextReveal,
+    TiltCard,
+} from '@/Components/Public/ScrollReveal';
 import { renderHeroTitle } from '@/Utils/textHighlight';
 import {
     IconCheck,
@@ -119,14 +124,18 @@ export default function KaryaIndex({
                 {/* HERO TITLE SECTION */}
                 <section className="pt-16 pb-10 lg:pt-20 lg:pb-12 text-center max-w-4xl mx-auto px-4 sm:px-6">
                     <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#252525] leading-tight font-heading">
-                        {renderHeroTitle(judulHalaman, ['Karya', 'Kreativitas'])}
+                        <SplitTextReveal immediate baseDelay={60} stagger={45}>
+                            {renderHeroTitle(judulHalaman, ['Karya', 'Kreativitas'])}
+                        </SplitTextReveal>
                     </h1>
-                    <p className="text-sm sm:text-base text-[rgba(37,37,37,0.7)] max-w-2xl mx-auto mt-4 leading-relaxed font-body">
-                        {subjudulHalaman}
-                    </p>
+                    <ScrollReveal variant="blur-up" delay={140} immediate>
+                        <p className="text-sm sm:text-base text-[rgba(37,37,37,0.7)] max-w-2xl mx-auto mt-4 leading-relaxed font-body">
+                            {subjudulHalaman}
+                        </p>
+                    </ScrollReveal>
 
                     {/* SEARCH & FILTER BAR */}
-                    <div className="mt-8 max-w-3xl mx-auto">
+                    <ScrollReveal variant="fade-up" delay={220} immediate className="mt-8 max-w-3xl mx-auto">
                         <form
                             onSubmit={handleSearchSubmit}
                             className="flex flex-col sm:flex-row items-center gap-3 bg-white p-2 rounded-2xl sm:rounded-full border border-slate-200/90 shadow-xs focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all"
@@ -233,15 +242,17 @@ export default function KaryaIndex({
                                     )}
                                 </div>
 
-                                <button
-                                    type="submit"
-                                    className="px-6 py-2 rounded-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-semibold transition shrink-0 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-                                >
-                                    Cari
-                                </button>
+                                <MagneticWrap strength={0.18}>
+                                    <button
+                                        type="submit"
+                                        className="px-6 py-2 rounded-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-semibold transition shrink-0 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                                    >
+                                        Cari
+                                    </button>
+                                </MagneticWrap>
                             </div>
                         </form>
-                    </div>
+                    </ScrollReveal>
                 </section>
 
                 {/* GRID KATALOG KARYA SISWA (DESIGN OVERLAY CARD SESUAI FIGMA) */}
@@ -271,45 +282,53 @@ export default function KaryaIndex({
                                     const fallbackImg = FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length];
 
                                     return (
-                                        <button
+                                        <ScrollReveal
                                             key={item.id || idx}
-                                            type="button"
-                                            onClick={() => setPreviewKarya(item)}
-                                            className="relative aspect-[8/9] w-full rounded-3xl overflow-hidden bg-slate-900 border border-stroke-card shadow-xs hover:shadow-xl transition-all group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                                            variant="tilt-up"
+                                            delay={(idx % 6) * 70}
+                                            className="h-full"
                                         >
-                                            {/* Gambar Full-Bleed */}
-                                            <img
-                                                src={item.foto_karya || fallbackImg}
-                                                alt={item.judul_karya}
-                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                                onError={(e) => {
-                                                    e.target.onerror = null;
-                                                    e.target.src = fallbackImg;
-                                                }}
-                                            />
+                                            <TiltCard maxTilt={4} className="h-full rounded-3xl">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setPreviewKarya(item)}
+                                                    className="relative aspect-[8/9] w-full rounded-3xl overflow-hidden bg-slate-900 border border-stroke-card shadow-xs hover:shadow-xl transition-all group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                                                >
+                                                    {/* Gambar Full-Bleed */}
+                                                    <img
+                                                        src={item.foto_karya || fallbackImg}
+                                                        alt={item.judul_karya}
+                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                        onError={(e) => {
+                                                            e.target.onerror = null;
+                                                            e.target.src = fallbackImg;
+                                                        }}
+                                                    />
 
-                                            {/* Scrim Gelap Bawah (Meningkat saat hover agar deskripsi terbaca jelas) */}
-                                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent group-hover:from-slate-950/95 group-hover:via-slate-950/60 transition-colors duration-300" />
+                                                    {/* Scrim Gelap Bawah (Meningkat saat hover agar deskripsi terbaca jelas) */}
+                                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent group-hover:from-slate-950/95 group-hover:via-slate-950/60 transition-colors duration-300" />
 
-                                            {/* Konten Overlay Bawah */}
-                                            <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7 flex flex-col justify-end">
-                                                <span className="inline-block w-fit px-3.5 py-1 rounded-full text-xs font-medium bg-slate-950/60 backdrop-blur-xs text-[#93C5FD] border border-[#60A5FA]/70">
-                                                    {kategoriNama}
-                                                </span>
+                                                    {/* Konten Overlay Bawah */}
+                                                    <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7 flex flex-col justify-end">
+                                                        <span className="inline-block w-fit px-3.5 py-1 rounded-full text-xs font-medium bg-slate-950/60 backdrop-blur-xs text-[#93C5FD] border border-[#60A5FA]/70">
+                                                            {kategoriNama}
+                                                        </span>
 
-                                                <h3 className="mt-3 text-lg sm:text-xl font-bold text-white font-heading leading-snug line-clamp-2">
-                                                    {item.judul_karya}
-                                                </h3>
+                                                        <h3 className="mt-3 text-lg sm:text-xl font-bold text-white font-heading leading-snug line-clamp-2">
+                                                            {item.judul_karya}
+                                                        </h3>
 
-                                                {item.deskripsi_karya && (
-                                                    <div className="max-h-0 opacity-0 group-hover:max-h-28 group-hover:opacity-100 group-hover:mt-2 transition-all duration-300 overflow-hidden">
-                                                        <p className="text-xs sm:text-sm text-white/85 leading-relaxed font-body line-clamp-3">
-                                                            {item.deskripsi_karya}
-                                                        </p>
+                                                        {item.deskripsi_karya && (
+                                                            <div className="max-h-0 opacity-0 group-hover:max-h-28 group-hover:opacity-100 group-hover:mt-2 transition-all duration-300 overflow-hidden">
+                                                                <p className="text-xs sm:text-sm text-white/85 leading-relaxed font-body line-clamp-3">
+                                                                    {item.deskripsi_karya}
+                                                                </p>
+                                                            </div>
+                                                        )}
                                                     </div>
-                                                )}
-                                            </div>
-                                        </button>
+                                                </button>
+                                            </TiltCard>
+                                        </ScrollReveal>
                                     );
                                 })}
                             </div>
@@ -317,7 +336,7 @@ export default function KaryaIndex({
 
                         {/* PAGINATION LINKS */}
                         {paginationLinks.length > 3 && (
-                            <div className="mt-14 flex items-center justify-center gap-1.5">
+                            <ScrollReveal variant="fade-up" delay={100} className="mt-14 flex items-center justify-center gap-1.5">
                                 {paginationLinks.map((link, lIdx) => {
                                     if (!link.url && link.label === '&laquo; Previous') {
                                         return (
@@ -366,7 +385,7 @@ export default function KaryaIndex({
                                         </Link>
                                     );
                                 })}
-                            </div>
+                            </ScrollReveal>
                         )}
                     </div>
                 </section>

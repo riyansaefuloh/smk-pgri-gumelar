@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Head } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import EmptyState from '@/Components/EmptyState';
+import ScrollReveal, { SplitTextReveal, SpotlightCard } from '@/Components/Public/ScrollReveal';
 import { renderHeroTitle } from '@/Utils/textHighlight';
 import {
     IconCalendar,
@@ -183,11 +184,15 @@ export default function Kalender({
                 {/* HERO TITLE SECTION - PRESISI FIGMA (Node 1983:1551) */}
                 <section className="pt-16 pb-10 lg:pt-20 lg:pb-14 text-center max-w-4xl mx-auto px-4 sm:px-6">
                     <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#252525] leading-tight font-heading">
-                        {renderHeroTitle(judulHalaman, ['Kalender Akademik', 'Agenda Kegiatan'])}
+                        <SplitTextReveal immediate>
+                            {renderHeroTitle(judulHalaman, ['Kalender Akademik', 'Agenda Kegiatan'])}
+                        </SplitTextReveal>
                     </h1>
-                    <p className="text-sm sm:text-base text-[rgba(37,37,37,0.7)] max-w-2xl mx-auto mt-4 leading-relaxed font-body">
-                        {subjudulHalaman}
-                    </p>
+                    <ScrollReveal immediate variant="blur-up" delay={140}>
+                        <p className="text-sm sm:text-base text-[rgba(37,37,37,0.7)] max-w-2xl mx-auto mt-4 leading-relaxed font-body">
+                            {subjudulHalaman}
+                        </p>
+                    </ScrollReveal>
                 </section>
 
                 {/* SEKSI UTAMA DUA KOLOM: KALENDER & AGENDA */}
@@ -195,7 +200,8 @@ export default function Kalender({
                     <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
                             {/* KOLOM KIRI: KALENDER BULANAN INTERAKTIF */}
-                            <div className="lg:col-span-6 bg-white border border-stroke-card rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col justify-between">
+                            <ScrollReveal immediate variant="fade-right" delay={200} className="lg:col-span-6 flex">
+                                <div className="w-full bg-white border border-stroke-card rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col justify-between">
                                 <div>
                                     {/* Header Kontrol Kalender */}
                                     <div className="flex flex-wrap items-center justify-between gap-3 pb-5 sm:pb-6 border-b border-slate-100">
@@ -314,10 +320,12 @@ export default function Kalender({
                                         </button>
                                     )}
                                 </div>
-                            </div>
+                                </div>
+                            </ScrollReveal>
 
                             {/* KOLOM KANAN: DAFTAR AGENDA PADA TANGGAL TERPILIH */}
-                            <div className="lg:col-span-6 bg-white border border-stroke-card rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col">
+                            <ScrollReveal immediate variant="fade-left" delay={260} className="lg:col-span-6 flex">
+                                <div className="w-full bg-white border border-stroke-card rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col">
                                 <div className="flex flex-wrap items-center justify-between gap-2.5 pb-5 border-b border-slate-100">
                                     <div className="min-w-0">
                                         <span className="text-[11px] font-bold text-[#4F6BED] uppercase tracking-wider block">
@@ -363,10 +371,15 @@ export default function Kalender({
                                                     : 'Sesuai Jadwal';
 
                                             return (
-                                                <div
+                                                <ScrollReveal
                                                     key={item.id || idx}
-                                                    className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-5 hover:border-blue-200 hover:bg-white hover:shadow-xs transition"
+                                                    variant="fade-up"
+                                                    delay={idx * 60}
                                                 >
+                                                    <SpotlightCard className="rounded-2xl">
+                                                        <div
+                                                            className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-5 hover:border-blue-200 hover:bg-white hover:shadow-xs transition"
+                                                        >
                                                     <div className="flex items-center justify-between gap-2 mb-2.5">
                                                         <span className="px-3 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#4F6BED] border border-blue-100">
                                                             {kategoriNama}
@@ -398,12 +411,15 @@ export default function Kalender({
                                                             </div>
                                                         )}
                                                     </div>
-                                                </div>
+                                                        </div>
+                                                    </SpotlightCard>
+                                                </ScrollReveal>
                                             );
                                         })
                                     )}
                                 </div>
-                            </div>
+                                </div>
+                            </ScrollReveal>
                         </div>
                     </div>
                 </section>

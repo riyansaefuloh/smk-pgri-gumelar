@@ -1,6 +1,12 @@
 import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import EmptyState from '@/Components/EmptyState';
+import ScrollReveal, {
+    MagneticWrap,
+    ParallaxBox,
+    SplitTextReveal,
+    TiltCard,
+} from '@/Components/Public/ScrollReveal';
 import { renderHeroTitle } from '@/Utils/textHighlight';
 import { IconArrowRight } from '@tabler/icons-react';
 
@@ -75,15 +81,19 @@ export default function TefaContent({
                         isMobilePreview ? 'text-2xl' : 'text-3xl sm:text-4xl lg:text-[40px]'
                     } font-bold text-[#252525] leading-tight font-heading`}
                 >
-                    {renderHeroTitle(judulHalaman, ['TEFA', 'Teaching Factory'])}
+                    <SplitTextReveal immediate baseDelay={60} stagger={45}>
+                        {renderHeroTitle(judulHalaman, ['TEFA', 'Teaching Factory'])}
+                    </SplitTextReveal>
                 </h1>
-                <p
-                    className={`${
-                        isMobilePreview ? 'text-xs' : 'text-sm sm:text-base'
-                    } text-[rgba(37,37,37,0.7)] max-w-2xl mx-auto mt-4 leading-relaxed font-body whitespace-pre-line`}
-                >
-                    {subjudulHalaman}
-                </p>
+                <ScrollReveal variant="blur-up" delay={150} immediate>
+                    <p
+                        className={`${
+                            isMobilePreview ? 'text-xs' : 'text-sm sm:text-base'
+                        } text-[rgba(37,37,37,0.7)] max-w-2xl mx-auto mt-4 leading-relaxed font-body whitespace-pre-line`}
+                    >
+                        {subjudulHalaman}
+                    </p>
+                </ScrollReveal>
             </section>
 
             {/* SECTION PROFIL & LAYANAN BENGKEL TEFA */}
@@ -115,28 +125,37 @@ export default function TefaContent({
                                 }`}
                             >
                                 <div className={isMobilePreview ? '' : 'lg:sticky lg:top-28'}>
-                                    <div
-                                        className={`relative w-full aspect-[500/561] ${
-                                            isMobilePreview ? 'rounded-[24px]' : 'lg:aspect-auto lg:h-[561px] rounded-[32px]'
-                                        } overflow-hidden shadow-sm group bg-slate-100`}
-                                    >
-                                        <img
-                                            src={
-                                                bengkel.foto_bengkel ||
-                                                'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80'
-                                            }
-                                            alt={
-                                                bengkel.nama_unit_bengkel ||
-                                                'Bengkel TEFA SMK PGRI Gumelar'
-                                            }
-                                            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                                            onError={(e) => {
-                                                e.target.onerror = null;
-                                                e.target.src =
-                                                    'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80';
-                                            }}
-                                        />
-                                    </div>
+                                    <ScrollReveal variant="tilt-up" delay={120} immediate>
+                                        <TiltCard
+                                            maxTilt={4}
+                                            className={isMobilePreview ? 'rounded-[24px]' : 'rounded-[32px]'}
+                                        >
+                                            <div
+                                                className={`relative w-full aspect-[500/561] ${
+                                                    isMobilePreview ? 'rounded-[24px]' : 'lg:aspect-auto lg:h-[561px] rounded-[32px]'
+                                                } overflow-hidden shadow-sm group bg-slate-100`}
+                                            >
+                                                <ParallaxBox speed={0.08} className="w-full h-full">
+                                                    <img
+                                                        src={
+                                                            bengkel.foto_bengkel ||
+                                                            'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80'
+                                                        }
+                                                        alt={
+                                                            bengkel.nama_unit_bengkel ||
+                                                            'Bengkel TEFA SMK PGRI Gumelar'
+                                                        }
+                                                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                                                        onError={(e) => {
+                                                            e.target.onerror = null;
+                                                            e.target.src =
+                                                                'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80';
+                                                        }}
+                                                    />
+                                                </ParallaxBox>
+                                            </div>
+                                        </TiltCard>
+                                    </ScrollReveal>
                                 </div>
                             </div>
 
@@ -154,24 +173,32 @@ export default function TefaContent({
                                                 : 'text-2xl sm:text-3xl lg:text-[28px]'
                                         } font-bold text-[#252525] font-heading leading-tight`}
                                     >
-                                        {bengkel.nama_unit_bengkel || 'TEFA Automotive Service'}
+                                        <SplitTextReveal baseDelay={100} stagger={40}>
+                                            {bengkel.nama_unit_bengkel || 'TEFA Automotive Service'}
+                                        </SplitTextReveal>
                                     </h2>
                                     {bengkel.deskripsi_bengkel && (
-                                        <p className={`${isMobilePreview ? 'text-sm' : 'text-sm sm:text-[15px]'} text-[rgba(37,37,37,0.7)] mt-3 leading-relaxed font-body whitespace-pre-line`}>
-                                            {bengkel.deskripsi_bengkel}
-                                        </p>
+                                        <ScrollReveal variant="fade-up" delay={160}>
+                                            <p className={`${isMobilePreview ? 'text-sm' : 'text-sm sm:text-[15px]'} text-[rgba(37,37,37,0.7)] mt-3 leading-relaxed font-body whitespace-pre-line`}>
+                                                {bengkel.deskripsi_bengkel}
+                                            </p>
+                                        </ScrollReveal>
                                     )}
                                 </div>
 
                                 {daftarLayanan.length > 0 && (
                                     <div className="space-y-4 pt-1">
-                                        <h3 className={`font-bold text-[#252525] ${isMobilePreview ? 'text-sm' : 'text-sm sm:text-base'} font-heading`}>
-                                            Daftar Layanan:
-                                        </h3>
+                                        <ScrollReveal variant="fade-up" delay={120}>
+                                            <h3 className={`font-bold text-[#252525] ${isMobilePreview ? 'text-sm' : 'text-sm sm:text-base'} font-heading`}>
+                                                Daftar Layanan:
+                                            </h3>
+                                        </ScrollReveal>
                                         <div className="space-y-4">
                                             {daftarLayanan.map((layanan, lIdx) => (
-                                                <div
+                                                <ScrollReveal
                                                     key={lIdx}
+                                                    variant="fade-left"
+                                                    delay={100 + lIdx * 70}
                                                     className="flex items-start gap-4"
                                                 >
                                                     <div className="w-11 h-11 rounded-full bg-[#EEF2FF] text-[#4F6BED] flex items-center justify-center shrink-0 mt-0.5 font-heading font-bold text-sm tracking-tight">
@@ -187,24 +214,24 @@ export default function TefaContent({
                                                             </p>
                                                         )}
                                                     </div>
-                                                </div>
+                                                </ScrollReveal>
                                             ))}
                                         </div>
                                     </div>
                                 )}
 
                                 {bengkel.jadwal_operasional && (
-                                    <div className="pt-1">
+                                    <ScrollReveal variant="fade-up" delay={140} className="pt-1">
                                         <h4 className="font-bold text-[#252525] text-sm sm:text-base font-heading">
                                             Jadwal Operasional:
                                         </h4>
                                         <p className="text-xs sm:text-[13px] text-[rgba(37,37,37,0.7)] mt-1 leading-relaxed font-body">
                                             {bengkel.jadwal_operasional}
                                         </p>
-                                    </div>
+                                    </ScrollReveal>
                                 )}
 
-                                <div className="pt-2">
+                                <ScrollReveal variant="fade-up" delay={180} className="pt-2">
                                     {preview ? (
                                         <span className="inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-[#4F6BED] text-white text-sm font-semibold shadow-md shadow-[#4F6BED]/20">
                                             <span>Hubungi Kami</span>
@@ -213,29 +240,33 @@ export default function TefaContent({
                                             </span>
                                         </span>
                                     ) : waUrl ? (
-                                        <a
-                                            href={waUrl}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-[#4F6BED] hover:bg-[#3D56C9] text-white text-sm font-semibold shadow-md shadow-[#4F6BED]/20 hover:shadow-lg transition-all"
-                                        >
-                                            <span>Hubungi Kami</span>
-                                            <span className="w-7 h-7 rounded-full bg-white text-[#4F6BED] flex items-center justify-center shrink-0">
-                                                <IconArrowRight size={15} stroke={2.4} />
-                                            </span>
-                                        </a>
+                                        <MagneticWrap strength={0.2}>
+                                            <a
+                                                href={waUrl}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-[#4F6BED] hover:bg-[#3D56C9] text-white text-sm font-semibold shadow-md shadow-[#4F6BED]/20 hover:shadow-lg transition-all"
+                                            >
+                                                <span>Hubungi Kami</span>
+                                                <span className="w-7 h-7 rounded-full bg-white text-[#4F6BED] flex items-center justify-center shrink-0">
+                                                    <IconArrowRight size={15} stroke={2.4} />
+                                                </span>
+                                            </a>
+                                        </MagneticWrap>
                                     ) : (
-                                        <Link
-                                            href="/profil/tentang"
-                                            className="inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-[#4F6BED] hover:bg-[#3D56C9] text-white text-sm font-semibold shadow-md shadow-[#4F6BED]/20 hover:shadow-lg transition-all"
-                                        >
-                                            <span>Hubungi Kami</span>
-                                            <span className="w-7 h-7 rounded-full bg-white text-[#4F6BED] flex items-center justify-center shrink-0">
-                                                <IconArrowRight size={15} stroke={2.4} />
-                                            </span>
-                                        </Link>
+                                        <MagneticWrap strength={0.2}>
+                                            <Link
+                                                href="/profil/tentang"
+                                                className="inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-[#4F6BED] hover:bg-[#3D56C9] text-white text-sm font-semibold shadow-md shadow-[#4F6BED]/20 hover:shadow-lg transition-all"
+                                            >
+                                                <span>Hubungi Kami</span>
+                                                <span className="w-7 h-7 rounded-full bg-white text-[#4F6BED] flex items-center justify-center shrink-0">
+                                                    <IconArrowRight size={15} stroke={2.4} />
+                                                </span>
+                                            </Link>
+                                        </MagneticWrap>
                                     )}
-                                </div>
+                                </ScrollReveal>
                             </div>
                         </div>
                     )}

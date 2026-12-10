@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { usePage } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import SpmbContent from '@/Components/Public/SpmbContent';
+import ScrollReveal, { MagneticWrap } from '@/Components/Public/ScrollReveal';
 import { IconAlertCircle, IconDownload, IconX } from '@tabler/icons-react';
 
 export default function SpmbIndex({
@@ -65,11 +66,12 @@ export default function SpmbIndex({
                     onClick={() => setClosedNotice('')}
                     className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
                 >
-                    <div
-                        onClick={(e) => e.stopPropagation()}
-                        style={{ maxWidth: '28rem' }}
-                        className="relative w-full max-w-md rounded-2xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-200 text-center space-y-4"
-                    >
+                    <ScrollReveal immediate variant="scale-up" duration={320} className="w-full max-w-md">
+                        <div
+                            onClick={(e) => e.stopPropagation()}
+                            style={{ maxWidth: '28rem' }}
+                            className="relative w-full max-w-md rounded-2xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-200 text-center space-y-4"
+                        >
                         <button
                             type="button"
                             onClick={() => setClosedNotice('')}
@@ -109,15 +111,18 @@ export default function SpmbIndex({
                                     <span>Unduh Brosur</span>
                                 </a>
                             )}
-                            <button
-                                type="button"
-                                onClick={() => setClosedNotice('')}
-                                className="px-5 py-2 rounded-xl bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white text-xs sm:text-sm font-semibold font-body shadow-md shadow-[#4F6DF5]/25 transition cursor-pointer"
-                            >
-                                Mengerti
-                            </button>
+                            <MagneticWrap strength={0.2}>
+                                <button
+                                    type="button"
+                                    onClick={() => setClosedNotice('')}
+                                    className="px-5 py-2 rounded-xl bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white text-xs sm:text-sm font-semibold font-body shadow-md shadow-[#4F6DF5]/25 transition cursor-pointer"
+                                >
+                                    Mengerti
+                                </button>
+                            </MagneticWrap>
                         </div>
-                    </div>
+                        </div>
+                    </ScrollReveal>
                 </div>
             )}
         </PublicLayout>

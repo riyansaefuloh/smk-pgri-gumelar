@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import EmptyState from '@/Components/EmptyState';
+import ScrollReveal, { SplitTextReveal, SpotlightCard } from '@/Components/Public/ScrollReveal';
 import { renderHeroTitle } from '@/Utils/textHighlight';
 import {
     IconArrowRight,
@@ -41,11 +42,15 @@ export default function MapelPilihan({ mapel = [], header = null }) {
                 {/* HERO TITLE SECTION */}
                 <section className="pt-16 pb-12 lg:pt-20 lg:pb-16 text-center max-w-4xl mx-auto px-4 sm:px-6">
                     <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#252525] leading-tight font-heading">
-                        {renderHeroTitle(judulHalaman, ['Mata Pelajaran Pilihan', 'Pilihan'])}
+                        <SplitTextReveal immediate>
+                            {renderHeroTitle(judulHalaman, ['Mata Pelajaran Pilihan', 'Pilihan'])}
+                        </SplitTextReveal>
                     </h1>
-                    <p className="text-sm sm:text-base text-[rgba(37,37,37,0.7)] max-w-2xl mx-auto mt-4 leading-relaxed font-body">
-                        {subjudulHalaman}
-                    </p>
+                    <ScrollReveal immediate variant="blur-up" delay={140}>
+                        <p className="text-sm sm:text-base text-[rgba(37,37,37,0.7)] max-w-2xl mx-auto mt-4 leading-relaxed font-body">
+                            {subjudulHalaman}
+                        </p>
+                    </ScrollReveal>
                 </section>
 
             {/* DAFTAR KARTU MAPEL PILIHAN */}
@@ -71,10 +76,16 @@ export default function MapelPilihan({ mapel = [], header = null }) {
                                     : [];
 
                                 return (
-                                    <div
+                                    <ScrollReveal
                                         key={item.id || idx}
-                                        className="bg-white border border-stroke-card rounded-3xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between hover:border-blue-200 group"
+                                        variant="tilt-up"
+                                        delay={(idx % 2) * 90}
+                                        className="h-full"
                                     >
+                                        <SpotlightCard className="h-full rounded-3xl">
+                                            <div
+                                                className="h-full bg-white border border-stroke-card rounded-3xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between hover:border-blue-200 group"
+                                            >
                                         <div>
                                             {/* Foto Sampul Mapel (Rasio Landscape 16:10 Standar Modern) */}
                                             <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 border-b border-slate-100">
@@ -173,7 +184,9 @@ export default function MapelPilihan({ mapel = [], header = null }) {
                                                 )}
                                             </div>
                                         </div>
-                                    </div>
+                                            </div>
+                                        </SpotlightCard>
+                                    </ScrollReveal>
                                 );
                             })}
                         </div>

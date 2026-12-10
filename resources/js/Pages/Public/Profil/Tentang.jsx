@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import {
     IconBuilding,
@@ -8,6 +8,10 @@ import {
     IconUsers,
 } from '@tabler/icons-react';
 import { renderHeroTitle } from '@/Utils/textHighlight';
+import ScrollReveal, {
+    SplitTextReveal,
+    SpotlightCard,
+} from '@/Components/Public/ScrollReveal';
 
 /**
  * Sorot kata dari tag {kata} CMS atau fallback kata kunci dengan warna #4F6DF5.
@@ -60,6 +64,10 @@ function StatItem({ stat }) {
 export default function Tentang({ tentang, header }) {
     const [gedungImgFailed, setGedungImgFailed] = useState(false);
     const [legalitasImgFailed, setLegalitasImgFailed] = useState(false);
+    const photoTargetRef = useRef(null);
+    const [introPhase, setIntroPhase] = useState('fullscreen'); // 'fullscreen' | 'settling' | 'done'
+    const [targetRect, setTargetRect] = useState(null);
+    const [introReady, setIntroReady] = useState(false);
 
     const data = tentang || {
         judul_halaman: 'Mengenal SMK PGRI Gumelar Lebih Dekat',
@@ -135,76 +143,253 @@ export default function Tentang({ tentang, header }) {
         { label: 'Akreditasi', value: data.akreditasi },
     ].filter((item) => item.value);
 
+    const hasGedungPhoto = Boolean(data.foto_gedung_sekolah && !gedungImgFailed);
+
+    useEffect(() => {
+        const prefersReduced =
+            typeof window !== 'undefined' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (prefersReduced || !hasGedungPhoto) {
+            setIntroPhase('done');
+            setIntroReady(true);
+            return undefined;
+        }
+
+        const settleTimer = setTimeout(() => {
+            const el = photoTargetRef.current;
+            if (!el) {
+                setIntroPhase('done');
+                setIntroReady(true);
+                return;
+            }
+            const rect = el.getBoundingClientRect();
+            const vw = window.innerWidth || document.documentElement.clientWidth;
+            const vh = window.innerHeight || document.documentElement.clientHeight;
+            setTargetRect({
+                top: Math.max(0, rect.top),
+                right: Math.max(0, vw - rect.right),
+                bottom: Math.max(0, vh - rect.bottom),
+                left: Math.max(0, rect.left),
+                centerShiftY: rect.top + rect.height / 2 - vh / 2,
+            });
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    setIntroPhase('settling');
+                    setTimeout(() => setIntroReady(true), 160);
+                });
+            });
+        }, 480);
+
+        const fadeTimer = setTimeout(() => {
+            setIntroPhase('fading');
+        }, 1580);
+
+        const doneTimer = setTimeout(() => {
+            setIntroPhase('done');
+            setIntroReady(true);
+        }, 1880);
+
+        return () => {
+            clearTimeout(settleTimer);
+            clearTimeout(fadeTimer);
+            clearTimeout(doneTimer);
+        };
+    }, [hasGedungPhoto]);
+
+    const isSettlingOrFading = introPhase === 'settling' || introPhase === 'fading';
+
     return (
         <PublicLayout title="Tentang Sekolah">
+            {/* OVERLAY INTRO FULLSCREEN -> POSISI ASLI (100% GPU TRANSLATE3D + SCALE, TANPA REFLOW) */}
+            {hasGedungPhoto && introPhase !== 'done' && (
+                <div
+                    aria-hidden="true"
+                    className="fixed inset-0 z-[55] pointer-events-none overflow-hidden"
+                    style={{
+                        opacity: introPhase === 'fading' ? 0 : 1,
+                        transition: 'opacity 300ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
+                >
+                    {/* Foto Fullscreen yang menyusut halus ke skala ParallaxBox (1.08) */}
+                    <img
+                        src={data.foto_gedung_sekolah}
+                        alt=""
+                        className="fixed inset-0 w-full h-full object-cover will-change-transform"
+                        style={
+                            isSettlingOrFading && targetRect
+                                ? {
+                                      transform: `translate3d(0, ${targetRect.centerShiftY.toFixed(2)}px, 0) scale(1)`,
+                                      transition:
+                                          'transform 1100ms cubic-bezier(0.22, 1, 0.36, 1)',
+                                  }
+                                : {
+                                      transform: 'translate3d(0, 0, 0) scale(1.06)',
+                                  }
+                        }
+                    />
+
+                    {/* 4 Tirai Putih GPU (translate3d murni) yang menutup menuju bingkai target */}
+                    {targetRect && (
+                        <>
+                            <div
+                                className="fixed top-0 left-0 right-0 bg-white will-change-transform"
+                                style={{
+                                    height: `${targetRect.top}px`,
+                                    transform: isSettlingOrFading
+                                        ? 'translate3d(0, 0, 0)'
+                                        : 'translate3d(0, -100%, 0)',
+                                    transition:
+                                        'transform 1100ms cubic-bezier(0.22, 1, 0.36, 1)',
+                                }}
+                            />
+                            <div
+                                className="fixed bottom-0 left-0 right-0 bg-white will-change-transform"
+                                style={{
+                                    height: `${targetRect.bottom}px`,
+                                    transform: isSettlingOrFading
+                                        ? 'translate3d(0, 0, 0)'
+                                        : 'translate3d(0, 100%, 0)',
+                                    transition:
+                                        'transform 1100ms cubic-bezier(0.22, 1, 0.36, 1)',
+                                }}
+                            />
+                            <div
+                                className="fixed top-0 bottom-0 left-0 bg-white will-change-transform"
+                                style={{
+                                    width: `${targetRect.left}px`,
+                                    transform: isSettlingOrFading
+                                        ? 'translate3d(0, 0, 0)'
+                                        : 'translate3d(-100%, 0, 0)',
+                                    transition:
+                                        'transform 1100ms cubic-bezier(0.22, 1, 0.36, 1)',
+                                }}
+                            />
+                            <div
+                                className="fixed top-0 bottom-0 right-0 bg-white will-change-transform"
+                                style={{
+                                    width: `${targetRect.right}px`,
+                                    transform: isSettlingOrFading
+                                        ? 'translate3d(0, 0, 0)'
+                                        : 'translate3d(100%, 0, 0)',
+                                    transition:
+                                        'transform 1100ms cubic-bezier(0.22, 1, 0.36, 1)',
+                                }}
+                            />
+                        </>
+                    )}
+                </div>
+            )}
+
             {/* SEKSI UTAMA: MENGENAL SMK PGRI GUMELAR */}
             <section className="py-12 lg:py-16 bg-white">
                 <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
                     {/* Eyebrow & Judul Rata Tengah */}
-                    <div className="text-center space-y-3">
-                        <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
-                            Tentang SMK PGRI Gumelar
-                        </span>
+                    <div className="relative z-[58] text-center space-y-3">
+                        <ScrollReveal variant="fade-up" hold={!introReady} delay={40} distance={14}>
+                            <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                                Tentang SMK PGRI Gumelar
+                            </span>
+                        </ScrollReveal>
 
                         <h1 className="font-heading text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#1f1f1f] tracking-tight leading-[1.2] max-w-2xl mx-auto">
-                            {renderHighlightedTitle(judulTampil, ['PGRI'])}
+                            <SplitTextReveal hold={!introReady} baseDelay={80} stagger={42} duration={800}>
+                                {renderHighlightedTitle(judulTampil, ['PGRI'])}
+                            </SplitTextReveal>
                         </h1>
                     </div>
 
                     {/* Mobile Layout: Deskripsi utuh di atas + 4 Statistik dalam Grid 2x2 simetris */}
-                    <div className="mt-5 space-y-6 md:hidden">
-                        <p className="font-body text-sm text-[#525252] text-center leading-relaxed">
-                            {subjudulTampil}
-                        </p>
+                    <div className="relative z-[58] mt-5 space-y-6 md:hidden">
+                        <ScrollReveal variant="blur-up" hold={!introReady} delay={180} distance={14}>
+                            <p className="font-body text-sm text-[#525252] text-center leading-relaxed">
+                                {subjudulTampil}
+                            </p>
+                        </ScrollReveal>
                         <div className="grid grid-cols-2 gap-3.5 pt-1">
                             {stats.map((stat, sIdx) => (
-                                <div
+                                <ScrollReveal
                                     key={sIdx}
+                                    variant="scale-up"
+                                    hold={!introReady}
+                                    delay={240 + sIdx * 70}
                                     className="rounded-2xl border border-stroke-card bg-[#F8FAFC]/70 p-4 flex justify-center"
                                 >
                                     <StatItem stat={stat} />
-                                </div>
+                                </ScrollReveal>
                             ))}
                         </div>
                     </div>
 
                     {/* Tablet & Desktop Layout: Stat Kiri-Kanan Mengapit Deskripsi + Stat Tengah di Bawah */}
-                    <div className="mt-5 hidden md:block">
+                    <div className="relative z-[58] mt-5 hidden md:block">
                         {/* Baris 1: Stat Kiri | Deskripsi | Stat Kanan */}
                         <div className="flex items-start gap-4 sm:gap-6">
                             {/* Stat 1: Program Keahlian — kiri */}
-                            <div className="shrink-0 w-24 sm:w-28 flex justify-center pt-1">
+                            <ScrollReveal
+                                variant="fade-right"
+                                hold={!introReady}
+                                delay={260}
+                                className="shrink-0 w-24 sm:w-28 flex justify-center pt-1"
+                            >
                                 <StatItem stat={stats[0]} />
-                            </div>
+                            </ScrollReveal>
 
                             {/* Teks Deskripsi — tengah */}
-                            <div className="flex-1 text-center">
+                            <ScrollReveal
+                                variant="blur-up"
+                                hold={!introReady}
+                                delay={180}
+                                distance={14}
+                                className="flex-1 text-center"
+                            >
                                 <p className="font-body text-sm sm:text-[15px] text-[#525252] leading-relaxed">
                                     {subjudulTampil}
                                 </p>
-                            </div>
+                            </ScrollReveal>
 
                             {/* Stat 4: Tahun Beroperasi — kanan */}
-                            <div className="shrink-0 w-24 sm:w-28 flex justify-center pt-1">
+                            <ScrollReveal
+                                variant="fade-left"
+                                hold={!introReady}
+                                delay={340}
+                                className="shrink-0 w-24 sm:w-28 flex justify-center pt-1"
+                            >
                                 <StatItem stat={stats[3]} />
-                            </div>
+                            </ScrollReveal>
                         </div>
 
                         {/* Baris 2: Siswa Aktif + Guru — tepat di bawah deskripsi, jarak seimbang */}
                         <div className="mt-7 max-w-lg mx-auto flex items-start justify-between gap-8">
-                            <StatItem stat={stats[1]} />
-                            <StatItem stat={stats[2]} />
+                            <ScrollReveal variant="fade-up" hold={!introReady} delay={400}>
+                                <StatItem stat={stats[1]} />
+                            </ScrollReveal>
+                            <ScrollReveal variant="fade-up" hold={!introReady} delay={470}>
+                                <StatItem stat={stats[2]} />
+                            </ScrollReveal>
                         </div>
                     </div>
 
                     {/* Foto Gedung Sekolah (ukuran seragam dengan Banner Penutup Beranda) */}
                     <div className="mt-10 md:mt-12">
-                        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#F8FAFC] h-[240px] sm:h-[380px]">
+                        <div
+                            ref={photoTargetRef}
+                            className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#F8FAFC] h-[240px] sm:h-[380px]"
+                            style={{
+                                opacity:
+                                    hasGedungPhoto &&
+                                    introPhase !== 'fading' &&
+                                    introPhase !== 'done'
+                                        ? 0
+                                        : 1,
+                            }}
+                        >
                             {data.foto_gedung_sekolah && !gedungImgFailed ? (
                                 <img
                                     src={data.foto_gedung_sekolah}
                                     alt={data.nama_sekolah || 'Gedung SMK PGRI Gumelar'}
-                                    className="absolute inset-0 w-full h-full object-cover"
+                                    className="w-full h-full object-cover"
                                     onError={() => setGedungImgFailed(true)}
                                 />
                             ) : (
@@ -230,30 +415,32 @@ export default function Tentang({ tentang, header }) {
                 <section className="py-16 lg:py-24 bg-[#F8FAFC] border-t border-stroke-card">
                     <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10 space-y-16 lg:space-y-24">
                         {/* Header Rata Tengah */}
-                        <div className="text-center space-y-2.5">
+                        <ScrollReveal variant="fade-up" className="text-center space-y-2.5">
                             <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
                                 Arah dan Tujuan Kami
                             </span>
                             <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1f1f1f] tracking-tight">
-                                {renderHighlightedTitle(
-                                    data.judul_visi_misi || 'Visi & Misi SMK PGRI Gumelar',
-                                    ['Misi']
-                                )}
+                                <SplitTextReveal baseDelay={40} stagger={42} duration={700}>
+                                    {renderHighlightedTitle(
+                                        data.judul_visi_misi || 'Visi & Misi SMK PGRI Gumelar',
+                                        ['Misi']
+                                    )}
+                                </SplitTextReveal>
                             </h2>
-                        </div>
+                        </ScrollReveal>
 
                         {/* BLOK 1: VISI SEKOLAH (Judul Kiri, Kutipan Kanan) */}
                         {data.teks_visi && (
                             <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                                <div className="lg:col-span-5 text-center lg:text-left">
+                                <ScrollReveal variant="fade-right" className="lg:col-span-5 text-center lg:text-left">
                                     <h3 className="font-heading text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#4F6DF5] tracking-tight leading-[1.15]">
                                         Visi
                                         <br />
                                         Sekolah
                                     </h3>
-                                </div>
+                                </ScrollReveal>
 
-                                <div className="lg:col-span-7 space-y-3">
+                                <ScrollReveal variant="fade-left" delay={100} className="lg:col-span-7 space-y-3">
                                     <div className="flex justify-center lg:justify-start">
                                         <span
                                             aria-hidden="true"
@@ -265,7 +452,7 @@ export default function Tentang({ tentang, header }) {
                                     <p className="font-body italic text-base sm:text-lg lg:text-[19px] text-[#1f1f1f] text-center leading-relaxed whitespace-pre-line lg:pl-4">
                                         {data.teks_visi}
                                     </p>
-                                </div>
+                                </ScrollReveal>
                             </div>
                         )}
 
@@ -322,48 +509,60 @@ export default function Tentang({ tentang, header }) {
                                                 {leftMisi.map((item, idx) => (
                                                     <div
                                                         key={item.num}
-                                                        className={`flex items-start justify-end gap-4 text-right transition-transform ${getArchClass(
+                                                        className={`transition-transform ${getArchClass(
                                                             idx,
                                                             leftMisi.length,
                                                             'left'
                                                         )}`}
                                                     >
-                                                        <p className="font-body text-xs xl:text-[13px] text-[#525252] leading-relaxed max-w-[260px]">
-                                                            {item.text}
-                                                        </p>
-                                                        <span className="font-number text-2xl xl:text-[26px] font-bold text-[#4F6DF5] shrink-0 leading-none pt-0.5">
-                                                            {String(item.num).padStart(2, '0')}
-                                                        </span>
+                                                        <ScrollReveal
+                                                            variant="fade-right"
+                                                            delay={idx * 90}
+                                                            className="flex items-start justify-end gap-4 text-right"
+                                                        >
+                                                            <p className="font-body text-xs xl:text-[13px] text-[#525252] leading-relaxed max-w-[260px]">
+                                                                {item.text}
+                                                            </p>
+                                                            <span className="font-number text-2xl xl:text-[26px] font-bold text-[#4F6DF5] shrink-0 leading-none pt-0.5">
+                                                                {String(item.num).padStart(2, '0')}
+                                                            </span>
+                                                        </ScrollReveal>
                                                     </div>
                                                 ))}
                                             </div>
 
                                             {/* Judul Tengah */}
-                                            <div className="lg:col-span-4 flex items-center justify-center px-6">
+                                            <ScrollReveal variant="scale-up" delay={120} className="lg:col-span-4 flex items-center justify-center px-6">
                                                 <h3 className="font-heading text-3xl xl:text-[42px] font-extrabold text-[#4F6DF5] text-center tracking-tight leading-[1.15]">
                                                     Misi
                                                     <br />
                                                     Sekolah
                                                 </h3>
-                                            </div>
+                                            </ScrollReveal>
 
                                             {/* Kolom Kanan */}
                                             <div className="lg:col-span-4 flex flex-col gap-16 xl:gap-20">
                                                 {rightMisi.map((item, idx) => (
                                                     <div
                                                         key={item.num}
-                                                        className={`flex items-start justify-start gap-4 text-left transition-transform ${getArchClass(
+                                                        className={`transition-transform ${getArchClass(
                                                             idx,
                                                             rightMisi.length,
                                                             'right'
                                                         )}`}
                                                     >
-                                                        <span className="font-number text-2xl xl:text-[26px] font-bold text-[#4F6DF5] shrink-0 leading-none pt-0.5">
-                                                            {String(item.num).padStart(2, '0')}
-                                                        </span>
-                                                        <p className="font-body text-xs xl:text-[13px] text-[#525252] leading-relaxed max-w-[260px]">
-                                                            {item.text}
-                                                        </p>
+                                                        <ScrollReveal
+                                                            variant="fade-left"
+                                                            delay={idx * 90}
+                                                            className="flex items-start justify-start gap-4 text-left"
+                                                        >
+                                                            <span className="font-number text-2xl xl:text-[26px] font-bold text-[#4F6DF5] shrink-0 leading-none pt-0.5">
+                                                                {String(item.num).padStart(2, '0')}
+                                                            </span>
+                                                            <p className="font-body text-xs xl:text-[13px] text-[#525252] leading-relaxed max-w-[260px]">
+                                                                {item.text}
+                                                            </p>
+                                                        </ScrollReveal>
                                                     </div>
                                                 ))}
                                             </div>
@@ -381,17 +580,19 @@ export default function Tentang({ tentang, header }) {
                     <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
                             {/* Kolom Kiri: Label, Judul, Deskripsi + Tabel Identitas */}
-                            <div className="lg:col-span-6 flex flex-col justify-between gap-8">
+                            <ScrollReveal variant="fade-right" className="lg:col-span-6 flex flex-col justify-between gap-8">
                                 <div className="space-y-3">
                                     <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
                                         Identitas &amp; Legalitas
                                     </span>
                                     <h2 className="max-w-[360px] sm:max-w-[420px] font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1f1f1f] tracking-tight leading-tight">
-                                        {renderHighlightedTitle(
-                                            data.judul_legalitas ||
-                                                'Terdaftar dan Memiliki {Legalitas} Resmi',
-                                            ['Legalitas']
-                                        )}
+                                        <SplitTextReveal baseDelay={40} stagger={42} duration={700}>
+                                            {renderHighlightedTitle(
+                                                data.judul_legalitas ||
+                                                    'Terdaftar dan Memiliki {Legalitas} Resmi',
+                                                ['Legalitas']
+                                            )}
+                                        </SplitTextReveal>
                                     </h2>
                                     {data.keterangan_legalitas && (
                                         <p className="font-body text-sm sm:text-[15px] text-[#525252] leading-relaxed">
@@ -401,6 +602,7 @@ export default function Tentang({ tentang, header }) {
                                 </div>
 
                                 {legalitasItems.length > 0 && (
+                                    <SpotlightCard className="rounded-3xl">
                                     <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-7 text-left">
                                         <div className="overflow-x-auto rounded-xl">
                                             <table className="w-full text-xs sm:text-sm">
@@ -441,11 +643,12 @@ export default function Tentang({ tentang, header }) {
                                             </table>
                                         </div>
                                     </div>
+                                    </SpotlightCard>
                                 )}
-                            </div>
+                            </ScrollReveal>
 
                             {/* Kolom Kanan: Gambar Legalitas (Tinggi mengikuti kolom kiri) */}
-                            <div className="lg:col-span-6">
+                            <ScrollReveal variant="curtain-up" delay={120} duration={900} className="lg:col-span-6">
                                 <div className="relative h-72 sm:h-96 lg:h-full rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/80 bg-[#F8FAFC] flex items-center justify-center">
                                     {data.foto_legalitas && !legalitasImgFailed ? (
                                         <img
@@ -470,7 +673,7 @@ export default function Tentang({ tentang, header }) {
                                         </div>
                                     )}
                                 </div>
-                            </div>
+                            </ScrollReveal>
                         </div>
                     </div>
                 </section>
