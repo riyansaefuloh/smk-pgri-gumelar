@@ -13,14 +13,14 @@ import {
     IconClock,
 } from '@tabler/icons-react';
 
-export default function Footer() {
+export default function Footer({ previewMobile = false }) {
     const { props } = usePage();
     const kontak = props.kontak_sekolah || {};
 
     return (
-        <footer className="bg-slate-950 text-slate-300 pt-16 pb-8 border-t border-slate-800">
-            <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-slate-800/80">
+        <footer className={`bg-slate-950 text-slate-300 border-t border-slate-800 ${previewMobile ? 'pt-10 pb-6' : 'pt-16 pb-8'}`}>
+            <div className={`max-w-screen-2xl mx-auto px-4 ${previewMobile ? '' : 'sm:px-6 lg:px-10'}`}>
+                <div className={`grid grid-cols-1 border-b border-slate-800/80 ${previewMobile ? 'gap-8 pb-8' : 'md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12'}`}>
                     {/* Kolom 1: Profil Sekolah */}
                     <div className="space-y-4">
                         <div className="flex items-center gap-3">
@@ -187,11 +187,11 @@ export default function Footer() {
                 </div>
 
                 {/* Baris Bawah: Copyright & Acknowledgement */}
-                <div className="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+                <div className={`flex flex-col justify-between items-center text-xs text-slate-500 ${previewMobile ? 'pt-6 gap-2 text-center' : 'pt-8 sm:flex-row gap-4'}`}>
                     <p>
                         © {new Date().getFullYear()} SMK PGRI Gumelar. Seluruh hak cipta dilindungi.
                     </p>
-                    <p className="text-[11px] text-slate-400 text-center sm:text-right">
+                    <p className={`text-[11px] text-slate-400 text-center ${previewMobile ? '' : 'sm:text-right'}`}>
                         Dikembangkan bersama Tim PKM-TTG 2026 Telkom University Purwokerto
                     </p>
                 </div>
