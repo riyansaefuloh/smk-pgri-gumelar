@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import EmptyState from '@/Components/EmptyState';
+import ScrollReveal, { SplitTextReveal, MagneticWrap } from '@/Components/Public/ScrollReveal';
 import { renderHeroTitle } from '@/Utils/textHighlight';
 import {
     IconDownload,
@@ -64,14 +65,18 @@ export default function Unduhan({ unduhans = [], header = null, filters = {} }) 
                 {/* HERO TITLE SECTION */}
                 <section className="pt-16 pb-10 lg:pt-20 lg:pb-12 text-center max-w-4xl mx-auto px-4 sm:px-6">
                     <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#252525] leading-tight font-heading">
-                        {renderHeroTitle(judulHalaman, ['Unduhan'])}
+                        <SplitTextReveal immediate>
+                            {renderHeroTitle(judulHalaman, ['Unduhan'])}
+                        </SplitTextReveal>
                     </h1>
-                    <p className="text-sm sm:text-base text-[rgba(37,37,37,0.7)] max-w-2xl mx-auto mt-4 leading-relaxed font-body">
-                        {subjudulHalaman}
-                    </p>
+                    <ScrollReveal immediate variant="blur-up" delay={140}>
+                        <p className="text-sm sm:text-base text-[rgba(37,37,37,0.7)] max-w-2xl mx-auto mt-4 leading-relaxed font-body">
+                            {subjudulHalaman}
+                        </p>
+                    </ScrollReveal>
 
                     {/* SEARCH BAR (SERAGAM DENGAN BERITA & KESISWAAN) */}
-                    <div className="mt-8 max-w-2xl mx-auto">
+                    <ScrollReveal immediate variant="fade-up" delay={220} className="mt-8 max-w-2xl mx-auto">
                         <form
                             onSubmit={handleSearchSubmit}
                             className="flex flex-col sm:flex-row items-center gap-3 bg-white p-2 rounded-2xl sm:rounded-full border border-slate-200/90 shadow-xs focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all"
@@ -113,7 +118,7 @@ export default function Unduhan({ unduhans = [], header = null, filters = {} }) 
                                 Cari
                             </button>
                         </form>
-                    </div>
+                    </ScrollReveal>
                 </section>
 
                 {/* DAFTAR DOKUMEN UNDUHAN (OPSI A: COMPACT DIRECTORY LIST) */}
@@ -139,7 +144,8 @@ export default function Unduhan({ unduhans = [], header = null, filters = {} }) 
                                 }}
                             />
                         ) : (
-                            <div className="bg-white border border-stroke-card rounded-3xl shadow-xs overflow-hidden">
+                            <ScrollReveal variant="fade-up" delay={100}>
+                                <div className="bg-white border border-stroke-card rounded-3xl shadow-xs overflow-hidden">
                                 {/* Header Direktori */}
                                 <div className="px-6 sm:px-8 py-4 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
                                     <span className="text-xs sm:text-sm text-slate-600 font-medium">
@@ -166,10 +172,14 @@ export default function Unduhan({ unduhans = [], header = null, filters = {} }) 
                                         );
 
                                         return (
-                                            <div
+                                            <ScrollReveal
                                                 key={doc.id || idx}
-                                                className="px-6 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-blue-50/25 transition-colors group"
+                                                variant="fade-up"
+                                                delay={Math.min(idx * 50, 300)}
                                             >
+                                                <div
+                                                    className="px-6 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-blue-50/25 transition-colors group"
+                                                >
                                                 {/* Kiri: Ikon + Judul + Metadata */}
                                                 <div className="flex items-start sm:items-center gap-4 min-w-0">
                                                     <div className="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100 group-hover:scale-105 transition-transform">
@@ -210,20 +220,24 @@ export default function Unduhan({ unduhans = [], header = null, filters = {} }) 
                                                         </a>
                                                     )}
 
-                                                    <a
-                                                        href={downloadUrl}
-                                                        download
-                                                        className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-[#4F6BED] hover:bg-[#3D56C9] text-white text-xs font-semibold shadow-xs transition flex-1 sm:flex-initial whitespace-nowrap"
-                                                    >
-                                                        <IconDownload size={15} />
-                                                        <span>Unduh Berkas</span>
-                                                    </a>
+                                                    <MagneticWrap strength={0.18} className="flex-1 sm:flex-initial">
+                                                        <a
+                                                            href={downloadUrl}
+                                                            download
+                                                            className="w-full inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-[#4F6BED] hover:bg-[#3D56C9] text-white text-xs font-semibold shadow-xs transition whitespace-nowrap"
+                                                        >
+                                                            <IconDownload size={15} />
+                                                            <span>Unduh Berkas</span>
+                                                        </a>
+                                                    </MagneticWrap>
                                                 </div>
-                                            </div>
+                                                </div>
+                                            </ScrollReveal>
                                         );
                                     })}
                                 </div>
-                            </div>
+                                </div>
+                            </ScrollReveal>
                         )}
                     </div>
                 </section>

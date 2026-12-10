@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import ScrollReveal, {
+    SplitTextReveal,
+    SpotlightCard,
+    MagneticWrap,
+} from '@/Components/Public/ScrollReveal';
 import {
     IconArrowRight,
     IconArrowLeft,
@@ -157,21 +162,28 @@ export default function Daftar({ gelombang, program_keahlians = [] }) {
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                     {/* Header Halaman Utama (Standar UI Publik) */}
                     <div className="text-center mb-8 sm:mb-12 space-y-2">
-                        <span className="font-badge text-xs uppercase tracking-wider text-[#4F6DF5] font-semibold block">
-                            Penerimaan Peserta Didik Baru
-                        </span>
+                        <ScrollReveal immediate variant="fade-up" delay={40}>
+                            <span className="font-badge text-xs uppercase tracking-wider text-[#4F6DF5] font-semibold block">
+                                Penerimaan Peserta Didik Baru
+                            </span>
+                        </ScrollReveal>
                         <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-[#1f1f1f] tracking-tight">
-                            Formulir Pendaftaran <span className="text-[#4F6DF5]">Calon Siswa</span>
+                            <SplitTextReveal immediate baseDelay={90} stagger={35}>
+                                Formulir Pendaftaran <span className="text-[#4F6DF5]">Calon Siswa</span>
+                            </SplitTextReveal>
                         </h1>
                         {gelombang && (
-                            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#EEF2FF] text-[#4F6DF5] border border-[#4F6DF5]/20 text-xs font-medium mt-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#4F6DF5] animate-pulse" />
-                                <span>Gelombang Aktif: <strong>{gelombang.nama_gelombang} ({gelombang.tahun_ajaran})</strong></span>
-                            </div>
+                            <ScrollReveal immediate variant="scale-up" delay={180}>
+                                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#EEF2FF] text-[#4F6DF5] border border-[#4F6DF5]/20 text-xs font-medium mt-2">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#4F6DF5] animate-pulse" />
+                                    <span>Gelombang Aktif: <strong>{gelombang.nama_gelombang} ({gelombang.tahun_ajaran})</strong></span>
+                                </div>
+                            </ScrollReveal>
                         )}
                     </div>
 
                     {/* Card Container Utama (Desain Bersih & Elegan) */}
+                    <ScrollReveal immediate variant="fade-up" delay={180} distance={18}>
                     <div className="bg-white rounded-3xl border border-[#e2e8f0] shadow-xl shadow-slate-200/50 p-6 sm:p-12">
                         {/* 1. STEPPER INDIKATOR (3 TAHAP DENGAN AKSEN RESMI) */}
                         <div className="max-w-2xl mx-auto mb-10 sm:mb-14">
@@ -456,16 +468,18 @@ export default function Daftar({ gelombang, program_keahlians = [] }) {
 
                                     {/* Tombol Selanjutnya (Standar Tombol Pill Publik) */}
                                     <div className="flex justify-end pt-6">
-                                        <button
-                                            type="button"
-                                            onClick={handleNext}
-                                            className="inline-flex items-center gap-2.5 pl-6 pr-2 py-2.5 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white font-body text-sm font-semibold shadow-lg shadow-[#4F6DF5]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
-                                        >
-                                            <span>Selanjutnya</span>
-                                            <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
-                                                <IconArrowRight size={15} stroke={2.4} />
-                                            </span>
-                                        </button>
+                                        <MagneticWrap strength={0.2}>
+                                            <button
+                                                type="button"
+                                                onClick={handleNext}
+                                                className="inline-flex items-center gap-2.5 pl-6 pr-2 py-2.5 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white font-body text-sm font-semibold shadow-lg shadow-[#4F6DF5]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
+                                            >
+                                                <span>Selanjutnya</span>
+                                                <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
+                                                    <IconArrowRight size={15} stroke={2.4} />
+                                                </span>
+                                            </button>
+                                        </MagneticWrap>
                                     </div>
                                 </div>
                             )}
@@ -630,7 +644,7 @@ export default function Daftar({ gelombang, program_keahlians = [] }) {
 
                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                             {/* File 1: KK */}
-                                            <div className="p-4 rounded-2xl border border-[#e2e8f0] bg-[#F8FAFC] hover:bg-[#EEF2FF]/20 transition-all space-y-2">
+                                            <SpotlightCard className="p-4 rounded-2xl border border-[#e2e8f0] bg-[#F8FAFC] hover:bg-[#EEF2FF]/20 transition-all space-y-2">
                                                 <div className="flex items-center justify-between">
                                                     <span className="text-xs font-bold text-[#1f1f1f]">
                                                         Kartu Keluarga (KK) <span className="text-red-500">*</span>
@@ -665,10 +679,10 @@ export default function Daftar({ gelombang, program_keahlians = [] }) {
                                                         {clientErrors.file_kartu_keluarga || errors.file_kartu_keluarga}
                                                     </p>
                                                 )}
-                                            </div>
+                                            </SpotlightCard>
 
                                             {/* File 2: Akta */}
-                                            <div className="p-4 rounded-2xl border border-[#e2e8f0] bg-[#F8FAFC] hover:bg-[#EEF2FF]/20 transition-all space-y-2">
+                                            <SpotlightCard className="p-4 rounded-2xl border border-[#e2e8f0] bg-[#F8FAFC] hover:bg-[#EEF2FF]/20 transition-all space-y-2">
                                                 <div className="flex items-center justify-between">
                                                     <span className="text-xs font-bold text-[#1f1f1f]">
                                                         Akta Kelahiran <span className="text-slate-400 text-[11px] font-normal">(Opsional)</span>
@@ -698,10 +712,10 @@ export default function Daftar({ gelombang, program_keahlians = [] }) {
                                                         </span>
                                                     </div>
                                                 </label>
-                                            </div>
+                                            </SpotlightCard>
 
                                             {/* File 3: Ijazah / SKL */}
-                                            <div className="p-4 rounded-2xl border border-[#e2e8f0] bg-[#F8FAFC] hover:bg-[#EEF2FF]/20 transition-all space-y-2">
+                                            <SpotlightCard className="p-4 rounded-2xl border border-[#e2e8f0] bg-[#F8FAFC] hover:bg-[#EEF2FF]/20 transition-all space-y-2">
                                                 <div className="flex items-center justify-between">
                                                     <span className="text-xs font-bold text-[#1f1f1f]">
                                                         Ijazah / SKL <span className="text-slate-400 text-[11px] font-normal">(Opsional)</span>
@@ -731,7 +745,7 @@ export default function Daftar({ gelombang, program_keahlians = [] }) {
                                                         </span>
                                                     </div>
                                                 </label>
-                                            </div>
+                                            </SpotlightCard>
                                         </div>
                                     </div>
 
@@ -746,16 +760,18 @@ export default function Daftar({ gelombang, program_keahlians = [] }) {
                                             <span>Kembali</span>
                                         </button>
 
-                                        <button
-                                            type="button"
-                                            onClick={handleNext}
-                                            className="inline-flex items-center gap-2.5 pl-6 pr-2 py-2.5 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white font-body text-sm font-semibold shadow-lg shadow-[#4F6DF5]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
-                                        >
-                                            <span>Selanjutnya</span>
-                                            <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
-                                                <IconArrowRight size={15} stroke={2.4} />
-                                            </span>
-                                        </button>
+                                        <MagneticWrap strength={0.2}>
+                                            <button
+                                                type="button"
+                                                onClick={handleNext}
+                                                className="inline-flex items-center gap-2.5 pl-6 pr-2 py-2.5 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white font-body text-sm font-semibold shadow-lg shadow-[#4F6DF5]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
+                                            >
+                                                <span>Selanjutnya</span>
+                                                <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
+                                                    <IconArrowRight size={15} stroke={2.4} />
+                                                </span>
+                                            </button>
+                                        </MagneticWrap>
                                     </div>
                                 </div>
                             )}
@@ -1066,21 +1082,24 @@ export default function Daftar({ gelombang, program_keahlians = [] }) {
                                             <span>Kembali</span>
                                         </button>
 
-                                        <button
-                                            type="submit"
-                                            disabled={processing}
-                                            className="inline-flex items-center gap-2.5 pl-6 pr-2 py-2.5 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] active:bg-[#3B5BDB] text-white font-body text-sm font-semibold shadow-lg shadow-[#4F6DF5]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-                                        >
-                                            <span>{processing ? 'Menyimpan Pendaftaran...' : 'Kirim Pendaftaran'}</span>
-                                            <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
-                                                <IconArrowRight size={15} stroke={2.4} />
-                                            </span>
-                                        </button>
+                                        <MagneticWrap strength={0.2}>
+                                            <button
+                                                type="submit"
+                                                disabled={processing}
+                                                className="inline-flex items-center gap-2.5 pl-6 pr-2 py-2.5 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] active:bg-[#3B5BDB] text-white font-body text-sm font-semibold shadow-lg shadow-[#4F6DF5]/30 hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                                            >
+                                                <span>{processing ? 'Menyimpan Pendaftaran...' : 'Kirim Pendaftaran'}</span>
+                                                <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
+                                                    <IconArrowRight size={15} stroke={2.4} />
+                                                </span>
+                                            </button>
+                                        </MagneticWrap>
                                     </div>
                                 </div>
                             )}
                         </form>
                     </div>
+                    </ScrollReveal>
                 </div>
             </div>
         </PublicLayout>

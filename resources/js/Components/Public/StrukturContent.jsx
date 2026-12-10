@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { renderHeroTitle } from '@/Utils/textHighlight';
+import ScrollReveal, {
+    MagneticWrap,
+    SplitTextReveal,
+} from '@/Components/Public/ScrollReveal';
 import {
     IconDownload,
     IconMaximize,
@@ -102,27 +106,33 @@ export default function StrukturContent({
                             isMobilePreview ? '' : 'sm:px-6'
                         } text-center space-y-3`}
                     >
-                        <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
-                            Profil Sekolah
-                        </span>
+                        <ScrollReveal variant="fade-in" immediate delay={40}>
+                            <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                                Profil Sekolah
+                            </span>
+                        </ScrollReveal>
                         <h1
                             className={`font-heading text-3xl ${
                                 isMobilePreview ? '' : 'sm:text-4xl lg:text-[40px]'
                             } font-extrabold text-[#1f1f1f] tracking-tight leading-tight`}
                         >
-                            {renderHighlightedTitle(judulTampil, [
-                                'Struktur Organisasi',
-                                'Organisasi',
-                                'Struktur',
-                            ])}
+                            <SplitTextReveal immediate baseDelay={80} stagger={42} duration={750}>
+                                {renderHighlightedTitle(judulTampil, [
+                                    'Struktur Organisasi',
+                                    'Organisasi',
+                                    'Struktur',
+                                ])}
+                            </SplitTextReveal>
                         </h1>
-                        <p
-                            className={`font-body text-sm ${
-                                isMobilePreview ? '' : 'sm:text-base'
-                            } text-[#525252] max-w-2xl mx-auto leading-relaxed whitespace-pre-line`}
-                        >
-                            {subjudulTampil}
-                        </p>
+                        <ScrollReveal variant="blur-up" immediate delay={180}>
+                            <p
+                                className={`font-body text-sm ${
+                                    isMobilePreview ? '' : 'sm:text-base'
+                                } text-[#525252] max-w-2xl mx-auto leading-relaxed whitespace-pre-line`}
+                            >
+                                {subjudulTampil}
+                            </p>
+                        </ScrollReveal>
                     </div>
                 </section>
 
@@ -131,7 +141,7 @@ export default function StrukturContent({
                     <div className={`max-w-screen-2xl mx-auto px-4 ${isMobilePreview ? '' : 'sm:px-6 lg:px-10'}`}>
                         <div className="max-w-6xl mx-auto">
                             {baganSrc && (
-                                <div className={`flex items-center justify-end gap-2.5 ${isMobilePreview ? 'mb-3' : 'mb-3.5 sm:mb-4'}`}>
+                                <ScrollReveal variant="fade-up" immediate delay={220} className={`flex items-center justify-end gap-2.5 ${isMobilePreview ? 'mb-3' : 'mb-3.5 sm:mb-4'}`}>
                                     <button
                                         type="button"
                                         onClick={openLightbox}
@@ -140,20 +150,26 @@ export default function StrukturContent({
                                         <IconMaximize size={15} />
                                         <span>Perbesar</span>
                                     </button>
-                                    <a
-                                        href={baganSrc}
-                                        download
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-stroke-card hover:border-[#4F6DF5]/50 bg-white text-[#525252] hover:text-[#4F6DF5] shadow-xs font-body text-xs font-semibold transition-colors"
-                                    >
-                                        <IconDownload size={15} />
-                                        <span>Unduh</span>
-                                    </a>
-                                </div>
+                                    <MagneticWrap strength={0.18}>
+                                        <a
+                                            href={baganSrc}
+                                            download
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-stroke-card hover:border-[#4F6DF5]/50 bg-white text-[#525252] hover:text-[#4F6DF5] shadow-xs font-body text-xs font-semibold transition-colors"
+                                        >
+                                            <IconDownload size={15} />
+                                            <span>Unduh</span>
+                                        </a>
+                                    </MagneticWrap>
+                                </ScrollReveal>
                             )}
 
-                            <div
+                            <ScrollReveal
+                                variant="curtain-up"
+                                immediate
+                                delay={260}
+                                duration={900}
                                 className={`rounded-2xl ${
                                     isMobilePreview ? '' : 'sm:rounded-3xl'
                                 } bg-[#F4F5F7] border border-slate-200/70 overflow-hidden`}
@@ -199,7 +215,7 @@ export default function StrukturContent({
                                         </p>
                                     </div>
                                 )}
-                            </div>
+                            </ScrollReveal>
                         </div>
                     </div>
                 </section>

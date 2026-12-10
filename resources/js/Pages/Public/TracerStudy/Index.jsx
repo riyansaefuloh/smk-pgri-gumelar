@@ -2,6 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useForm } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import ScrollReveal, {
+    MagneticWrap,
+    SplitTextReveal,
+    SpotlightCard,
+} from '@/Components/Public/ScrollReveal';
 import { renderHeroTitle } from '@/Utils/textHighlight';
 import {
     IconArrowLeft,
@@ -842,26 +847,45 @@ export default function TracerStudyIndex({
                             {/* SISI KIRI: JUDUL & DESKRIPSI HALAMAN */}
                             <div className="lg:col-span-6 space-y-5 text-left">
                                 <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#252525] leading-tight font-heading">
-                                    {renderHeroTitle(judulHalaman, ['Tracer Study'], 'text-[#4F6DF5]')}
+                                    <SplitTextReveal immediate baseDelay={60} stagger={45}>
+                                        {renderHeroTitle(judulHalaman, ['Tracer Study'], 'text-[#4F6DF5]')}
+                                    </SplitTextReveal>
                                 </h1>
 
-                                <p className="font-body text-sm sm:text-base text-[rgba(37,37,37,0.7)] leading-relaxed max-w-xl">
-                                    {subjudulHalaman}
-                                </p>
+                                <ScrollReveal variant="blur-up" delay={150} immediate>
+                                    <p className="font-body text-sm sm:text-base text-[rgba(37,37,37,0.7)] leading-relaxed max-w-xl">
+                                        {subjudulHalaman}
+                                    </p>
+                                </ScrollReveal>
                             </div>
 
                             {/* SISI KANAN: KARTU KODE ALUMNI (RINGKAS) / STEPPER 3 LANGKAH */}
                             <div className="lg:col-span-6 flex justify-center lg:justify-end">
-                                <div
-                                    style={{
-                                        maxWidth: unlockedCode && !showSuccess ? '33rem' : '24rem',
-                                    }}
-                                    className={`bg-white border border-slate-200/80 shadow-[0_14px_45px_-12px_rgba(15,23,42,0.12)] w-full ${
-                                        unlockedCode && !showSuccess
-                                            ? 'rounded-3xl p-6 sm:p-8'
-                                            : 'rounded-2xl p-5 sm:p-6'
-                                    }`}
+                                <ScrollReveal
+                                    variant="scale-up"
+                                    delay={160}
+                                    immediate
+                                    className="w-full flex justify-center lg:justify-end"
                                 >
+                                    <div
+                                        style={{
+                                            maxWidth: unlockedCode && !showSuccess ? '33rem' : '24rem',
+                                        }}
+                                        className="w-full"
+                                    >
+                                        <SpotlightCard
+                                            className={`w-full ${
+                                                unlockedCode && !showSuccess ? 'rounded-3xl' : 'rounded-2xl'
+                                            }`}
+                                            color="rgba(79, 109, 245, 0.06)"
+                                        >
+                                            <div
+                                                className={`bg-white border border-slate-200/80 shadow-[0_14px_45px_-12px_rgba(15,23,42,0.12)] w-full ${
+                                                    unlockedCode && !showSuccess
+                                                        ? 'rounded-3xl p-6 sm:p-8'
+                                                        : 'rounded-2xl p-5 sm:p-6'
+                                                }`}
+                                            >
                                     {showSuccess ? (
                                         /* KONFIRMASI BERHASIL MENGISI */
                                         <div className="py-4 text-center space-y-4">
@@ -887,13 +911,15 @@ export default function TracerStudyIndex({
                                                 >
                                                     Selesai &amp; Tutup
                                                 </button>
-                                                <Link
-                                                    href="/"
-                                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white text-xs font-semibold font-body shadow-md shadow-[#4F6DF5]/25 transition"
-                                                >
-                                                    <IconHome size={14} />
-                                                    <span>Ke Beranda</span>
-                                                </Link>
+                                                <MagneticWrap strength={0.18}>
+                                                    <Link
+                                                        href="/"
+                                                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white text-xs font-semibold font-body shadow-md shadow-[#4F6DF5]/25 transition"
+                                                    >
+                                                        <IconHome size={14} />
+                                                        <span>Ke Beranda</span>
+                                                    </Link>
+                                                </MagneticWrap>
                                             </div>
                                         </div>
                                     ) : !unlockedCode ? (
@@ -949,18 +975,20 @@ export default function TracerStudyIndex({
                                                     )}
                                                 </div>
 
-                                                <button
-                                                    type="submit"
-                                                    disabled={passkeyForm.processing}
-                                                    className="w-full h-10 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-[#4F6DF5] hover:bg-[#3B5BDB] disabled:opacity-60 text-white font-body text-xs sm:text-sm font-semibold shadow-md shadow-[#4F6DF5]/25 transition-all cursor-pointer"
-                                                >
-                                                    <span>
-                                                        {passkeyForm.processing ? 'Memeriksa...' : 'Lanjut Isi Kuesioner'}
-                                                    </span>
-                                                    <span className="w-5 h-5 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
-                                                        <IconArrowRight size={12} stroke={2.4} />
-                                                    </span>
-                                                </button>
+                                                <MagneticWrap strength={0.14} className="w-full">
+                                                    <button
+                                                        type="submit"
+                                                        disabled={passkeyForm.processing}
+                                                        className="w-full h-10 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-[#4F6DF5] hover:bg-[#3B5BDB] disabled:opacity-60 text-white font-body text-xs sm:text-sm font-semibold shadow-md shadow-[#4F6DF5]/25 transition-all cursor-pointer"
+                                                    >
+                                                        <span>
+                                                            {passkeyForm.processing ? 'Memeriksa...' : 'Lanjut Isi Kuesioner'}
+                                                        </span>
+                                                        <span className="w-5 h-5 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
+                                                            <IconArrowRight size={12} stroke={2.4} />
+                                                        </span>
+                                                    </button>
+                                                </MagneticWrap>
                                             </form>
 
                                             <p className="font-body text-[11px] text-center text-slate-400">
@@ -1532,25 +1560,30 @@ export default function TracerStudyIndex({
                                                                 <span>Kembali</span>
                                                             </button>
 
-                                                            <button
-                                                                type="submit"
-                                                                disabled={tracerForm.processing}
-                                                                className="inline-flex items-center gap-2.5 pl-6 pr-3 py-2.5 rounded-xl bg-[#4F6DF5] hover:bg-[#3B5BDB] disabled:opacity-60 text-white font-body text-sm font-semibold shadow-md shadow-[#4F6DF5]/25 transition cursor-pointer"
-                                                            >
-                                                                <span>
-                                                                    {tracerForm.processing ? 'Mengirim...' : 'Kirim Data'}
-                                                                </span>
-                                                                <span className="w-5 h-5 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
-                                                                    <IconArrowRight size={13} stroke={2.4} />
-                                                                </span>
-                                                            </button>
+                                                            <MagneticWrap strength={0.18}>
+                                                                <button
+                                                                    type="submit"
+                                                                    disabled={tracerForm.processing}
+                                                                    className="inline-flex items-center gap-2.5 pl-6 pr-3 py-2.5 rounded-xl bg-[#4F6DF5] hover:bg-[#3B5BDB] disabled:opacity-60 text-white font-body text-sm font-semibold shadow-md shadow-[#4F6DF5]/25 transition cursor-pointer"
+                                                                >
+                                                                    <span>
+                                                                        {tracerForm.processing ? 'Mengirim...' : 'Kirim Data'}
+                                                                    </span>
+                                                                    <span className="w-5 h-5 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
+                                                                        <IconArrowRight size={13} stroke={2.4} />
+                                                                    </span>
+                                                                </button>
+                                                            </MagneticWrap>
                                                         </div>
                                                     </div>
                                                 )}
                                             </form>
                                         </div>
                                     )}
-                                </div>
+                                            </div>
+                                        </SpotlightCard>
+                                    </div>
+                                </ScrollReveal>
                             </div>
                         </div>
                     </div>
@@ -1560,27 +1593,35 @@ export default function TracerStudyIndex({
                 <section className="py-16 lg:py-24 bg-white overflow-hidden">
                     <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10">
                         <div className="text-center max-w-2xl mx-auto space-y-3">
-                            <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
-                                Suara Alumni
-                            </span>
+                            <ScrollReveal variant="fade-in" delay={40}>
+                                <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                                    Suara Alumni
+                                </span>
+                            </ScrollReveal>
                             <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1f1f1f] tracking-tight">
-                                {renderHeroTitle(
-                                    judulTestimoni,
-                                    ['Pengalaman', 'Inspirasi'],
-                                    'text-[#4F6DF5]'
-                                )}
+                                <SplitTextReveal baseDelay={80} stagger={45}>
+                                    {renderHeroTitle(
+                                        judulTestimoni,
+                                        ['Pengalaman', 'Inspirasi'],
+                                        'text-[#4F6DF5]'
+                                    )}
+                                </SplitTextReveal>
                             </h2>
                             {subjudulTestimoni && (
-                                <p className="font-body text-sm sm:text-base text-[#525252] leading-relaxed">
-                                    {subjudulTestimoni}
-                                </p>
+                                <ScrollReveal variant="blur-up" delay={160}>
+                                    <p className="font-body text-sm sm:text-base text-[#525252] leading-relaxed">
+                                        {subjudulTestimoni}
+                                    </p>
+                                </ScrollReveal>
                             )}
                         </div>
 
                         {totalTestimoni === 0 && (
-                            <div className="mt-10 rounded-2xl border border-dashed border-stroke-card bg-[#F8FAFC] p-8 text-center text-sm text-[#525252]">
-                                Belum ada testimoni alumni yang ditampilkan. Alumni dapat menyertakan cerita pengalamannya saat mengisi Tracer Study di atas.
-                            </div>
+                            <ScrollReveal variant="scale-up" delay={120}>
+                                <div className="mt-10 rounded-2xl border border-dashed border-stroke-card bg-[#F8FAFC] p-8 text-center text-sm text-[#525252]">
+                                    Belum ada testimoni alumni yang ditampilkan. Alumni dapat menyertakan cerita pengalamannya saat mengisi Tracer Study di atas.
+                                </div>
+                            </ScrollReveal>
                         )}
                     </div>
 

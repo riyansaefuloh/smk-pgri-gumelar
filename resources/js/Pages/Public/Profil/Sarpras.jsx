@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { renderHeroTitle } from '@/Utils/textHighlight';
+import ScrollReveal, { SplitTextReveal, SpotlightCard } from '@/Components/Public/ScrollReveal';
 import { IconBuilding, IconSearch, IconX } from '@tabler/icons-react';
 
 /**
@@ -152,23 +153,29 @@ export default function Sarpras({ sarpras = [], header = null }) {
                 {/* HEADER HALAMAN */}
                 <section className="pt-14 pb-10 lg:pt-16 lg:pb-12 bg-white">
                     <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-3">
-                        <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
-                            Profil Sekolah
-                        </span>
+                        <ScrollReveal variant="fade-in" immediate delay={40}>
+                            <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                                Profil Sekolah
+                            </span>
+                        </ScrollReveal>
                         <h1 className="font-heading text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-[#1f1f1f] tracking-tight leading-tight">
-                            {renderHighlightedTitle(judulTampil, [
-                                'Prasarana',
-                                'Fasilitas',
-                                'Sarana',
-                            ])}
+                            <SplitTextReveal immediate baseDelay={80} stagger={42} duration={750}>
+                                {renderHighlightedTitle(judulTampil, [
+                                    'Prasarana',
+                                    'Fasilitas',
+                                    'Sarana',
+                                ])}
+                            </SplitTextReveal>
                         </h1>
-                        <p className="font-body text-sm sm:text-base text-[#525252] max-w-2xl mx-auto leading-relaxed whitespace-pre-line">
-                            {subjudulTampil}
-                        </p>
+                        <ScrollReveal variant="blur-up" immediate delay={180}>
+                            <p className="font-body text-sm sm:text-base text-[#525252] max-w-2xl mx-auto leading-relaxed whitespace-pre-line">
+                                {subjudulTampil}
+                            </p>
+                        </ScrollReveal>
 
                         {/* PENCARIAN & FILTER KATEGORI */}
                         {daftarSarpras.length > 0 && (
-                            <div className="pt-5 space-y-4">
+                            <ScrollReveal variant="fade-up" immediate delay={240} className="pt-5 space-y-4">
                                 <div className="max-w-xl mx-auto flex items-center gap-2.5 bg-white px-4 py-2.5 rounded-full border border-slate-200/90 shadow-xs focus-within:border-[#4F6DF5] focus-within:ring-2 focus-within:ring-[#4F6DF5]/20 transition-all">
                                     <IconSearch size={18} className="text-[#4F6DF5] shrink-0" />
                                     <input
@@ -222,7 +229,7 @@ export default function Sarpras({ sarpras = [], header = null }) {
                                         })}
                                     </div>
                                 )}
-                            </div>
+                            </ScrollReveal>
                         )}
                     </div>
                 </section>
@@ -266,11 +273,20 @@ export default function Sarpras({ sarpras = [], header = null }) {
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
                                 {filteredSarpras.map((item, idx) => (
-                                    <SarprasCard
+                                    <ScrollReveal
                                         key={item.id || idx}
-                                        item={item}
-                                        onSelect={setPreviewItem}
-                                    />
+                                        variant="tilt-up"
+                                        delay={(idx % 3) * 85}
+                                        duration={750}
+                                        className="h-full"
+                                    >
+                                        <SpotlightCard className="h-full rounded-3xl">
+                                            <SarprasCard
+                                                item={item}
+                                                onSelect={setPreviewItem}
+                                            />
+                                        </SpotlightCard>
+                                    </ScrollReveal>
                                 ))}
                             </div>
                         )}

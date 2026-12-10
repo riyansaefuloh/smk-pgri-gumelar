@@ -3,6 +3,7 @@ import { Head } from '@inertiajs/react';
 import { IconArrowsMoveVertical } from '@tabler/icons-react';
 import Navbar from '@/Components/Navbar';
 import Footer from '@/Components/Footer';
+import { ScrollProgressBar } from '@/Components/Public/ScrollReveal';
 
 export default function PublicLayout({
     children,
@@ -97,6 +98,7 @@ export default function PublicLayout({
 
     return (
         <div className="min-h-screen flex flex-col overflow-x-clip bg-pub-surface text-content-primary antialiased font-body selection:bg-pub-primary selection:text-white">
+            <ScrollProgressBar />
             <Head>
                 <title>{title ? `${title} - SMK PGRI Gumelar` : 'SMK PGRI Gumelar'}</title>
                 <meta

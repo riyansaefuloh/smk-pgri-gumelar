@@ -5,6 +5,11 @@ import {
     IconBuilding,
 } from '@tabler/icons-react';
 import { renderHeroTitle } from '@/Utils/textHighlight';
+import ScrollReveal, {
+    ParallaxBox,
+    SplitTextReveal,
+    TiltCard,
+} from '@/Components/Public/ScrollReveal';
 
 /**
  * Sorot kata dari tag {kata} CMS atau fallback kata kunci dengan warna #4F6DF5.
@@ -87,47 +92,62 @@ export default function SejarahContent({
                     >
                         <div className={`${isMobilePreview ? '' : 'lg:col-span-6'} space-y-5`}>
                             <div className="space-y-3">
-                                <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
-                                    {eyebrowTampil}
-                                </span>
+                                <ScrollReveal variant="blur-up" immediate delay={40}>
+                                    <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                                        {eyebrowTampil}
+                                    </span>
+                                </ScrollReveal>
 
                                 <h1
                                     className={`font-heading text-3xl ${
                                         isMobilePreview ? '' : 'sm:text-4xl lg:text-[40px]'
                                     } font-extrabold text-[#1f1f1f] tracking-tight leading-[1.2]`}
                                 >
-                                    {renderHighlightedTitle(judulTampil, [
-                                        'Satu Atap',
-                                        'Gedung Sendiri',
-                                    ])}
+                                    <SplitTextReveal immediate baseDelay={90} stagger={40}>
+                                        {renderHighlightedTitle(judulTampil, [
+                                            'Satu Atap',
+                                            'Gedung Sendiri',
+                                        ])}
+                                    </SplitTextReveal>
                                 </h1>
                             </div>
 
-                            <div
-                                className={`font-body text-sm ${
-                                    isMobilePreview ? '' : 'sm:text-[15px]'
-                                } text-[#525252] leading-relaxed whitespace-pre-line`}
-                            >
-                                {data.deskripsi_sejarah}
-                            </div>
+                            <ScrollReveal variant="fade-up" immediate delay={200}>
+                                <div
+                                    className={`font-body text-sm ${
+                                        isMobilePreview ? '' : 'sm:text-[15px]'
+                                    } text-[#525252] leading-relaxed whitespace-pre-line`}
+                                >
+                                    {data.deskripsi_sejarah}
+                                </div>
+                            </ScrollReveal>
                         </div>
 
-                        <div className={isMobilePreview ? '' : 'lg:col-span-6'}>
-                            <div
-                                className={`rounded-2xl ${
-                                    isMobilePreview
-                                        ? 'h-[260px]'
-                                        : 'sm:rounded-3xl h-[260px] sm:h-[360px] lg:h-[460px] xl:h-[500px]'
-                                } overflow-hidden bg-[#F8FAFC]`}
-                            >
-                                {data.foto_sekolah && !imgFailed ? (
-                                    <img
-                                        src={data.foto_sekolah}
-                                        alt={judulTampil}
-                                        className="w-full h-full object-cover"
-                                        onError={() => setImgFailed(true)}
-                                    />
-                                ) : (
+                        <ScrollReveal
+                            variant="curtain-up"
+                            immediate
+                            delay={180}
+                            duration={900}
+                            className={isMobilePreview ? '' : 'lg:col-span-6'}
+                        >
+                            <TiltCard maxTilt={3}>
+                                <div
+                                    className={`rounded-2xl ${
+                                        isMobilePreview
+                                            ? 'h-[260px]'
+                                            : 'sm:rounded-3xl h-[260px] sm:h-[360px] lg:h-[460px] xl:h-[500px]'
+                                    } overflow-hidden bg-[#F8FAFC]`}
+                                >
+                                    {data.foto_sekolah && !imgFailed ? (
+                                        <ParallaxBox speed={0.1} className="w-full h-full">
+                                            <img
+                                                src={data.foto_sekolah}
+                                                alt={judulTampil}
+                                                className="w-full h-full object-cover"
+                                                onError={() => setImgFailed(true)}
+                                            />
+                                        </ParallaxBox>
+                                    ) : (
                                     <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-3">
                                         <div className="w-16 h-16 rounded-full bg-[#EEF2FF] text-[#4F6DF5] flex items-center justify-center">
                                             <IconBuilding size={32} stroke={1.6} />
@@ -140,8 +160,9 @@ export default function SejarahContent({
                                         </p>
                                     </div>
                                 )}
-                            </div>
-                        </div>
+                                </div>
+                            </TiltCard>
+                        </ScrollReveal>
                     </div>
                 </div>
             </section>
@@ -163,6 +184,7 @@ export default function SejarahContent({
                                 : 'py-16 lg:py-20 lg:min-h-[min(calc(100vh-5rem),880px)]'
                         } bg-[#F8FAFC] border-t border-stroke-card overflow-hidden flex flex-col justify-center`}
                     >
+                        <ScrollReveal variant="fade-up" duration={700}>
                         <div className={`w-full max-w-screen-2xl mx-auto px-4 ${isMobilePreview ? '' : 'sm:px-6 lg:px-10'}`}>
                             <div className="space-y-2">
                                 <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
@@ -305,6 +327,7 @@ export default function SejarahContent({
                                 )}
                             </div>
                         </div>
+                        </ScrollReveal>
                     </section>
                 );
             })()}

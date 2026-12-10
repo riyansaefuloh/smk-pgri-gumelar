@@ -1,6 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { renderHeroTitle, renderKeywordTitle } from '@/Utils/textHighlight';
+import ScrollReveal, {
+    MagneticWrap,
+    ParallaxBox,
+    SplitTextReveal,
+    SpotlightCard,
+} from '@/Components/Public/ScrollReveal';
 import {
     IconArrowRight,
     IconCalendar,
@@ -373,12 +379,14 @@ export default function SpmbContent({
                 } flex items-center justify-center overflow-hidden bg-slate-950 text-white`}
             >
                 {!heroImgFailed ? (
-                    <img
-                        src={heroImage}
-                        alt="PPDB SMK PGRI Gumelar"
-                        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
-                        onError={() => setHeroImgFailed(true)}
-                    />
+                    <ParallaxBox speed={0.14} className="absolute inset-0 pointer-events-none">
+                        <img
+                            src={heroImage}
+                            alt="PPDB SMK PGRI Gumelar"
+                            className="w-full h-full object-cover object-center pointer-events-none"
+                            onError={() => setHeroImgFailed(true)}
+                        />
+                    </ParallaxBox>
                 ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-950" />
                 )}
@@ -393,62 +401,70 @@ export default function SpmbContent({
                     <h1
                         className={`font-heading text-3xl ${
                             isMobilePreview ? '' : 'sm:text-5xl lg:text-[54px]'
-                        } font-extrabold tracking-tight leading-[1.18] text-white drop-shadow-xs`}
+                        } font-extrabold tracking-tight leading-[1.22] text-white drop-shadow-xs`}
                     >
-                        {renderHighlightedTitle(
-                            halaman?.judul_hero_spmb,
-                            'Wujudkan {Masa} {Depanmu} Bersama SMK PGRI Gumelar',
-                            ['Masa Depanmu', 'Masa Depan'],
-                            'text-[#4F6DF5]'
-                        )}
+                        <SplitTextReveal immediate baseDelay={80} stagger={45} duration={850}>
+                            {renderHighlightedTitle(
+                                halaman?.judul_hero_spmb,
+                                'Wujudkan {Masa} {Depanmu} Bersama SMK PGRI Gumelar',
+                                ['Masa Depanmu', 'Masa Depan'],
+                                'text-[#4F6DF5]'
+                            )}
+                        </SplitTextReveal>
                     </h1>
 
-                    <p
-                        className={`font-body text-sm ${
-                            isMobilePreview ? '' : 'sm:text-base'
-                        } text-white/95 max-w-2xl mx-auto leading-relaxed whitespace-pre-line font-normal`}
-                    >
-                        {halaman?.subjudul_hero_spmb ||
-                            'Saatnya mengembangkan potensi, mengasah keterampilan, dan mempersiapkan diri menghadapi dunia kerja. Bergabunglah bersama SMK PGRI Gumelar dan mulai perjalananmu menuju masa depan yang lebih baik.'}
-                    </p>
+                    <ScrollReveal immediate variant="blur-up" delay={200} duration={750}>
+                        <p
+                            className={`font-body text-sm ${
+                                isMobilePreview ? '' : 'sm:text-base'
+                            } text-white/95 max-w-2xl mx-auto leading-relaxed whitespace-pre-line font-normal`}
+                        >
+                            {halaman?.subjudul_hero_spmb ||
+                                'Saatnya mengembangkan potensi, mengasah keterampilan, dan mempersiapkan diri menghadapi dunia kerja. Bergabunglah bersama SMK PGRI Gumelar dan mulai perjalananmu menuju masa depan yang lebih baik.'}
+                        </p>
+                    </ScrollReveal>
 
-                    <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
-                        {preview ? (
-                            <>
-                                <span className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-body text-sm font-semibold bg-blue-600 text-white shadow-lg shadow-blue-600/30">
-                                    <span>Daftar Sekarang</span>
-                                    <span className="w-4 h-4 rounded-full bg-white/25 flex items-center justify-center">
-                                        <IconArrowRight size={11} />
+                    <ScrollReveal immediate variant="fade-up" delay={320} duration={700}>
+                        <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+                            {preview ? (
+                                <>
+                                    <span className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-body text-sm font-semibold bg-blue-600 text-white shadow-lg shadow-blue-600/30">
+                                        <span>Daftar Sekarang</span>
+                                        <span className="w-4 h-4 rounded-full bg-white/25 flex items-center justify-center">
+                                            <IconArrowRight size={11} />
+                                        </span>
                                     </span>
-                                </span>
-                                <span className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-body text-sm font-medium bg-slate-900/60 text-white border border-white/25 backdrop-blur-xs">
-                                    <IconSearch size={15} className="text-blue-400" />
-                                    <span>Status Pendaftaran</span>
-                                </span>
-                            </>
-                        ) : (
-                            <>
-                                <Link
-                                    href="/spmb/daftar"
-                                    onClick={onDaftarClick}
-                                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-body text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
-                                >
-                                    <span>Daftar Sekarang</span>
-                                    <span className="w-4 h-4 rounded-full bg-white/25 flex items-center justify-center">
-                                        <IconArrowRight size={11} />
+                                    <span className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-body text-sm font-medium bg-slate-900/60 text-white border border-white/25 backdrop-blur-xs">
+                                        <IconSearch size={15} className="text-blue-400" />
+                                        <span>Status Pendaftaran</span>
                                     </span>
-                                </Link>
+                                </>
+                            ) : (
+                                <>
+                                    <MagneticWrap>
+                                        <Link
+                                            href="/spmb/daftar"
+                                            onClick={onDaftarClick}
+                                            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-body text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+                                        >
+                                            <span>Daftar Sekarang</span>
+                                            <span className="w-4 h-4 rounded-full bg-white/25 flex items-center justify-center">
+                                                <IconArrowRight size={11} />
+                                            </span>
+                                        </Link>
+                                    </MagneticWrap>
 
-                                <Link
-                                    href="/spmb/cek-status"
-                                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-body text-sm font-medium bg-slate-900/60 hover:bg-slate-900/80 text-white border border-white/25 backdrop-blur-xs transition-all duration-200"
-                                >
-                                    <IconSearch size={15} className="text-blue-400" />
-                                    <span>Status Pendaftaran</span>
-                                </Link>
-                            </>
-                        )}
-                    </div>
+                                    <Link
+                                        href="/spmb/cek-status"
+                                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-body text-sm font-medium bg-slate-900/60 hover:bg-slate-900/80 text-white border border-white/25 backdrop-blur-xs transition-all duration-200"
+                                    >
+                                        <IconSearch size={15} className="text-blue-400" />
+                                        <span>Status Pendaftaran</span>
+                                    </Link>
+                                </>
+                            )}
+                        </div>
+                    </ScrollReveal>
                 </div>
             </section>
 
@@ -464,29 +480,35 @@ export default function SpmbContent({
                                 isMobilePreview ? '' : 'sm:text-4xl lg:text-[40px]'
                             } font-bold text-[#252525] leading-tight tracking-tight`}
                         >
-                            {renderHighlightedTitle(
-                                halaman?.judul_biaya,
-                                'Informasi {Biaya} Pendidikan yang {Transparan}',
-                                ['Biaya', 'Transparan'],
-                                'text-[#4F6BED]'
-                            )}
+                            <SplitTextReveal baseDelay={40} stagger={42} duration={750}>
+                                {renderHighlightedTitle(
+                                    halaman?.judul_biaya,
+                                    'Informasi {Biaya} Pendidikan yang {Transparan}',
+                                    ['Biaya', 'Transparan'],
+                                    'text-[#4F6BED]'
+                                )}
+                            </SplitTextReveal>
                         </h2>
-                        <p
-                            className={`font-body text-sm ${
-                                isMobilePreview ? '' : 'sm:text-base'
-                            } text-[rgba(37,37,37,0.7)] leading-relaxed`}
-                        >
-                            {halaman?.subjudul_biaya ||
-                                'Berikut adalah rincian biaya yang perlu disiapkan untuk mengikuti pendidikan di SMK PGRI Gumelar. Informasi ini membantu kamu dan orang tua dalam mempersiapkan kebutuhan pendidikan dengan lebih baik.'}
-                        </p>
+                        <ScrollReveal variant="blur-up" delay={120}>
+                            <p
+                                className={`font-body text-sm ${
+                                    isMobilePreview ? '' : 'sm:text-base'
+                                } text-[rgba(37,37,37,0.7)] leading-relaxed`}
+                            >
+                                {halaman?.subjudul_biaya ||
+                                    'Berikut adalah rincian biaya yang perlu disiapkan untuk mengikuti pendidikan di SMK PGRI Gumelar. Informasi ini membantu kamu dan orang tua dalam mempersiapkan kebutuhan pendidikan dengan lebih baik.'}
+                            </p>
+                        </ScrollReveal>
                     </div>
 
                     {/* Kartu Tabel Biaya */}
-                    <div
-                        className={`mt-12 bg-white rounded-3xl border border-slate-200/80 shadow-xs ${
-                            isMobilePreview ? 'p-4' : 'p-6 sm:p-10'
-                        } text-left`}
-                    >
+                    <ScrollReveal variant="fade-up" delay={140} duration={800}>
+                        <SpotlightCard className="mt-12 rounded-3xl">
+                            <div
+                                className={`bg-white rounded-3xl border border-slate-200/80 shadow-xs ${
+                                    isMobilePreview ? 'p-4' : 'p-6 sm:p-10'
+                                } text-left`}
+                            >
                         <div className="overflow-x-auto rounded-xl">
                             <table className={`w-full text-xs ${isMobilePreview ? '' : 'sm:text-sm'}`}>
                                 <thead>
@@ -525,28 +547,32 @@ export default function SpmbContent({
                         </div>
 
                         {/* Kotak Informasi Peringatan Kebijakan */}
-                        <div
-                            className={`mt-6 rounded-2xl bg-[#EEF2FF] ${
-                                isMobilePreview ? 'p-4' : 'p-4 sm:p-5'
-                            } flex items-center gap-4 text-left`}
-                        >
-                            <span className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
-                                i
-                            </span>
-                            <div>
-                                <p className={`text-xs ${isMobilePreview ? '' : 'sm:text-sm'} font-bold text-blue-600`}>
-                                    Nominal biaya dapat berubah sesuai dengan kebijakan sekolah.
-                                </p>
-                                <p
-                                    className={`text-[11px] ${
-                                        isMobilePreview ? '' : 'sm:text-xs'
-                                    } text-slate-600 mt-0.5 leading-relaxed`}
-                                >
-                                    Untuk informasi terbaru dan lebih detail, silakan unduh brosur PPDB atau hubungi panitia PPDB.
-                                </p>
+                        <ScrollReveal variant="fade-up" delay={180}>
+                            <div
+                                className={`mt-6 rounded-2xl bg-[#EEF2FF] ${
+                                    isMobilePreview ? 'p-4' : 'p-4 sm:p-5'
+                                } flex items-center gap-4 text-left`}
+                            >
+                                <span className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+                                    i
+                                </span>
+                                <div>
+                                    <p className={`text-xs ${isMobilePreview ? '' : 'sm:text-sm'} font-bold text-blue-600`}>
+                                        Nominal biaya dapat berubah sesuai dengan kebijakan sekolah.
+                                    </p>
+                                    <p
+                                        className={`text-[11px] ${
+                                            isMobilePreview ? '' : 'sm:text-xs'
+                                        } text-slate-600 mt-0.5 leading-relaxed`}
+                                    >
+                                        Untuk informasi terbaru dan lebih detail, silakan unduh brosur PPDB atau hubungi panitia PPDB.
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-                    </div>
+                        </ScrollReveal>
+                            </div>
+                        </SpotlightCard>
+                    </ScrollReveal>
                 </div>
             </section>
 

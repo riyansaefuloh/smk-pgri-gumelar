@@ -12,6 +12,14 @@ import {
     IconX,
 } from '@tabler/icons-react';
 import { renderHeroTitle } from '@/Utils/textHighlight';
+import ScrollReveal, {
+    MagneticWrap,
+    ParallaxBox,
+    ScrollParallaxColumn,
+    SplitTextReveal,
+    SpotlightCard,
+    TiltCard,
+} from '@/Components/Public/ScrollReveal';
 
 const FALLBACK_KARYA_IMAGES = [
     'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=80',
@@ -351,6 +359,50 @@ export default function BerandaContent({
     isMobilePreview = false,
 }) {
     const [heroImgFailed, setHeroImgFailed] = useState(false);
+    const [heroReady, setHeroReady] = useState(isMobilePreview);
+    const heroContentRef = useRef(null);
+
+    useEffect(() => {
+        if (isMobilePreview) {
+            setHeroReady(true);
+            return undefined;
+        }
+        const prefersReduced =
+            typeof window !== 'undefined' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced) {
+            setHeroReady(true);
+            return undefined;
+        }
+        let raf2;
+        const raf1 = requestAnimationFrame(() => {
+            raf2 = requestAnimationFrame(() => setHeroReady(true));
+        });
+
+        let scrollRaf = null;
+        const onScroll = () => {
+            if (scrollRaf !== null) return;
+            scrollRaf = requestAnimationFrame(() => {
+                scrollRaf = null;
+                const el = heroContentRef.current;
+                if (!el) return;
+                const y = window.scrollY || 0;
+                const vh = window.innerHeight || 800;
+                const ratio = Math.min(Math.max(y / vh, 0), 1);
+                el.style.transform = `translate3d(0, ${(ratio * -44).toFixed(2)}px, 0)`;
+                el.style.opacity = String((1 - ratio * 0.75).toFixed(3));
+            });
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => {
+            cancelAnimationFrame(raf1);
+            if (raf2) cancelAnimationFrame(raf2);
+            if (scrollRaf !== null) cancelAnimationFrame(scrollRaf);
+            window.removeEventListener('scroll', onScroll);
+        };
+    }, [isMobilePreview]);
     const [kepsekImgFailed, setKepsekImgFailed] = useState(false);
     const [bannerImgFailed, setBannerImgFailed] = useState(false);
     const [sambutanExpanded, setSambutanExpanded] = useState(false);
@@ -490,12 +542,18 @@ export default function BerandaContent({
                 } flex items-center justify-center overflow-hidden bg-pub-dark text-white`}
             >
                 {dataBeranda.gambar_hero && !heroImgFailed ? (
-                    <img
-                        src={dataBeranda.gambar_hero}
-                        alt="SMK PGRI Gumelar"
-                        className="absolute inset-0 w-full h-full object-cover"
-                        onError={() => setHeroImgFailed(true)}
-                    />
+                    <ParallaxBox speed={isMobilePreview ? 0 : 0.16} className="absolute inset-0 pointer-events-none">
+                        <img
+                            src={dataBeranda.gambar_hero}
+                            alt="SMK PGRI Gumelar"
+                            className="w-full h-full object-cover will-change-transform"
+                            style={{
+                                transform: heroReady ? 'scale(1)' : 'scale(1.09)',
+                                transition: 'transform 1500ms cubic-bezier(0.16, 1, 0.3, 1)',
+                            }}
+                            onError={() => setHeroImgFailed(true)}
+                        />
+                    </ParallaxBox>
                 ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-brand-800 to-slate-950" />
                 )}
@@ -504,47 +562,69 @@ export default function BerandaContent({
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_65%_50%_at_50%_52%,rgba(15,23,42,0.55)_0%,rgba(15,23,42,0.22)_55%,transparent_85%)] pointer-events-none" />
 
                 <div
+                    ref={heroContentRef}
                     className={`relative z-10 max-w-4xl mx-auto px-4 ${
                         isMobilePreview ? '' : 'sm:px-6 lg:px-8'
-                    } pt-24 pb-20 text-center space-y-6`}
+                    } pt-24 pb-20 text-center space-y-6 will-change-transform`}
                 >
                     <h1
                         className={`font-heading text-3xl ${
                             isMobilePreview ? '' : 'sm:text-5xl lg:text-[54px]'
-                        } font-extrabold tracking-tight leading-[1.18] text-white drop-shadow-xs`}
+                        } font-extrabold tracking-tight leading-[1.24] text-white drop-shadow-xs`}
                     >
-                        {renderHighlightedTitle(dataBeranda.judul_hero || '', ['Terampil', 'Menghadapi'])}
+                        <SplitTextReveal immediate baseDelay={80} stagger={50} duration={900}>
+                            {renderHighlightedTitle(dataBeranda.judul_hero || '', ['Terampil', 'Menghadapi'])}
+                        </SplitTextReveal>
                     </h1>
 
-                    <p
-                        className={`font-body text-sm ${
-                            isMobilePreview ? '' : 'sm:text-base'
-                        } text-white/95 max-w-2xl mx-auto leading-relaxed`}
-                    >
-                        {dataBeranda.subjudul_hero}
-                    </p>
-
-                    <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
-                        <Link
-                            href="/spmb/daftar"
-                            onClick={preventNavInPreview}
-                            className="inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white font-body text-sm font-medium shadow-lg shadow-[#4F6DF5]/30 transition-all"
+                    <ScrollReveal immediate variant="blur-up" delay={220} duration={750} distance={18}>
+                        <p
+                            className={`font-body text-sm ${
+                                isMobilePreview ? '' : 'sm:text-base'
+                            } text-white/95 max-w-2xl mx-auto leading-relaxed`}
                         >
-                            <span>Daftar Sekarang</span>
-                            <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
-                                <IconArrowRight size={15} stroke={2.4} />
-                            </span>
-                        </Link>
+                            {dataBeranda.subjudul_hero}
+                        </p>
+                    </ScrollReveal>
 
-                        <Link
-                            href="/profil/tentang"
-                            onClick={preventNavInPreview}
-                            className="inline-flex items-center justify-center px-6 py-2.5 rounded-full border border-[#4F6DF5] bg-slate-950/30 hover:bg-white/10 text-[#4F6DF5] hover:text-white font-body text-sm font-medium backdrop-blur-xs transition-colors"
-                        >
-                            Jelajahi Profil
-                        </Link>
-                    </div>
+                    <ScrollReveal immediate variant="fade-up" delay={340} duration={700} distance={16}>
+                        <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+                            <MagneticWrap>
+                                <Link
+                                    href="/spmb/daftar"
+                                    onClick={preventNavInPreview}
+                                    className="inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white font-body text-sm font-medium shadow-lg shadow-[#4F6DF5]/30 transition-all"
+                                >
+                                    <span>Daftar Sekarang</span>
+                                    <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
+                                        <IconArrowRight size={15} stroke={2.4} />
+                                    </span>
+                                </Link>
+                            </MagneticWrap>
+
+                            <Link
+                                href="/profil/tentang"
+                                onClick={preventNavInPreview}
+                                className="inline-flex items-center justify-center px-6 py-2.5 rounded-full border border-[#4F6DF5] bg-slate-950/30 hover:bg-white/10 text-[#4F6DF5] hover:text-white font-body text-sm font-medium backdrop-blur-xs transition-colors"
+                            >
+                                Jelajahi Profil
+                            </Link>
+                        </div>
+                    </ScrollReveal>
                 </div>
+
+                {!isMobilePreview && (
+                    <div
+                        aria-hidden="true"
+                        className="hidden sm:flex flex-col items-center gap-2 absolute bottom-7 left-1/2 -translate-x-1/2 z-10 pointer-events-none transition-opacity duration-700"
+                        style={{ opacity: heroReady ? 0.85 : 0, transitionDelay: '550ms' }}
+                    >
+                        <span className="font-badge text-[10px] tracking-[0.2em] uppercase text-white/75">
+                            Scroll
+                        </span>
+                        <span className="w-px h-8 bg-gradient-to-b from-white/80 to-transparent animate-pulse" />
+                    </div>
+                )}
             </section>
 
             {/* SAMBUTAN KEPALA SEKOLAH */}
@@ -555,7 +635,9 @@ export default function BerandaContent({
                             isMobilePreview ? 'gap-8' : 'lg:grid-cols-12 gap-10 lg:gap-14'
                         } items-center`}
                     >
-                        <div
+                        <ScrollReveal
+                            variant="curtain-up"
+                            duration={850}
                             className={`${
                                 isMobilePreview ? '' : 'lg:col-span-4 lg:justify-start'
                             } flex justify-center`}
@@ -605,9 +687,9 @@ export default function BerandaContent({
                                     )}
                                 </div>
                             </div>
-                        </div>
+                        </ScrollReveal>
 
-                        <div className={`${isMobilePreview ? '' : 'lg:col-span-8'} space-y-5`}>
+                        <ScrollReveal variant="fade-left" delay={120} duration={800} distance={24} className={`${isMobilePreview ? '' : 'lg:col-span-8'} space-y-5`}>
                             <div className="space-y-2">
                                 <span className="font-badge inline-block text-xs text-[#4F6DF5]">
                                     Sambutan Kepala Sekolah
@@ -617,15 +699,17 @@ export default function BerandaContent({
                                         isMobilePreview ? '' : 'sm:text-3xl lg:text-4xl'
                                     } font-extrabold text-[#1f1f1f] tracking-tight leading-tight max-w-lg`}
                                 >
-                                    {renderHighlightedTitle(
-                                        dataBeranda.judul_sambutan ||
-                                            'Sambutan Kepala Sekolah SMK PGRI Gumelar',
-                                        ['Kepala', 'Sekolah', 'PGRI']
-                                    )}
+                                    <SplitTextReveal baseDelay={60} stagger={42} duration={700}>
+                                        {renderHighlightedTitle(
+                                            dataBeranda.judul_sambutan ||
+                                                'Sambutan Kepala Sekolah SMK PGRI Gumelar',
+                                            ['Kepala', 'Sekolah', 'PGRI']
+                                        )}
+                                    </SplitTextReveal>
                                 </h2>
                             </div>
 
-                            <div className="text-[#4F6DF5] select-none" aria-hidden="true">
+                            <ScrollReveal variant="scale-up" delay={160} duration={600} className="text-[#4F6DF5] select-none" aria-hidden="true">
                                 <span
                                     className={`font-number font-bold text-6xl ${
                                         isMobilePreview ? '' : 'sm:text-[72px]'
@@ -633,7 +717,7 @@ export default function BerandaContent({
                                 >
                                     “
                                 </span>
-                            </div>
+                            </ScrollReveal>
 
                             <div
                                 className={`${
@@ -683,7 +767,7 @@ export default function BerandaContent({
                                     Kepala Sekolah SMK PGRI Gumelar
                                 </p>
                             </div>
-                        </div>
+                        </ScrollReveal>
                     </div>
                 </div>
             </section>
@@ -695,7 +779,7 @@ export default function BerandaContent({
                 } bg-[#F8FAFC] border-t border-stroke-card`}
             >
                 <div className={`max-w-screen-2xl mx-auto px-4 ${isMobilePreview ? '' : 'sm:px-6 lg:px-10'}`}>
-                    <div className="text-center max-w-3xl mx-auto space-y-3">
+                    <ScrollReveal variant="clip-up" duration={750} className="text-center max-w-3xl mx-auto space-y-3">
                         <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
                             Program Keahlian
                         </span>
@@ -704,10 +788,12 @@ export default function BerandaContent({
                                 isMobilePreview ? '' : 'sm:text-3xl lg:text-4xl'
                             } font-extrabold text-[#1f1f1f] tracking-tight`}
                         >
-                            {renderHighlightedTitle(
-                                'Temukan {Minat} dan Kembangkan {Keahlianmu}',
-                                ['Minat', 'Keahlianmu']
-                            )}
+                            <SplitTextReveal baseDelay={40} stagger={42} duration={700}>
+                                {renderHighlightedTitle(
+                                    'Temukan {Minat} dan Kembangkan {Keahlianmu}',
+                                    ['Minat', 'Keahlianmu']
+                                )}
+                            </SplitTextReveal>
                         </h2>
                         <p
                             className={`font-body text-sm ${
@@ -717,7 +803,7 @@ export default function BerandaContent({
                             SMK PGRI Gumelar menghadirkan pembelajaran kejuruan yang berfokus pada pengembangan
                             pengetahuan dan keterampilan sesuai bidang keahlian.
                         </p>
-                    </div>
+                    </ScrollReveal>
 
                     {jurusan.length === 0 ? (
                         <div className="mt-12 rounded-2xl border border-dashed border-stroke-card bg-white p-8 text-center text-sm text-[#525252]">
@@ -738,7 +824,10 @@ export default function BerandaContent({
                                             isMobilePreview ? 'gap-8' : 'lg:flex-row items-stretch gap-8 lg:gap-12 xl:gap-20'
                                         }`}
                                     >
-                                        <div
+                                        <ScrollReveal
+                                            variant="curtain-up"
+                                            duration={850}
+                                            delay={index * 60}
                                             className={`w-full ${
                                                 isMobilePreview ? '' : 'lg:w-[480px] xl:w-[500px]'
                                             } shrink-0`}
@@ -748,25 +837,30 @@ export default function BerandaContent({
                                                     isMobilePreview ? '' : 'lg:aspect-auto lg:h-[561px]'
                                                 } rounded-[32px] overflow-hidden shadow-sm group bg-[#EEF2FF]`}
                                             >
-                                                <img
-                                                    src={
-                                                        item.foto_jurusan ||
-                                                        'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80'
-                                                    }
-                                                    alt={item.nama_program_keahlian}
-                                                    loading="lazy"
-                                                    decoding="async"
-                                                    className="w-full h-full object-cover object-center transform-gpu group-hover:scale-105 transition-transform duration-300 ease-out"
-                                                    onError={(e) => {
-                                                        e.target.onerror = null;
-                                                        e.target.src =
-                                                            'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80';
-                                                    }}
-                                                />
+                                                <ParallaxBox speed={isMobilePreview ? 0 : 0.07} className="w-full h-full">
+                                                    <img
+                                                        src={
+                                                            item.foto_jurusan ||
+                                                            'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80'
+                                                        }
+                                                        alt={item.nama_program_keahlian}
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        className="w-full h-full object-cover object-center transform-gpu group-hover:scale-105 transition-transform duration-300 ease-out"
+                                                        onError={(e) => {
+                                                            e.target.onerror = null;
+                                                            e.target.src =
+                                                                'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80';
+                                                        }}
+                                                    />
+                                                </ParallaxBox>
                                             </div>
-                                        </div>
+                                        </ScrollReveal>
 
-                                        <div
+                                        <ScrollReveal
+                                            variant="fade-left"
+                                            delay={120 + index * 60}
+                                            duration={750}
                                             className={`flex-1 flex flex-col justify-between gap-6 ${
                                                 isMobilePreview ? '' : 'lg:gap-0 lg:min-h-[561px]'
                                             } py-0`}
@@ -799,7 +893,14 @@ export default function BerandaContent({
                                                             typeof poin === 'object' ? poin.deskripsi : null;
 
                                                         return (
-                                                            <div key={pIdx} className="flex items-start gap-4">
+                                                            <ScrollReveal
+                                                                key={pIdx}
+                                                                variant="fade-left"
+                                                                distance={20}
+                                                                duration={650}
+                                                                delay={140 + pIdx * 90}
+                                                                className="flex items-start gap-4"
+                                                            >
                                                                 <div className="w-11 h-11 rounded-full bg-[#EEF2FF] text-[#4F6DF5] flex items-center justify-center shrink-0 mt-0.5 font-heading font-bold text-sm tracking-tight">
                                                                     {String(pIdx + 1).padStart(2, '0')}
                                                                 </div>
@@ -821,7 +922,7 @@ export default function BerandaContent({
                                                                         </p>
                                                                     )}
                                                                 </div>
-                                                            </div>
+                                                            </ScrollReveal>
                                                         );
                                                     })}
                                                 </div>
@@ -847,18 +948,20 @@ export default function BerandaContent({
                                             )}
 
                                             <div className="pt-2">
-                                                <Link
-                                                    href="/jurusan"
-                                                    onClick={preventNavInPreview}
-                                                    className="inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white text-sm font-semibold shadow-md shadow-[#4F6DF5]/20 hover:shadow-lg transition-all"
-                                                >
-                                                    <span>Pelajari Lebih Lanjut</span>
-                                                    <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
-                                                        <IconArrowRight size={15} stroke={2.4} />
-                                                    </span>
-                                                </Link>
+                                                <MagneticWrap>
+                                                    <Link
+                                                        href="/jurusan"
+                                                        onClick={preventNavInPreview}
+                                                        className="inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white text-sm font-semibold shadow-md shadow-[#4F6DF5]/20 hover:shadow-lg transition-all"
+                                                    >
+                                                        <span>Pelajari Lebih Lanjut</span>
+                                                        <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
+                                                            <IconArrowRight size={15} stroke={2.4} />
+                                                        </span>
+                                                    </Link>
+                                                </MagneticWrap>
                                             </div>
-                                        </div>
+                                        </ScrollReveal>
                                     </div>
                                 );
                             })}
@@ -874,7 +977,7 @@ export default function BerandaContent({
                 } bg-white border-t border-stroke-card`}
             >
                 <div className={`max-w-screen-2xl mx-auto px-4 ${isMobilePreview ? '' : 'sm:px-6 lg:px-10'}`}>
-                    <div className="text-center max-w-2xl mx-auto space-y-3">
+                    <ScrollReveal variant="clip-up" duration={750} className="text-center max-w-2xl mx-auto space-y-3">
                         <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
                             Karya Siswa
                         </span>
@@ -883,7 +986,9 @@ export default function BerandaContent({
                                 isMobilePreview ? '' : 'sm:text-3xl lg:text-4xl'
                             } font-extrabold text-[#1f1f1f] tracking-tight`}
                         >
-                            {renderHighlightedTitle('Eksplorasi {Karya} dan Kreativitas', ['Karya'])}
+                            <SplitTextReveal baseDelay={40} stagger={42} duration={700}>
+                                {renderHighlightedTitle('Eksplorasi {Karya} dan Kreativitas', ['Karya'])}
+                            </SplitTextReveal>
                         </h2>
                         <p
                             className={`font-body text-sm ${
@@ -894,18 +999,20 @@ export default function BerandaContent({
                             keterampilan, kreativitas, dan pengalaman di bidang otomotif.
                         </p>
                         <div className="pt-2">
-                            <Link
-                                href="/karya"
-                                onClick={preventNavInPreview}
-                                className="inline-flex items-center gap-3 pl-5 pr-1.5 py-1.5 rounded-full border border-[#4F6DF5]/50 hover:border-[#4F6DF5] bg-white hover:bg-[#EEF2FF]/60 text-[#4F6DF5] font-body text-sm font-medium transition-all shadow-xs"
-                            >
-                                <span>Lihat Semua Karya</span>
-                                <span className="w-7 h-7 rounded-full bg-[#4F6DF5] text-white flex items-center justify-center shrink-0">
-                                    <IconArrowRight size={15} stroke={2.4} />
-                                </span>
-                            </Link>
+                            <MagneticWrap>
+                                <Link
+                                    href="/karya"
+                                    onClick={preventNavInPreview}
+                                    className="inline-flex items-center gap-3 pl-5 pr-1.5 py-1.5 rounded-full border border-[#4F6DF5]/50 hover:border-[#4F6DF5] bg-white hover:bg-[#EEF2FF]/60 text-[#4F6DF5] font-body text-sm font-medium transition-all shadow-xs"
+                                >
+                                    <span>Lihat Semua Karya</span>
+                                    <span className="w-7 h-7 rounded-full bg-[#4F6DF5] text-white flex items-center justify-center shrink-0">
+                                        <IconArrowRight size={15} stroke={2.4} />
+                                    </span>
+                                </Link>
+                            </MagneticWrap>
                         </div>
-                    </div>
+                    </ScrollReveal>
 
                     {karya_terbaru.length === 0 ? (
                         <div className="mt-10 rounded-2xl border border-dashed border-stroke-card bg-[#F8FAFC] p-8 text-center text-sm text-[#525252]">
@@ -927,12 +1034,15 @@ export default function BerandaContent({
                                       : 'lg:translate-y-0';
 
                                 return (
-                                    <button
-                                        key={item.id || idx}
-                                        type="button"
-                                        onClick={() => setPreviewKarya(item)}
-                                        className={`relative aspect-[3/4] w-full rounded-3xl overflow-hidden bg-slate-900 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.38)] group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6DF5]/50 ${staggerClass}`}
-                                    >
+                                    <div key={item.id || idx} className={staggerClass}>
+                                        <ScrollParallaxColumn speed={isMobilePreview ? 0 : idx % 2 === 0 ? 12 : -12}>
+                                        <ScrollReveal variant="tilt-up" duration={750} delay={idx * 95}>
+                                            <TiltCard>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setPreviewKarya(item)}
+                                                    className="relative aspect-[3/4] w-full rounded-3xl overflow-hidden bg-slate-900 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.38)] group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6DF5]/50"
+                                                >
                                         <img
                                             src={item.foto_karya || fallbackImg}
                                             alt={item.judul_karya}
@@ -975,7 +1085,11 @@ export default function BerandaContent({
                                                 </div>
                                             )}
                                         </div>
-                                    </button>
+                                                </button>
+                                            </TiltCard>
+                                        </ScrollReveal>
+                                        </ScrollParallaxColumn>
+                                    </div>
                                 );
                             })}
                         </div>
@@ -990,7 +1104,7 @@ export default function BerandaContent({
                 } bg-[#F8FAFC] border-t border-stroke-card`}
             >
                 <div className={`max-w-screen-2xl mx-auto px-4 ${isMobilePreview ? '' : 'sm:px-6 lg:px-10'}`}>
-                    <div className="text-center max-w-2xl mx-auto space-y-3">
+                    <ScrollReveal variant="clip-up" duration={750} className="text-center max-w-2xl mx-auto space-y-3">
                         <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
                             Ekstrakurikuler
                         </span>
@@ -999,24 +1113,28 @@ export default function BerandaContent({
                                 isMobilePreview ? '' : 'sm:text-3xl lg:text-4xl'
                             } font-extrabold text-[#1f1f1f] tracking-tight leading-tight max-w-xl mx-auto`}
                         >
-                            {renderHighlightedTitle(
-                                'Tempat Siswa {Menyalurkan Bakat} dan Membangun Karakter',
-                                ['Menyalurkan Bakat']
-                            )}
+                            <SplitTextReveal baseDelay={40} stagger={42} duration={700}>
+                                {renderHighlightedTitle(
+                                    'Tempat Siswa {Menyalurkan Bakat} dan Membangun Karakter',
+                                    ['Menyalurkan Bakat']
+                                )}
+                            </SplitTextReveal>
                         </h2>
                         <div className="pt-2">
-                            <Link
-                                href="/ekstrakurikuler"
-                                onClick={preventNavInPreview}
-                                className="inline-flex items-center gap-3 pl-5 pr-1.5 py-1.5 rounded-full border border-[#4F6DF5]/50 hover:border-[#4F6DF5] bg-white hover:bg-[#EEF2FF]/60 text-[#4F6DF5] font-body text-sm font-medium transition-all shadow-xs"
-                            >
-                                <span>Lihat Semua Ekskul</span>
-                                <span className="w-7 h-7 rounded-full bg-[#4F6DF5] text-white flex items-center justify-center shrink-0">
-                                    <IconArrowRight size={15} stroke={2.4} />
-                                </span>
-                            </Link>
+                            <MagneticWrap>
+                                <Link
+                                    href="/ekstrakurikuler"
+                                    onClick={preventNavInPreview}
+                                    className="inline-flex items-center gap-3 pl-5 pr-1.5 py-1.5 rounded-full border border-[#4F6DF5]/50 hover:border-[#4F6DF5] bg-white hover:bg-[#EEF2FF]/60 text-[#4F6DF5] font-body text-sm font-medium transition-all shadow-xs"
+                                >
+                                    <span>Lihat Semua Ekskul</span>
+                                    <span className="w-7 h-7 rounded-full bg-[#4F6DF5] text-white flex items-center justify-center shrink-0">
+                                        <IconArrowRight size={15} stroke={2.4} />
+                                    </span>
+                                </Link>
+                            </MagneticWrap>
                         </div>
-                    </div>
+                    </ScrollReveal>
 
                     {ekstrakurikuler.length === 0 ? (
                         <div className="mt-10 rounded-2xl border border-dashed border-stroke-card bg-white p-8 text-center text-sm text-[#525252]">
@@ -1041,12 +1159,15 @@ export default function BerandaContent({
                                       : 'md:translate-y-8';
 
                                 return (
-                                    <button
-                                        key={item.id || idx}
-                                        type="button"
-                                        onClick={() => setPreviewEkskul(item)}
-                                        className={`relative aspect-[4/5] w-full rounded-3xl overflow-hidden bg-slate-900 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.38)] group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6DF5]/50 ${podiumClass}`}
-                                    >
+                                    <div key={item.id || idx} className={podiumClass}>
+                                        <ScrollParallaxColumn speed={isMobilePreview ? 0 : idx === 1 ? -12 : 10}>
+                                        <ScrollReveal variant="tilt-up" duration={800} delay={idx * 110}>
+                                            <TiltCard>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setPreviewEkskul(item)}
+                                                    className="relative aspect-[4/5] w-full rounded-3xl overflow-hidden bg-slate-900 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.38)] group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#4F6DF5]/50"
+                                                >
                                         <img
                                             src={item.foto_sampul || fallbackImg}
                                             alt={item.nama_kegiatan}
@@ -1089,7 +1210,11 @@ export default function BerandaContent({
                                                 </div>
                                             )}
                                         </div>
-                                    </button>
+                                                </button>
+                                            </TiltCard>
+                                        </ScrollReveal>
+                                        </ScrollParallaxColumn>
+                                    </div>
                                 );
                             })}
                         </div>
@@ -1104,47 +1229,53 @@ export default function BerandaContent({
                 } bg-white border-t border-stroke-card`}
             >
                 <div className={`max-w-screen-2xl mx-auto px-4 ${isMobilePreview ? '' : 'sm:px-6 lg:px-10'}`}>
-                    <div
-                        className={`flex flex-col ${
-                            isMobilePreview ? 'gap-4' : 'md:flex-row md:items-start justify-between gap-6'
-                        }`}
-                    >
-                        <div className="space-y-2">
-                            <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
-                                Berita Sekolah
-                            </span>
-                            <h2
-                                className={`font-heading text-2xl ${
-                                    isMobilePreview ? '' : 'sm:text-3xl lg:text-4xl'
-                                } font-extrabold text-[#1f1f1f] tracking-tight leading-tight`}
+                    <ScrollReveal variant="clip-up" duration={750}>
+                        <div
+                            className={`flex flex-col ${
+                                isMobilePreview ? 'gap-4' : 'md:flex-row md:items-start justify-between gap-6'
+                            }`}
+                        >
+                            <div className="space-y-2">
+                                <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
+                                    Berita Sekolah
+                                </span>
+                                <h2
+                                    className={`font-heading text-2xl ${
+                                        isMobilePreview ? '' : 'sm:text-3xl lg:text-4xl'
+                                    } font-extrabold text-[#1f1f1f] tracking-tight leading-tight`}
+                                >
+                                    <SplitTextReveal baseDelay={40} stagger={42} duration={700}>
+                                        {renderHighlightedTitle('Informasi {Terbaru}', ['Terbaru'])}
+                                        <br />
+                                        dari SMK PGRI Gumelar
+                                    </SplitTextReveal>
+                                </h2>
+                            </div>
+                            <p
+                                className={`font-body text-sm ${
+                                    isMobilePreview ? '' : 'sm:text-base md:max-w-md md:pt-5'
+                                } text-[#525252] leading-relaxed`}
                             >
-                                {renderHighlightedTitle('Informasi {Terbaru}', ['Terbaru'])}
-                                <br />
-                                dari SMK PGRI Gumelar
-                            </h2>
+                                Ikuti berbagai informasi, kegiatan, dan pengumuman terbaru seputar SMK PGRI
+                                Gumelar melalui halaman ini.
+                            </p>
                         </div>
-                        <p
-                            className={`font-body text-sm ${
-                                isMobilePreview ? '' : 'sm:text-base md:max-w-md md:pt-5'
-                            } text-[#525252] leading-relaxed`}
-                        >
-                            Ikuti berbagai informasi, kegiatan, dan pengumuman terbaru seputar SMK PGRI
-                            Gumelar melalui halaman ini.
-                        </p>
-                    </div>
 
-                    <div className="mt-7 flex justify-center">
-                        <Link
-                            href="/berita"
-                            onClick={preventNavInPreview}
-                            className="inline-flex items-center gap-3 pl-5 pr-1.5 py-1.5 rounded-full border border-[#4F6DF5]/50 hover:border-[#4F6DF5] bg-white hover:bg-[#EEF2FF]/60 text-[#4F6DF5] font-body text-sm font-medium transition-all shadow-xs"
-                        >
-                            <span>Lihat Semua Berita</span>
-                            <span className="w-7 h-7 rounded-full bg-[#4F6DF5] text-white flex items-center justify-center shrink-0">
-                                <IconArrowRight size={15} stroke={2.4} />
-                            </span>
-                        </Link>
-                    </div>
+                        <div className="mt-7 flex justify-center">
+                            <MagneticWrap>
+                                <Link
+                                    href="/berita"
+                                    onClick={preventNavInPreview}
+                                    className="inline-flex items-center gap-3 pl-5 pr-1.5 py-1.5 rounded-full border border-[#4F6DF5]/50 hover:border-[#4F6DF5] bg-white hover:bg-[#EEF2FF]/60 text-[#4F6DF5] font-body text-sm font-medium transition-all shadow-xs"
+                                >
+                                    <span>Lihat Semua Berita</span>
+                                    <span className="w-7 h-7 rounded-full bg-[#4F6DF5] text-white flex items-center justify-center shrink-0">
+                                        <IconArrowRight size={15} stroke={2.4} />
+                                    </span>
+                                </Link>
+                            </MagneticWrap>
+                        </div>
+                    </ScrollReveal>
 
                     {berita_terbaru.length === 0 ? (
                         <div className="mt-10 rounded-2xl border border-dashed border-stroke-card bg-[#F8FAFC] p-8 text-center text-sm text-[#525252]">
@@ -1162,7 +1293,10 @@ export default function BerandaContent({
                                 const kategori = featured.kategori_berita?.nama_kategori || 'Berita';
                                 const tanggalTampil = formatTanggalIndo(featured.tanggal_publikasi);
                                 return (
-                                    <div
+                                    <ScrollReveal
+                                        variant="curtain-up"
+                                        duration={850}
+                                        delay={60}
                                         className={
                                             isMobilePreview
                                                 ? ''
@@ -1171,11 +1305,12 @@ export default function BerandaContent({
                                                   : 'lg:col-span-12'
                                         }
                                     >
-                                        <Link
-                                            href={`/berita/${featured.slug_berita || featured.id}`}
-                                            onClick={preventNavInPreview}
-                                            className="group h-full bg-white rounded-2xl overflow-hidden flex flex-col hover:shadow-md transition-shadow duration-200"
-                                        >
+                                        <SpotlightCard className="h-full rounded-2xl">
+                                            <Link
+                                                href={`/berita/${featured.slug_berita || featured.id}`}
+                                                onClick={preventNavInPreview}
+                                                className="group h-full bg-white rounded-2xl overflow-hidden flex flex-col hover:shadow-md transition-shadow duration-200"
+                                            >
                                             <div
                                                 className={`h-52 ${
                                                     isMobilePreview ? '' : 'sm:h-56 lg:h-60'
@@ -1233,26 +1368,28 @@ export default function BerandaContent({
                                                     <span>Admin Sekolah</span>
                                                 </div>
                                             </div>
-                                        </Link>
-                                    </div>
+                                            </Link>
+                                        </SpotlightCard>
+                                    </ScrollReveal>
                                 );
                             })()}
 
                             {/* Kolom Kanan: 2 Kartu Berita Horizontal */}
                             {berita_terbaru.length > 1 && (
                                 <div className={`${isMobilePreview ? '' : 'lg:col-span-6'} grid grid-cols-1 gap-5`}>
-                                    {berita_terbaru.slice(1, 3).map((item) => {
+                                    {berita_terbaru.slice(1, 3).map((item, idx) => {
                                         const kategori = item.kategori_berita?.nama_kategori || 'Berita';
                                         const tanggalTampil = formatTanggalIndo(item.tanggal_publikasi);
                                         return (
-                                            <Link
-                                                key={item.id}
-                                                href={`/berita/${item.slug_berita || item.id}`}
-                                                onClick={preventNavInPreview}
-                                                className={`group bg-white rounded-2xl overflow-hidden grid grid-cols-1 ${
-                                                    isMobilePreview ? '' : 'sm:grid-cols-12'
-                                                } hover:shadow-md transition-shadow duration-200`}
-                                            >
+                                            <ScrollReveal key={item.id} variant="fade-left" distance={28} duration={750} delay={150 + idx * 110}>
+                                                <SpotlightCard className="h-full rounded-2xl">
+                                                    <Link
+                                                        href={`/berita/${item.slug_berita || item.id}`}
+                                                        onClick={preventNavInPreview}
+                                                        className={`group h-full bg-white rounded-2xl overflow-hidden grid grid-cols-1 ${
+                                                            isMobilePreview ? '' : 'sm:grid-cols-12'
+                                                        } hover:shadow-md transition-shadow duration-200`}
+                                                    >
                                                 <div
                                                     className={`${
                                                         isMobilePreview
@@ -1309,8 +1446,10 @@ export default function BerandaContent({
                                                         </span>
                                                         <span>Admin Sekolah</span>
                                                     </div>
-                                                </div>
-                                            </Link>
+                                                    </div>
+                                                    </Link>
+                                                </SpotlightCard>
+                                            </ScrollReveal>
                                         );
                                     })}
                                 </div>
@@ -1327,7 +1466,7 @@ export default function BerandaContent({
                 } bg-[#F8FAFC] border-t border-stroke-card overflow-hidden`}
             >
                 <div className={`max-w-screen-2xl mx-auto px-4 ${isMobilePreview ? '' : 'sm:px-6 lg:px-10'}`}>
-                    <div className="text-center max-w-2xl mx-auto">
+                    <ScrollReveal variant="clip-up" duration={700} className="text-center max-w-2xl mx-auto">
                         <span
                             className={`font-badge inline-block text-xs ${
                                 isMobilePreview ? '' : 'sm:text-sm'
@@ -1335,7 +1474,7 @@ export default function BerandaContent({
                         >
                             Mitra Industri
                         </span>
-                    </div>
+                    </ScrollReveal>
 
                     {mitra_dudi.length === 0 && (
                         <div className="mt-8 rounded-2xl border border-dashed border-stroke-card bg-white p-8 text-center text-sm text-[#525252]">
@@ -1353,7 +1492,7 @@ export default function BerandaContent({
                             mitra_dudi.length === 1 ? mitra_dudi : mitra_dudi.slice(splitIndex);
 
                         return (
-                            <div className={`${isMobilePreview ? 'mt-8' : 'mt-10 lg:mt-12'} relative group/marquee`}>
+                            <ScrollReveal variant="blur-up" delay={100} duration={800} className={`${isMobilePreview ? 'mt-8' : 'mt-10 lg:mt-12'} relative group/marquee`}>
                                 <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 xl:w-44 bg-gradient-to-r from-[#F8FAFC] via-[#F8FAFC]/85 to-transparent z-10" />
                                 <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 xl:w-44 bg-gradient-to-l from-[#F8FAFC] via-[#F8FAFC]/85 to-transparent z-10" />
 
@@ -1361,7 +1500,7 @@ export default function BerandaContent({
                                     <MitraLogoRow items={row1} direction="left" />
                                     <MitraLogoRow items={row2} direction="right" />
                                 </div>
-                            </div>
+                            </ScrollReveal>
                         );
                     })()}
             </section>
@@ -1373,7 +1512,7 @@ export default function BerandaContent({
                 } bg-white border-t border-stroke-card overflow-hidden`}
             >
                 <div className={`max-w-screen-2xl mx-auto px-4 ${isMobilePreview ? '' : 'sm:px-6 lg:px-10'}`}>
-                    <div className="text-center max-w-2xl mx-auto space-y-3">
+                    <ScrollReveal variant="clip-up" duration={750} className="text-center max-w-2xl mx-auto space-y-3">
                         <span className="font-badge inline-block text-xs font-medium text-[#4F6DF5]">
                             Suara Alumni
                         </span>
@@ -1382,10 +1521,12 @@ export default function BerandaContent({
                                 isMobilePreview ? '' : 'sm:text-3xl lg:text-4xl'
                             } font-extrabold text-[#1f1f1f] tracking-tight`}
                         >
-                            {renderHighlightedTitle(
-                                '{Pengalaman} Mereka, {Inspirasi} untuk Kita',
-                                ['Pengalaman', 'Inspirasi']
-                            )}
+                            <SplitTextReveal baseDelay={40} stagger={42} duration={700}>
+                                {renderHighlightedTitle(
+                                    '{Pengalaman} Mereka, {Inspirasi} untuk Kita',
+                                    ['Pengalaman', 'Inspirasi']
+                                )}
+                            </SplitTextReveal>
                         </h2>
                         <p
                             className={`font-body text-sm ${
@@ -1395,7 +1536,7 @@ export default function BerandaContent({
                             Simak pengalaman alumni SMK PGRI Gumelar setelah lulus dan bagaimana pembelajaran di
                             sekolah menjadi bekal untuk melangkah ke masa depan.
                         </p>
-                    </div>
+                    </ScrollReveal>
 
                     {totalTestimoni === 0 && (
                         <div className="mt-10 rounded-2xl border border-dashed border-stroke-card bg-[#F8FAFC] p-8 text-center text-sm text-[#525252]">
@@ -1405,6 +1546,7 @@ export default function BerandaContent({
                 </div>
 
                 {totalTestimoni > 0 && (
+                    <ScrollReveal variant="blur-up" delay={120} duration={800}>
                     <div
                         className="mt-6 lg:mt-8 outline-none"
                         tabIndex={0}
@@ -1568,26 +1710,31 @@ export default function BerandaContent({
                             </button>
                         </div>
                     </div>
+                    </ScrollReveal>
                 )}
             </section>
 
             {/* BANNER PENUTUP / CTA */}
             <section className={`${isMobilePreview ? 'py-10' : 'py-12 lg:py-20'} bg-white`}>
                 <div className={`max-w-screen-2xl mx-auto px-4 ${isMobilePreview ? '' : 'sm:px-6 lg:px-10'}`}>
-                    <div
+                    <ScrollReveal
+                        variant="curtain-expand"
+                        duration={900}
                         className={`relative rounded-3xl overflow-hidden shadow-2xl min-h-[320px] ${
                             isMobilePreview ? '' : 'sm:min-h-[380px]'
                         } flex items-center justify-center bg-pub-dark text-white`}
                     >
                         {dataBeranda.gambar_banner_bawah && !bannerImgFailed ? (
-                            <img
-                                src={dataBeranda.gambar_banner_bawah}
-                                alt={dataBeranda.judul_banner_bawah || 'Banner Penutup'}
-                                loading="lazy"
-                                decoding="async"
-                                className="absolute inset-0 w-full h-full object-cover"
-                                onError={() => setBannerImgFailed(true)}
-                            />
+                            <ParallaxBox speed={isMobilePreview ? 0 : 0.14} className="absolute inset-0 pointer-events-none">
+                                <img
+                                    src={dataBeranda.gambar_banner_bawah}
+                                    alt={dataBeranda.judul_banner_bawah || 'Banner Penutup'}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="w-full h-full object-cover"
+                                    onError={() => setBannerImgFailed(true)}
+                                />
+                            </ParallaxBox>
                         ) : (
                             <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-brand-800 to-slate-950" />
                         )}
@@ -1604,7 +1751,9 @@ export default function BerandaContent({
                                     isMobilePreview ? '' : 'sm:text-3xl lg:text-4xl'
                                 } font-extrabold tracking-tight leading-tight text-white drop-shadow-xs`}
                             >
-                                {renderHighlightedTitle(dataBeranda.judul_banner_bawah || '', ['Cerah'])}
+                                <SplitTextReveal baseDelay={40} stagger={45} duration={750}>
+                                    {renderHighlightedTitle(dataBeranda.judul_banner_bawah || '', ['Cerah'])}
+                                </SplitTextReveal>
                             </h2>
 
                             <p
@@ -1616,16 +1765,18 @@ export default function BerandaContent({
                             </p>
 
                             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
-                                <Link
-                                    href="/spmb/daftar"
-                                    onClick={preventNavInPreview}
-                                    className="inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white font-body text-sm font-medium shadow-lg shadow-[#4F6DF5]/30 transition-all"
-                                >
-                                    <span>Daftar Sekarang</span>
-                                    <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
-                                        <IconArrowRight size={15} stroke={2.4} />
-                                    </span>
-                                </Link>
+                                <MagneticWrap>
+                                    <Link
+                                        href="/spmb/daftar"
+                                        onClick={preventNavInPreview}
+                                        className="inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-[#4F6DF5] hover:bg-[#3B5BDB] text-white font-body text-sm font-medium shadow-lg shadow-[#4F6DF5]/30 transition-all"
+                                    >
+                                        <span>Daftar Sekarang</span>
+                                        <span className="w-7 h-7 rounded-full bg-white text-[#4F6DF5] flex items-center justify-center shrink-0">
+                                            <IconArrowRight size={15} stroke={2.4} />
+                                        </span>
+                                    </Link>
+                                </MagneticWrap>
 
                                 <Link
                                     href="/spmb#cek"
@@ -1636,7 +1787,7 @@ export default function BerandaContent({
                                 </Link>
                             </div>
                         </div>
-                    </div>
+                    </ScrollReveal>
                 </div>
             </section>
 
