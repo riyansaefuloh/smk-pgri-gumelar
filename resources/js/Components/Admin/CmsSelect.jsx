@@ -17,10 +17,11 @@ export default function CmsSelect({
     hasError = false,
     prefixIcon = null,
     menuAlign = 'left',
+    size = 'md',
     className = '',
 }) {
     const [open, setOpen] = useState(false);
-    const [menuPos, setMenuPos] = useState({ top: 0, left: 0, width: 0 });
+    const [menuPos, setMenuPos] = useState({ top: 0, bottom: 0, openUp: false, left: 0, right: 0, width: 0 });
     const triggerRef = useRef(null);
     const menuRef = useRef(null);
 
@@ -42,8 +43,12 @@ export default function CmsSelect({
     const updatePosition = () => {
         if (!triggerRef.current) return;
         const rect = triggerRef.current.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - rect.bottom;
+        const openUp = spaceBelow < 180 && rect.top > spaceBelow;
         setMenuPos({
             top: rect.bottom + 6,
+            bottom: window.innerHeight - rect.top + 6,
+            openUp,
             left: rect.left,
             right: window.innerWidth - rect.right,
             width: rect.width,
@@ -93,6 +98,8 @@ export default function CmsSelect({
             ? 'border-brand-500 ring-2 ring-brand-500/15'
             : 'border-stroke-input hover:border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15';
 
+    const sizeCls = size === 'sm' ? 'h-8 px-2.5 text-sm' : 'h-10 px-3 text-sm';
+
     return (
         <div className={`relative ${className}`}>
             <button
@@ -104,7 +111,7 @@ export default function CmsSelect({
                 aria-haspopup="listbox"
                 aria-expanded={open}
                 onClick={() => !disabled && setOpen((prev) => !prev)}
-                className={`w-full h-10 px-3 text-sm rounded-md border bg-surface-primary shadow-xs transition flex items-center justify-between gap-2 text-left focus:outline-none disabled:bg-surface-secondary disabled:text-content-disabled disabled:cursor-not-allowed ${borderCls}`}
+                className={`w-full ${sizeCls} rounded-md border bg-surface-primary shadow-xs transition flex items-center justify-between gap-2 text-left focus:outline-none disabled:bg-surface-secondary disabled:text-content-disabled disabled:cursor-not-allowed ${borderCls}`}
             >
                 <span className="flex items-center gap-2 min-w-0 flex-1">
                     {prefixIcon && (
@@ -136,7 +143,9 @@ export default function CmsSelect({
                         role="listbox"
                         style={{
                             position: 'fixed',
-                            top: `${menuPos.top}px`,
+                            ...(menuPos.openUp
+                                ? { bottom: `${menuPos.bottom}px` }
+                                : { top: `${menuPos.top}px` }),
                             ...(menuAlign === 'right'
                                 ? { right: `${menuPos.right}px` }
                                 : { left: `${menuPos.left}px` }),

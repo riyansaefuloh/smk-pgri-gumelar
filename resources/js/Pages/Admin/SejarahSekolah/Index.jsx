@@ -4,23 +4,21 @@ import { useForm } from '@inertiajs/react';
 import {
     IconArrowDown,
     IconArrowUp,
-    IconDeviceDesktop,
-    IconDeviceMobile,
     IconEdit,
     IconEye,
     IconHistory,
     IconPencil,
-    IconPhoto,
     IconPlus,
     IconTrash,
     IconX,
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import PublicPagePreviewFrame from '@/Components/Admin/PublicPagePreviewFrame';
 import ImageDropzoneField from '@/Components/Admin/ImageDropzoneField';
 import TitleHighlightInput from '@/Components/Admin/TitleHighlightInput';
 import EmptyState from '@/Components/EmptyState';
-import { renderHeroTitle } from '@/Utils/textHighlight';
+import SejarahContent from '@/Components/Public/SejarahContent';
 
 const MAX_MILESTONE = 30;
 
@@ -54,7 +52,7 @@ function UnsavedBadge() {
  * - Mode Switcher: Mode Edit <-> Pratinjau Publik (Desktop / Mobile)
  * - Simpan mandiri: Narasi & Foto Sejarah, serta Linimasa Milestone (Slide-Over Drawer)
  */
-export default function SejarahSekolahIndex({ title, sejarah }) {
+export default function SejarahSekolahIndex({ title, sejarah, header = null }) {
     const [pageMode, setPageMode] = useState('edit');
     const [previewDevice, setPreviewDevice] = useState('desktop');
 
@@ -115,6 +113,35 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
         setFotoPreviewUrl(objectUrl);
         return () => URL.revokeObjectURL(objectUrl);
     }, [narasiForm.data.foto_sekolah, sejarah?.foto_sekolah]);
+
+    const hasUnsavedChanges = isNarasiDirty || isMilestoneDirty;
+
+    const previewSejarah = useMemo(
+        () => ({
+            ...sejarah,
+            judul_sejarah: narasiForm.data.judul_sejarah,
+            deskripsi_sejarah: narasiForm.data.deskripsi_sejarah,
+            foto_sekolah: fotoPreviewUrl,
+            judul_milestone: milestoneForm.data.judul_milestone,
+            daftar_milestone: daftarMilestone,
+        }),
+        [
+            sejarah,
+            narasiForm.data.judul_sejarah,
+            narasiForm.data.deskripsi_sejarah,
+            fotoPreviewUrl,
+            milestoneForm.data.judul_milestone,
+            daftarMilestone,
+        ]
+    );
+
+    const previewHeader = useMemo(() => {
+        if (!header) return null;
+        return {
+            ...header,
+            judul_halaman: isNarasiDirty ? narasiForm.data.judul_sejarah : header.judul_halaman,
+        };
+    }, [header, isNarasiDirty, narasiForm.data.judul_sejarah]);
 
     // Lock body scroll & Escape key untuk Overlay
     useEffect(() => {
@@ -578,123 +605,21 @@ export default function SejarahSekolahIndex({ title, sejarah }) {
                     </section>
                 </div>
             ) : (
-                /* MODE PRATINJAU PUBLIK */
-                <div className="space-y-4">
-                    <div className="bg-surface-primary border border-stroke-card rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3 shadow-admin-card">
-                        <div>
-                            <h2 className="text-base font-bold text-content-primary">
-                                Pratinjau Tampilan Sejarah Sekolah
-                            </h2>
-                            <p className="text-xs text-content-secondary">
-                                Menampilkan pratinjau langsung dari isian form saat ini.
-                            </p>
-                        </div>
-
-                        <div className="inline-flex rounded-lg border border-stroke-card p-1 bg-surface-secondary">
-                            <button
-                                type="button"
-                                onClick={() => setPreviewDevice('desktop')}
-                                className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded-md transition ${
-                                    previewDevice === 'desktop'
-                                        ? 'bg-surface-primary border border-brand-200 shadow-xs text-brand-600 font-semibold'
-                                        : 'text-content-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                <IconDeviceDesktop size={15} />
-                                <span>Desktop</span>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setPreviewDevice('mobile')}
-                                className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded-md transition ${
-                                    previewDevice === 'mobile'
-                                        ? 'bg-surface-primary border border-brand-200 shadow-xs text-brand-600 font-semibold'
-                                        : 'text-content-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                <IconDeviceMobile size={15} />
-                                <span>Mobile</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="flex justify-center">
-                        <div
-                            className={`w-full bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden transition-all ${
-                                previewDevice === 'mobile' ? 'max-w-sm' : 'max-w-full'
-                            }`}
-                        >
-                            {/* Preview Narasi */}
-                            <div className={`p-6 sm:p-10 border-b border-stroke-card grid gap-6 items-start ${
-                                previewDevice === 'mobile' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
-                            }`}>
-                                <div className={previewDevice === 'mobile' ? 'space-y-3' : 'md:col-span-7 space-y-3'}>
-                                    <span className="inline-block px-2.5 py-1 rounded-md border border-brand-500/20 bg-brand-500/10 text-brand-600 text-xs font-medium">
-                                        Sejarah Sekolah
-                                    </span>
-                                    <h3 className="text-xl sm:text-2xl font-bold text-content-primary leading-tight">
-                                        {renderHeroTitle(
-                                            narasiForm.data.judul_sejarah || 'Judul sejarah belum diisi'
-                                        )}
-                                    </h3>
-                                    <p className="text-sm text-content-secondary leading-relaxed whitespace-pre-line pt-1">
-                                        {narasiForm.data.deskripsi_sejarah || 'Narasi sejarah belum diisi.'}
-                                    </p>
-                                </div>
-
-                                <div className={previewDevice === 'mobile' ? '' : 'md:col-span-5'}>
-                                    <div className="aspect-video rounded-xl border border-stroke-card bg-surface-secondary overflow-hidden flex items-center justify-center">
-                                        {fotoPreviewUrl ? (
-                                            <img
-                                                src={fotoPreviewUrl}
-                                                alt="Pratinjau Dokumentasi Sejarah"
-                                                className="w-full h-full object-cover"
-                                            />
-                                        ) : (
-                                            <div className="flex flex-col items-center gap-2 text-content-disabled p-4">
-                                                <IconPhoto size={32} />
-                                                <span className="text-xs text-content-tertiary">Foto Dokumentasi</span>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Preview Linimasa */}
-                            <div className="p-6 sm:p-10 bg-surface-secondary">
-                                <h4 className="text-base font-bold text-content-primary mb-4">
-                                    {renderHeroTitle(
-                                        milestoneForm.data.judul_milestone || 'Tonggak {Sejarah} Sekolah'
-                                    )}
-                                </h4>
-                                {daftarMilestone.length === 0 ? (
-                                    <p className="text-sm text-content-tertiary">Belum ada milestone sejarah.</p>
-                                ) : (
-                                    <div className="space-y-3">
-                                        {daftarMilestone.map((item, idx) => (
-                                            <div
-                                                key={idx}
-                                                className="bg-surface-primary border border-stroke-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-start gap-3"
-                                            >
-                                                <span className="inline-flex items-center px-2.5 py-1 rounded-md border border-brand-500/20 bg-brand-500/10 text-brand-600 text-xs font-semibold shrink-0 self-start">
-                                                    {item.tahun}
-                                                </span>
-                                                <div className="space-y-1">
-                                                    <h5 className="text-sm font-bold text-content-primary">{item.judul}</h5>
-                                                    {item.deskripsi && (
-                                                        <p className="text-xs text-content-secondary leading-relaxed">
-                                                            {item.deskripsi}
-                                                        </p>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <PublicPagePreviewFrame
+                    title="Pratinjau 1:1 Halaman Publik Sejarah Sekolah"
+                    subtitle="Menampilkan tampilan identik dengan halaman publik /profil/sejarah (termasuk Navbar & Footer)."
+                    previewDevice={previewDevice}
+                    onChangeDevice={setPreviewDevice}
+                    onBackToEdit={() => setPageMode('edit')}
+                    previewPath="/profil/sejarah"
+                    hasUnsavedChanges={hasUnsavedChanges}
+                >
+                    <SejarahContent
+                        sejarah={previewSejarah}
+                        header={previewHeader}
+                        isMobilePreview={previewDevice === 'mobile'}
+                    />
+                </PublicPagePreviewFrame>
             )}
 
             {/* SLIDE-OVER DRAWER TAMBAH / EDIT MILESTONE */}

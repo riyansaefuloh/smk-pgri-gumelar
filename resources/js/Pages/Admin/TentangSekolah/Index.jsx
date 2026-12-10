@@ -5,9 +5,6 @@ import {
     IconArrowDown,
     IconArrowUp,
     IconBuilding,
-    IconCheck,
-    IconDeviceDesktop,
-    IconDeviceMobile,
     IconEdit,
     IconEye,
     IconFileCertificate,
@@ -19,10 +16,11 @@ import {
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import PublicPagePreviewFrame from '@/Components/Admin/PublicPagePreviewFrame';
 import ImageDropzoneField from '@/Components/Admin/ImageDropzoneField';
 import TitleHighlightInput from '@/Components/Admin/TitleHighlightInput';
 import EmptyState from '@/Components/EmptyState';
-import { renderHeroTitle } from '@/Utils/textHighlight';
+import TentangContent from '@/Components/Public/TentangContent';
 
 const MAX_MISI = 20;
 
@@ -56,7 +54,7 @@ function UnsavedBadge() {
  * - Mode Switcher: Mode Edit <-> Pratinjau Publik (Desktop / Mobile)
  * - Simpan mandiri per seksi: Profil & Pengenalan, Statistik, Visi, Daftar Misi (Drawer), Legalitas
  */
-export default function TentangSekolahIndex({ title, tentang }) {
+export default function TentangSekolahIndex({ title, tentang, header = null }) {
     const [pageMode, setPageMode] = useState('edit');
     const [previewDevice, setPreviewDevice] = useState('desktop');
 
@@ -177,6 +175,62 @@ export default function TentangSekolahIndex({ title, tentang }) {
     }, [legalitasForm.data.foto_legalitas, tentang?.foto_legalitas]);
 
     const hasUnsavedChanges = isProfilDirty || isStatistikDirty || isVisiDirty || isLegalitasDirty;
+
+    const previewTentang = useMemo(
+        () => ({
+            ...tentang,
+            judul_halaman: profilForm.data.judul_halaman,
+            sub_judul_halaman: profilForm.data.sub_judul_halaman,
+            foto_gedung_sekolah: gedungPreviewUrl,
+            jumlah_jurusan: statistikForm.data.jumlah_jurusan,
+            jumlah_siswa: statistikForm.data.jumlah_siswa,
+            jumlah_guru_staf: statistikForm.data.jumlah_guru_staf,
+            lama_tahun_beroperasi: statistikForm.data.lama_tahun_beroperasi,
+            judul_visi_misi: visiForm.data.judul_visi_misi,
+            teks_visi: visiForm.data.teks_visi,
+            poin_misi: daftarMisi,
+            judul_legalitas: legalitasForm.data.judul_legalitas,
+            keterangan_legalitas: legalitasForm.data.keterangan_legalitas,
+            nama_sekolah: legalitasForm.data.nama_sekolah,
+            npsn: legalitasForm.data.npsn,
+            sk_izin_operasional: legalitasForm.data.sk_izin_operasional,
+            jenjang_status: legalitasForm.data.jenjang_status,
+            yayasan_penyelenggara: legalitasForm.data.yayasan_penyelenggara,
+            akreditasi: legalitasForm.data.akreditasi,
+            foto_legalitas: legalitasPreviewUrl,
+        }),
+        [
+            tentang,
+            profilForm.data.judul_halaman,
+            profilForm.data.sub_judul_halaman,
+            gedungPreviewUrl,
+            statistikForm.data.jumlah_jurusan,
+            statistikForm.data.jumlah_siswa,
+            statistikForm.data.jumlah_guru_staf,
+            statistikForm.data.lama_tahun_beroperasi,
+            visiForm.data.judul_visi_misi,
+            visiForm.data.teks_visi,
+            daftarMisi,
+            legalitasForm.data.judul_legalitas,
+            legalitasForm.data.keterangan_legalitas,
+            legalitasForm.data.nama_sekolah,
+            legalitasForm.data.npsn,
+            legalitasForm.data.sk_izin_operasional,
+            legalitasForm.data.jenjang_status,
+            legalitasForm.data.yayasan_penyelenggara,
+            legalitasForm.data.akreditasi,
+            legalitasPreviewUrl,
+        ]
+    );
+
+    const previewHeader = useMemo(() => {
+        if (!header) return null;
+        return {
+            ...header,
+            judul_halaman: isProfilDirty ? profilForm.data.judul_halaman : header.judul_halaman,
+            sub_judul_halaman: isProfilDirty ? profilForm.data.sub_judul_halaman : header.sub_judul_halaman,
+        };
+    }, [header, isProfilDirty, profilForm.data.judul_halaman, profilForm.data.sub_judul_halaman]);
 
     // Lock body scroll & Escape key untuk Drawer/Modal
     useEffect(() => {
@@ -958,195 +1012,21 @@ export default function TentangSekolahIndex({ title, tentang }) {
                     </section>
                 </div>
             ) : (
-                /* MODE PRATINJAU PUBLIK */
-                <div className="space-y-4">
-                    <div className="bg-surface-primary border border-stroke-card rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3 shadow-admin-card">
-                        <div>
-                            <h2 className="text-base font-bold text-content-primary">
-                                Pratinjau Tampilan Tentang Sekolah
-                            </h2>
-                            <p className="text-xs text-content-secondary">
-                                Menampilkan pratinjau langsung dari isian form saat ini.
-                            </p>
-                        </div>
-
-                        <div className="inline-flex rounded-lg border border-stroke-card p-1 bg-surface-secondary">
-                            <button
-                                type="button"
-                                onClick={() => setPreviewDevice('desktop')}
-                                className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded-md transition ${
-                                    previewDevice === 'desktop'
-                                        ? 'bg-surface-primary border border-brand-200 shadow-xs text-brand-600 font-semibold'
-                                        : 'text-content-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                <IconDeviceDesktop size={15} />
-                                <span>Desktop</span>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setPreviewDevice('mobile')}
-                                className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded-md transition ${
-                                    previewDevice === 'mobile'
-                                        ? 'bg-surface-primary border border-brand-200 shadow-xs text-brand-600 font-semibold'
-                                        : 'text-content-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                <IconDeviceMobile size={15} />
-                                <span>Mobile</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="flex justify-center">
-                        <div
-                            className={`w-full bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden transition-all ${
-                                previewDevice === 'mobile' ? 'max-w-sm' : 'max-w-full'
-                            }`}
-                        >
-                            {/* Preview Profil & Gedung */}
-                            <div className={`p-6 sm:p-10 border-b border-stroke-card grid gap-6 items-center ${
-                                previewDevice === 'mobile' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
-                            }`}>
-                                <div className={previewDevice === 'mobile' ? 'space-y-3' : 'md:col-span-7 space-y-3'}>
-                                    <span className="inline-block px-2.5 py-1 rounded-md border border-brand-500/20 bg-brand-500/10 text-brand-600 text-xs font-medium">
-                                        Profil Sekolah
-                                    </span>
-                                    <h3 className="text-xl sm:text-2xl font-bold text-content-primary leading-tight">
-                                        {renderHeroTitle(
-                                            profilForm.data.judul_halaman || 'Judul halaman belum diisi'
-                                        )}
-                                    </h3>
-                                    <p className="text-sm text-content-secondary leading-relaxed whitespace-pre-line">
-                                        {profilForm.data.sub_judul_halaman || 'Deskripsi pengenalan belum diisi.'}
-                                    </p>
-                                </div>
-
-                                <div className={previewDevice === 'mobile' ? '' : 'md:col-span-5'}>
-                                    <div className="aspect-video rounded-xl border border-stroke-card bg-surface-secondary overflow-hidden flex items-center justify-center">
-                                        {gedungPreviewUrl ? (
-                                            <img
-                                                src={gedungPreviewUrl}
-                                                alt="Pratinjau Gedung Sekolah"
-                                                className="w-full h-full object-cover"
-                                            />
-                                        ) : (
-                                            <div className="flex flex-col items-center gap-2 text-content-disabled p-4">
-                                                <IconBuilding size={32} />
-                                                <span className="text-xs text-content-tertiary">Foto Gedung Sekolah</span>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Preview Statistik */}
-                            <div className={`p-6 sm:p-8 bg-surface-secondary border-b border-stroke-card grid gap-4 ${
-                                previewDevice === 'mobile' ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'
-                            }`}>
-                                {[
-                                    { label: 'Program Keahlian', value: statistikForm.data.jumlah_jurusan || '-' },
-                                    { label: 'Peserta Didik', value: statistikForm.data.jumlah_siswa || '-' },
-                                    { label: 'Guru & Staf', value: statistikForm.data.jumlah_guru_staf || '-' },
-                                    { label: 'Tahun Beroperasi', value: statistikForm.data.lama_tahun_beroperasi || '-' },
-                                ].map((item) => (
-                                    <div key={item.label} className="bg-surface-primary border border-stroke-card rounded-lg p-4 text-center">
-                                        <div className="text-xl font-bold text-brand-600">{item.value}</div>
-                                        <div className="text-xs text-content-secondary mt-1">{item.label}</div>
-                                    </div>
-                                ))}
-                            </div>
-
-                            {/* Preview Visi & Misi */}
-                            <div className="p-6 sm:p-10 border-b border-stroke-card space-y-6">
-                                <h3 className="text-lg sm:text-xl font-bold text-content-primary text-center">
-                                    {renderHeroTitle(
-                                        visiForm.data.judul_visi_misi || 'Visi & Misi Sekolah'
-                                    )}
-                                </h3>
-                                <div className={`grid gap-6 ${
-                                    previewDevice === 'mobile' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
-                                }`}>
-                                <div className={previewDevice === 'mobile' ? 'space-y-2' : 'md:col-span-5 space-y-2'}>
-                                    <h4 className="text-base font-bold text-content-primary">Visi Sekolah</h4>
-                                    <p className="text-sm text-content-secondary leading-relaxed">
-                                        {visiForm.data.teks_visi || 'Teks visi belum diisi.'}
-                                    </p>
-                                </div>
-
-                                <div className={previewDevice === 'mobile' ? 'space-y-2' : 'md:col-span-7 space-y-2'}>
-                                    <h4 className="text-base font-bold text-content-primary">Misi Sekolah</h4>
-                                    {daftarMisi.length === 0 ? (
-                                        <p className="text-sm text-content-tertiary">Belum ada poin misi.</p>
-                                    ) : (
-                                        <ul className="space-y-2">
-                                            {daftarMisi.map((misi, idx) => (
-                                                <li key={idx} className="flex items-start gap-2.5 text-sm text-content-secondary">
-                                                    <IconCheck size={16} className="text-brand-500 shrink-0 mt-0.5" />
-                                                    <span>{misi}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                </div>
-                                </div>
-                            </div>
-
-                            {/* Preview Legalitas */}
-                            <div className={`p-6 sm:p-10 grid gap-6 items-center ${
-                                previewDevice === 'mobile' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
-                            }`}>
-                                <div className={previewDevice === 'mobile' ? '' : 'md:col-span-5'}>
-                                    <div className="aspect-video rounded-xl border border-stroke-card bg-surface-secondary overflow-hidden flex items-center justify-center">
-                                        {legalitasPreviewUrl ? (
-                                            <img
-                                                src={legalitasPreviewUrl}
-                                                alt="Pratinjau Legalitas"
-                                                className="w-full h-full object-cover"
-                                            />
-                                        ) : (
-                                            <div className="flex flex-col items-center gap-2 text-content-disabled p-4">
-                                                <IconFileCertificate size={32} />
-                                                <span className="text-xs text-content-tertiary">Foto Legalitas</span>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className={previewDevice === 'mobile' ? 'space-y-3' : 'md:col-span-7 space-y-3'}>
-                                    <span className="inline-block px-2.5 py-1 rounded-md border border-brand-500/20 bg-brand-500/10 text-brand-600 text-xs font-medium">
-                                        Legalitas Resmi
-                                    </span>
-                                    <h4 className="text-base sm:text-lg font-bold text-content-primary">
-                                        {renderHeroTitle(
-                                            legalitasForm.data.judul_legalitas || 'Judul legalitas belum diisi'
-                                        )}
-                                    </h4>
-                                    <p className="text-sm text-content-secondary leading-relaxed whitespace-pre-line">
-                                        {legalitasForm.data.keterangan_legalitas || 'Keterangan legalitas belum diisi.'}
-                                    </p>
-                                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                                        {[
-                                            { label: 'Nama Sekolah', value: legalitasForm.data.nama_sekolah },
-                                            { label: 'NPSN', value: legalitasForm.data.npsn },
-                                            { label: 'SK Izin Operasional', value: legalitasForm.data.sk_izin_operasional },
-                                            { label: 'Jenjang / Status', value: legalitasForm.data.jenjang_status },
-                                            { label: 'Yayasan Penyelenggara', value: legalitasForm.data.yayasan_penyelenggara },
-                                            { label: 'Akreditasi', value: legalitasForm.data.akreditasi },
-                                        ].map((item) => (
-                                            <div key={item.label} className="p-2.5 rounded-lg bg-surface-secondary border border-stroke-card">
-                                                <dt className="text-xs text-content-tertiary">{item.label}</dt>
-                                                <dd className="text-sm font-semibold text-content-primary mt-0.5">
-                                                    {item.value || '-'}
-                                                </dd>
-                                            </div>
-                                        ))}
-                                    </dl>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <PublicPagePreviewFrame
+                    title="Pratinjau 1:1 Halaman Publik Tentang Sekolah"
+                    subtitle="Menampilkan tampilan identik dengan halaman publik /profil/tentang (termasuk Navbar & Footer)."
+                    previewDevice={previewDevice}
+                    onChangeDevice={setPreviewDevice}
+                    onBackToEdit={() => setPageMode('edit')}
+                    previewPath="/profil/tentang"
+                    hasUnsavedChanges={hasUnsavedChanges}
+                >
+                    <TentangContent
+                        tentang={previewTentang}
+                        header={previewHeader}
+                        isMobilePreview={previewDevice === 'mobile'}
+                    />
+                </PublicPagePreviewFrame>
             )}
 
             {/* SLIDE-OVER DRAWER TAMBAH / EDIT MISI */}

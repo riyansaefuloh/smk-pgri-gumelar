@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\ManagesPublicMedia;
 use App\Http\Controllers\Controller;
+use App\Models\HalamanHeader;
 use App\Models\TentangSekolah;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,6 +21,7 @@ class TentangSekolahController extends Controller
         return Inertia::render('Admin/TentangSekolah/Index', [
             'title'   => 'Tentang Sekolah',
             'tentang' => TentangSekolah::first(),
+            'header'  => HalamanHeader::where('kode_halaman', 'tentang')->first(),
         ]);
     }
 

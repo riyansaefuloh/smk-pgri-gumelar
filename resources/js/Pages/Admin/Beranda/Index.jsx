@@ -1,19 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import {
-    IconArrowRight,
-    IconDeviceDesktop,
-    IconDeviceMobile,
     IconEye,
     IconPencil,
     IconPhoto,
-    IconSchool,
     IconUpload,
 } from '@tabler/icons-react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import CmsButton from '@/Components/Admin/CmsButton';
+import PublicPagePreviewFrame from '@/Components/Admin/PublicPagePreviewFrame';
 import TitleHighlightInput from '@/Components/Admin/TitleHighlightInput';
-import { renderHeroTitle } from '@/Utils/textHighlight';
+import BerandaContent from '@/Components/Public/BerandaContent';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
@@ -218,7 +215,16 @@ function ImageDropzoneField({
  * - Mode Switcher: Mode Edit <-> Pratinjau Publik (Desktop / Mobile)
  * - Simpan mandiri untuk 3 seksi: Hero Banner, Sambutan Kepala Sekolah, Banner Bawah
  */
-export default function BerandaIndex({ title, beranda }) {
+export default function BerandaIndex({
+    title,
+    beranda,
+    jurusan = [],
+    berita_terbaru = [],
+    karya_terbaru = [],
+    ekstrakurikuler = [],
+    mitra_dudi = [],
+    testimoni_alumni = [],
+}) {
     const [pageMode, setPageMode] = useState('edit');
     const [previewDevice, setPreviewDevice] = useState('desktop');
 
@@ -306,6 +312,35 @@ export default function BerandaIndex({ title, beranda }) {
     }, [bannerForm.data.gambar_banner_bawah, beranda?.gambar_banner_bawah]);
 
     const hasUnsavedChanges = isHeroDirty || isSambutanDirty || isBannerDirty;
+
+    const previewBeranda = useMemo(
+        () => ({
+            ...beranda,
+            judul_hero: heroForm.data.judul_hero,
+            subjudul_hero: heroForm.data.subjudul_hero,
+            gambar_hero: heroPreviewUrl,
+            judul_sambutan: sambutanForm.data.judul_sambutan,
+            nama_kepala_sekolah: sambutanForm.data.nama_kepala_sekolah,
+            teks_sambutan: sambutanForm.data.teks_sambutan,
+            foto_kepala_sekolah: kepsekPreviewUrl,
+            judul_banner_bawah: bannerForm.data.judul_banner_bawah,
+            subjudul_banner_bawah: bannerForm.data.subjudul_banner_bawah,
+            gambar_banner_bawah: bannerPreviewUrl,
+        }),
+        [
+            beranda,
+            heroForm.data.judul_hero,
+            heroForm.data.subjudul_hero,
+            heroPreviewUrl,
+            sambutanForm.data.judul_sambutan,
+            sambutanForm.data.nama_kepala_sekolah,
+            sambutanForm.data.teks_sambutan,
+            kepsekPreviewUrl,
+            bannerForm.data.judul_banner_bawah,
+            bannerForm.data.subjudul_banner_bawah,
+            bannerPreviewUrl,
+        ]
+    );
 
     const handleSaveHero = (e) => {
         e.preventDefault();
@@ -741,145 +776,28 @@ export default function BerandaIndex({ title, beranda }) {
                     </section>
                 </div>
             ) : (
-                /* MODE PRATINJAU PUBLIK */
-                <div className="space-y-4">
-                    <div className="bg-surface-primary border border-stroke-card rounded-xl px-5 py-3 flex flex-wrap items-center justify-between gap-3 shadow-admin-card">
-                        <div>
-                            <h2 className="text-base font-bold text-content-primary">
-                                Pratinjau Tampilan Beranda Publik
-                            </h2>
-                            <p className="text-xs text-content-secondary">
-                                Menampilkan pratinjau langsung dari isian form saat ini sebelum maupun sesudah disimpan.
-                            </p>
-                        </div>
-
-                        <div className="inline-flex rounded-lg border border-stroke-card p-1 bg-surface-secondary">
-                            <button
-                                type="button"
-                                onClick={() => setPreviewDevice('desktop')}
-                                className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded-md transition ${
-                                    previewDevice === 'desktop'
-                                        ? 'bg-surface-primary border border-brand-200 shadow-xs text-brand-600 font-semibold'
-                                        : 'text-content-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                <IconDeviceDesktop size={15} />
-                                <span>Desktop</span>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setPreviewDevice('mobile')}
-                                className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs rounded-md transition ${
-                                    previewDevice === 'mobile'
-                                        ? 'bg-surface-primary border border-brand-200 shadow-xs text-brand-600 font-semibold'
-                                        : 'text-content-secondary hover:text-content-primary font-medium'
-                                }`}
-                            >
-                                <IconDeviceMobile size={15} />
-                                <span>Mobile</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="flex justify-center">
-                        <div
-                            className={`w-full bg-surface-primary border border-stroke-card rounded-xl shadow-admin-card overflow-hidden transition-all ${
-                                previewDevice === 'mobile' ? 'max-w-sm' : 'max-w-full'
-                            }`}
-                        >
-                            {/* Preview Hero */}
-                            <div className="relative bg-brand-800 text-white p-6 sm:p-10">
-                                {heroPreviewUrl && (
-                                    <img
-                                        src={heroPreviewUrl}
-                                        alt="Pratinjau Hero"
-                                        className="absolute inset-0 w-full h-full object-cover opacity-25"
-                                    />
-                                )}
-                                <div className="relative z-10 max-w-2xl space-y-3">
-                                    <span className="inline-block px-3 py-1 rounded-full bg-brand-500/30 border border-brand-300/40 text-xs font-medium">
-                                        Hero Banner Beranda
-                                    </span>
-                                    <h3 className="text-xl sm:text-2xl font-bold leading-tight">
-                                        {renderHeroTitle(
-                                            heroForm.data.judul_hero || 'Judul hero banner belum diisi'
-                                        )}
-                                    </h3>
-                                    <p className="text-sm text-brand-100 leading-relaxed">
-                                        {heroForm.data.subjudul_hero || 'Subjudul hero banner belum diisi.'}
-                                    </p>
-                                    <div className="pt-2 flex flex-wrap gap-2">
-                                        <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-brand-500 text-white text-xs font-semibold">
-                                            <span>Daftar SPMB Sekarang</span>
-                                            <IconArrowRight size={14} />
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Preview Sambutan Kepala Sekolah */}
-                            <div className={`p-6 sm:p-10 border-b border-stroke-card grid gap-6 items-center ${
-                                previewDevice === 'mobile' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
-                            }`}>
-                                <div className={previewDevice === 'mobile' ? 'flex justify-center' : 'md:col-span-4 flex justify-center'}>
-                                    <div className="w-44 aspect-[3/4] rounded-xl border border-stroke-card bg-surface-secondary overflow-hidden flex flex-col items-center justify-center">
-                                        {kepsekPreviewUrl ? (
-                                            <img
-                                                src={kepsekPreviewUrl}
-                                                alt="Pratinjau Kepala Sekolah"
-                                                className="w-full h-full object-cover"
-                                            />
-                                        ) : (
-                                            <div className="flex flex-col items-center gap-2 text-content-disabled p-4 text-center">
-                                                <IconSchool size={32} />
-                                                <span className="text-xs text-content-tertiary">Foto Kepala Sekolah</span>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className={previewDevice === 'mobile' ? 'space-y-2' : 'md:col-span-8 space-y-2'}>
-                                    <span className="inline-block px-2.5 py-1 rounded-md border border-brand-500/20 bg-brand-500/10 text-brand-600 text-xs font-medium">
-                                        Sambutan Kepala Sekolah
-                                    </span>
-                                    <h4 className="text-base sm:text-lg font-bold text-content-primary">
-                                        {renderHeroTitle(
-                                            sambutanForm.data.judul_sambutan ||
-                                                'Sambutan Kepala Sekolah SMK PGRI Gumelar'
-                                        )}
-                                    </h4>
-                                    <p className="text-sm font-semibold text-content-primary">
-                                        {sambutanForm.data.nama_kepala_sekolah || 'Nama kepala sekolah belum diisi'}
-                                    </p>
-                                    <p className="text-sm text-content-secondary leading-relaxed whitespace-pre-line">
-                                        {sambutanForm.data.teks_sambutan || 'Teks sambutan belum diisi.'}
-                                    </p>
-                                </div>
-                            </div>
-
-                            {/* Preview Banner Bawah */}
-                            <div className="relative bg-brand-700 text-white p-6 sm:p-10">
-                                {bannerPreviewUrl && (
-                                    <img
-                                        src={bannerPreviewUrl}
-                                        alt="Pratinjau Banner Bawah"
-                                        className="absolute inset-0 w-full h-full object-cover opacity-25"
-                                    />
-                                )}
-                                <div className="relative z-10 max-w-2xl space-y-2">
-                                    <h4 className="text-lg sm:text-xl font-bold">
-                                        {renderHeroTitle(
-                                            bannerForm.data.judul_banner_bawah || 'Judul banner bawah belum diisi'
-                                        )}
-                                    </h4>
-                                    <p className="text-sm text-brand-100 leading-relaxed">
-                                        {bannerForm.data.subjudul_banner_bawah || 'Subjudul banner bawah belum diisi.'}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <PublicPagePreviewFrame
+                    title="Pratinjau 1:1 Halaman Beranda Publik"
+                    subtitle="Menampilkan tampilan identik dengan halaman beranda publik (termasuk Navbar & Footer)."
+                    previewDevice={previewDevice}
+                    onChangeDevice={setPreviewDevice}
+                    onBackToEdit={() => setPageMode('edit')}
+                    previewPath="/"
+                    transparentNavbar={true}
+                    hasUnsavedChanges={hasUnsavedChanges}
+                >
+                    <BerandaContent
+                        beranda={previewBeranda}
+                        jurusan={jurusan}
+                        berita_terbaru={berita_terbaru}
+                        karya_terbaru={karya_terbaru}
+                        ekstrakurikuler={ekstrakurikuler}
+                        mitra_dudi={mitra_dudi}
+                        testimoni_alumni={testimoni_alumni}
+                        preview
+                        isMobilePreview={previewDevice === 'mobile'}
+                    />
+                </PublicPagePreviewFrame>
             )}
         </AdminLayout>
     );

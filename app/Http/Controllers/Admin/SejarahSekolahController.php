@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\ManagesPublicMedia;
 use App\Http\Controllers\Controller;
+use App\Models\HalamanHeader;
 use App\Models\SejarahSekolah;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,6 +21,7 @@ class SejarahSekolahController extends Controller
         return Inertia::render('Admin/SejarahSekolah/Index', [
             'title'   => 'Sejarah Sekolah',
             'sejarah' => SejarahSekolah::first(),
+            'header'  => HalamanHeader::where('kode_halaman', 'sejarah')->first(),
         ]);
     }
 

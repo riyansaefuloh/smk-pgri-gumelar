@@ -220,14 +220,14 @@ export default function Gelombang({ title = 'Jadwal Gelombang', gelombangs = [] 
             <div className="bg-surface-primary rounded-xl border border-stroke-card shadow-admin-card overflow-hidden">
                 {/* Banner Status Gelombang Aktif */}
                 {activeGelombang ? (
-                    <div className="px-4 py-2.5 bg-blue-50/70 border-b border-stroke-card flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div className="flex items-center gap-2 text-blue-900">
+                    <div className="px-4 py-2.5 bg-brand-100/70 border-b border-stroke-card flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2 text-content-primary">
                             <span className="w-2 h-2 rounded-full bg-positive-500 animate-pulse shrink-0" />
                             <span>
                                 Gelombang Aktif Saat Ini: <strong>{activeGelombang.nama_gelombang}</strong> ({activeGelombang.tahun_ajaran}) &bull; Periode: {formatTanggalIndo(activeGelombang.tanggal_buka)} – {formatTanggalIndo(activeGelombang.tanggal_tutup)}
                             </span>
                         </div>
-                        <span className="text-[11px] text-blue-700 font-medium">
+                        <span className="text-[11px] text-brand-600 font-medium">
                             (Hanya 1 gelombang dapat dibuka dalam satu waktu)
                         </span>
                     </div>
